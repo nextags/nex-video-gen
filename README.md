@@ -4,7 +4,17 @@
 
 Skills para o Claude que geram um vídeo vertical completo (Reels, TikTok, Shorts, anúncio), do briefing ao MP4. Você digita `/novo-video`, responde uma pergunta por vez, aprova o roteiro, escolhe como gerar a voz vendo o custo, e recebe o vídeo. Depois, cria variações de hook, body, CTA ou formato pagando só pela parte que mudou.
 
+![Clipes rápidos e estúdios de animação](formatos/galeria-animacao.jpg)
+
+*Estúdio de animação e clipes rápidos em three.js, canvas e Remotion.*
+
+![Um formato recriado sob medida a partir de um vídeo de referência](docs/img/sob-medida-amostra.jpg)
+
+*Formato sob medida, recriado a partir de um vídeo de referência.*
+
 ![Os seis formatos de texto animado](formatos/galeria.jpg)
+
+*Texto animado: seis estilos de tipografia e gráficos.*
 
 ## O fluxo
 
@@ -67,8 +77,6 @@ flowchart TD
 ## Os motores
 
 Cinco famílias de formato, todas alimentadas pelo mesmo roteiro, pela mesma voz e pelos mesmos tempos por palavra:
-
-![Clipes rápidos e estúdios de animação](formatos/galeria-animacao.jpg)
 
 | Família | Formatos | Como é feito | Onde está |
 |---|---|---|---|
