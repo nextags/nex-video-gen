@@ -1,0 +1,112 @@
+{
+  "titulo": "Carrinho abandonado (exemplo)",
+  "formato": "limpo",
+  "blocos": [
+    {
+      "parte": "hook",
+      "fala": "Você perde trezentos reais por dia e nem percebe.",
+      "cena": "titulo",
+      "tela": "Você perde *R$ 300* por dia",
+      "rotulo": "Loja online"
+    },
+    {
+      "parte": "hook",
+      "fala": "E o motivo não é o seu anúncio.",
+      "cena": "frase",
+      "tela": "O motivo *não* é o seu anúncio"
+    },
+    {
+      "parte": "body",
+      "fala": "Sete em cada dez pessoas abandonam o carrinho antes de pagar.",
+      "cena": "numero",
+      "valor": 70,
+      "sufixo": "%",
+      "rotulo": "abandonam o carrinho"
+    },
+    {
+      "parte": "body",
+      "fala": "Mas olha o que acontece com as vendas quando você manda uma mensagem na hora certa.",
+      "cena": "grafico",
+      "titulo": "Vendas recuperadas",
+      "valores": [
+        2,
+        3,
+        3,
+        5,
+        9,
+        14,
+        22
+      ],
+      "rotulos": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex",
+        "Sáb",
+        "Dom"
+      ],
+      "prefixo": "R$ ",
+      "sufixo": " mil"
+    },
+    {
+      "parte": "body",
+      "fala": "Antes, o cliente sumia. Agora, ele recebe um lembrete e volta.",
+      "cena": "comparacao",
+      "antes": {
+        "titulo": "Sem lembrete",
+        "texto": "Cliente some e compra do concorrente"
+      },
+      "depois": {
+        "titulo": "Com lembrete",
+        "texto": "Volta em *10 minutos* e fecha"
+      }
+    },
+    {
+      "parte": "body",
+      "fala": "A conversa é simples assim. Esqueceu algo? Nossa, esqueci! Segura aqui o seu cupom.",
+      "cena": "chat",
+      "mensagens": [
+        {
+          "de": "eu",
+          "texto": "Esqueceu algo no carrinho?"
+        },
+        {
+          "de": "eles",
+          "texto": "Nossa, esqueci!"
+        },
+        {
+          "de": "eu",
+          "texto": "Segura aqui seu cupom de 10%"
+        }
+      ]
+    },
+    {
+      "parte": "body",
+      "fala": "São três passos. Conecta a loja, escolhe a mensagem e liga o automático.",
+      "cena": "lista",
+      "titulo": "Três passos",
+      "itens": [
+        "Conecta a loja",
+        "Escolhe a mensagem",
+        "Liga o automático"
+      ]
+    },
+    {
+      "parte": "body",
+      "fala": "A Marina recuperou quatro mil reais na primeira semana.",
+      "cena": "prova",
+      "texto": "Recuperei R$ 4 mil na primeira semana sem mexer em anúncio.",
+      "autor": "Marina, loja de semijoias",
+      "estrelas": 5
+    },
+    {
+      "parte": "cta",
+      "fala": "Comenta lembrete que eu te mando o passo a passo.",
+      "cena": "cta",
+      "tela": "Comenta *LEMBRETE*",
+      "botao": "Quero o passo",
+      "sub": "Mando no seu direct"
+    }
+  ]
+}

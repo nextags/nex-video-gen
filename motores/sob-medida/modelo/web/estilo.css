@@ -1,0 +1,30 @@
+/* O estilo do formato: tudo o que foi medido na referencia vira variavel aqui. */
+:root {
+  --fundo: #0b0b10;
+  --texto: #ffffff;
+  --apagado: #8e8ea0;
+  --destaque: #ffd400;
+  --cartao: #17171f;
+  --borda: #2c2c3a;
+  --raio: 28px;
+  --fonte-titulo: 'Poppins', system-ui, sans-serif;
+  --fonte-texto: 'Poppins', system-ui, sans-serif;
+  --legenda-y: 1345px;          /* centro vertical da legenda */
+  --legenda-tam: 58px;
+}
+@font-face { font-family: 'Poppins'; font-weight: 700; src: url('fonts/Poppins-Bold.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; src: url('fonts/Poppins-Medium.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; src: url('fonts/Poppins-Regular.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--fonte-texto); }
+#palco, .cena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+.cena { visibility: hidden; }
+.cena.ativa { visibility: visible; }
+/* area segura das redes: x 100-980, y 220-1500 */
+.area { position: absolute; left: 100px; top: 220px; width: 880px; height: 1280px; }
+#legenda { position: absolute; left: 0; right: 0; top: var(--legenda-y); transform: translateY(-50%); text-align: center;
+  font: 700 var(--legenda-tam)/1.2 var(--fonte-texto); z-index: 50; pointer-events: none; }
+#legenda span { opacity: .55; margin: 0 .14em; }
+#legenda span.dita { opacity: 1; }
+#legenda span.agora { opacity: 1; color: var(--destaque); }
+.cartao { background: var(--cartao); border: 3px solid var(--borda); border-radius: var(--raio); }

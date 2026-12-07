@@ -1,0 +1,29 @@
+{
+  "nota": "Motores extras: bibliotecas de estilos de terceiros que o nex-video-gen NAO inclui. 'nex.py motor instalar <id>' baixa do repositorio oficial para ~/.nex-video-gen/motores/<id>. Cada um tem a propria licenca: leia antes de usar em trabalho comercial.",
+  "motores": [
+    {"id": "opuscar", "nome": "Lemo-Opuscar", "repo": "https://github.com/lemomo-ai/lemo-opuscar", "guia": ["AGENTS.md", "DIRECTOR.md", "TECHNIQUE.md", "styles/README.md"],
+     "resumo": "99 estilos de filme feitos em codigo (aquarela, ukiyo-e, neon, recorte de papel, low-poly, HUD, quadro-negro, mapa, desmontagem de produto...), com trilha, efeitos e voz.",
+     "quando": "quando o usuario quer um ESTILO artistico especifico ou um filme com direcao completa", "galeria": "https://lemomo-ai.github.io/lemo-opuscar/",
+     "licenca": "codigo MIT; guias e prompts CC BY-NC 4.0 (uso nao comercial dos TEXTOS); os filmes que voce faz sao seus. O personagem Clawd e marcas de terceiros que aparecem nas demos NAO sao licenciados.", "tamanho": "~150 MB"},
+    {"id": "anidoodle", "nome": "anidoodle", "repo": "https://github.com/alexgreensh/anidoodle", "guia": ["skills/anidoodle/SKILL.md", "skills/anidoodle/references/styles.md", "skills/anidoodle/references/storytelling.md"],
+     "resumo": "Ilustracoes, filmes e graficos 3D desenhados em codigo em 32 estilos, com trilha composta, narracao e legendas; tudo deterministico.",
+     "quando": "ilustracao que se desenha na tela, explicadores com cara de feito a mao, filme de lancamento", "galeria": "https://github.com/alexgreensh/anidoodle",
+     "licenca": "Apache 2.0; o pacote de sons opcional tem partes CC0 e CC BY 4.0 (atribuicao no NOTICE)", "tamanho": "~60 MB"},
+    {"id": "huashu", "nome": "huashu-art-motion", "repo": "https://github.com/alchaincyf/huashu-art-motion", "guia": ["SKILL.md", "README.en.md", "references"],
+     "resumo": "Animacao artistica: 36 estilos prontos + 16 receitas, 9 gramaticas de animacao explicativa, desmontar e recriar uma animacao existente.",
+     "quando": "explicador com narracao em estilo artistico; recriar uma animacao de referencia", "galeria": "https://github.com/alchaincyf/huashu-art-motion",
+     "licenca": "MIT; os guias estao em chines (ha README em ingles)", "tamanho": "~75 MB"},
+    {"id": "brag", "nome": "brag", "repo": "https://github.com/latent-spaces/brag", "guia": ["skills/brag/SKILL.md", "skills/brag/references"],
+     "resumo": "Video de lancamento de 15-25 s feito a partir do codigo de um site ou app, em HyperFrames, com sete tons (padrao, polido, parodia, caotico, seco, cinematico, loja de apps).",
+     "quando": "o produto e um site ou app e o usuario tem o codigo dele na pasta", "galeria": "https://github.com/latent-spaces/brag",
+     "licenca": "MIT", "tamanho": "~65 MB"},
+    {"id": "vox", "nome": "vox-director", "repo": "https://github.com/Alisa0808/vox-director", "guia": ["SKILL.md", "references"],
+     "resumo": "Explicador em colagem de papel (recortes, reticula, cor chapada): imagens e movimento gerados por IA numa API paga, montagem local com ffmpeg.",
+     "quando": "estetica de colagem jornalistica; o usuario aceita pagar por geracao de imagem e video", "galeria": "https://github.com/Alisa0808/vox-director",
+     "licenca": "MIT; precisa de chave da Atlas Cloud (servico pago): mostre o custo antes", "tamanho": "~30 MB"},
+    {"id": "manim", "nome": "Manim (3Blue1Brown)", "repo": "https://github.com/3b1b/manim", "guia": ["README.md", "example_scenes.py", "docs"],
+     "resumo": "Animacao matematica precisa: equacoes, graficos, geometria, transformacoes, em Python.",
+     "quando": "matematica, fisica, dados, algoritmos; quando a exatidao do desenho importa", "galeria": "https://3b1b.github.io/manim/",
+     "licenca": "MIT; precisa de Python, ffmpeg, OpenGL e LaTeX para formulas", "tamanho": "~3 MB + dependencias"}
+  ]
+}

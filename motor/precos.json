@@ -1,0 +1,14 @@
+{
+  "conferido_em": "2026-12-07",
+  "nota": "Precos de tabela da API, em dolar por 1.000 caracteres. As fontes consultadas nessa data divergiam (Flash entre US$ 0,04 e 0,05; Multilingual v2/v3 a US$ 0,10; a pagina oficial ja mostrava uma linha v4 a US$ 0,08, cujo ID de modelo nao foi confirmado). Confirme em https://elevenlabs.io/pricing/api e https://developers.openai.com/api/docs/pricing antes de prometer valor, e edite este arquivo.",
+  "usd_brl": null,
+  "opcoes": [
+    {"id": "elevenlabs-multilingual", "provedor": "elevenlabs", "modelo": "eleven_multilingual_v2", "usd_por_1000_caracteres": 0.10, "aceita_tags": false, "sincronia": "exata (a API devolve o tempo de cada palavra)", "obs": "Melhor qualidade estavel em portugues. Padrao recomendado."},
+    {"id": "elevenlabs-flash", "provedor": "elevenlabs", "modelo": "eleven_flash_v2_5", "usd_por_1000_caracteres": 0.05, "aceita_tags": false, "sincronia": "exata (a API devolve o tempo de cada palavra)", "obs": "Metade do preco, um pouco menos expressiva. Boa para testar variacoes."},
+    {"id": "elevenlabs-v3", "provedor": "elevenlabs", "modelo": "eleven_v3", "usd_por_1000_caracteres": 0.10, "aceita_tags": true, "sincronia": "exata (a API devolve o tempo de cada palavra)", "obs": "Aceita tags de entonacao como [excited] e [whispers]. Mais expressiva, menos previsivel."},
+    {"id": "openai", "provedor": "openai", "modelo": "gpt-4o-mini-tts", "usd_por_1000_caracteres": 0.015, "aceita_tags": false, "sincronia": "estimada (ou exata com faster-whisper instalado)", "obs": "Mais barata. Vozes prontas, sotaque brasileiro menos natural. O nome do modelo muda com o tempo: confira e ajuste NEX_MODELO_VOZ."},
+    {"id": "kokoro-local", "provedor": "kokoro", "modelo": "kokoro-v1.0", "usd_por_1000_caracteres": 0, "aceita_tags": false, "sincronia": "estimada (ou exata com faster-whisper instalado)", "obs": "Gratis, roda no seu computador, voz mais robotica. Precisa instalar (docs/voz-local.md)."},
+    {"id": "colar-no-site", "provedor": "manual", "modelo": null, "usd_por_1000_caracteres": 0, "aceita_tags": true, "sincronia": "estimada (ou exata com faster-whisper instalado)", "obs": "Voce cola o roteiro no site da ElevenLabs (usa os creditos do seu plano), baixa o MP3 e manda de volta."},
+    {"id": "gravar-voce-mesmo", "provedor": "manual", "modelo": null, "usd_por_1000_caracteres": 0, "aceita_tags": false, "sincronia": "estimada (ou exata com faster-whisper instalado)", "obs": "Voce grava no celular lendo o roteiro e manda o arquivo. Costuma converter melhor em UGC."}
+  ]
+}

@@ -1,0 +1,6 @@
+# obrigatorio
+pillow>=9.2
+# opcionais (descomente o que for usar)
+# faster-whisper     # sincronia exata de audio importado
+# kokoro-onnx        # voz local gratuita (veja docs/voz-local.md)
+# soundfile

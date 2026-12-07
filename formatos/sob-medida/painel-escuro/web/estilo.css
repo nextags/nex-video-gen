@@ -1,0 +1,41 @@
+/* Formato "painel-escuro": cabecalho fixo com cronometro e barra de fases, legenda no alto,
+   grade de cartoes no meio e zona de apresentador embaixo. Valores medidos na referencia (720 px -> x1,5). */
+:root {
+  --fundo: #050505; --texto: #f4f4f4; --apagado: #7c7c80; --destaque: #f2a13a; --ok: #2fd15a;
+  --cartao: #0c0c0e; --borda: #26262a; --raio: 30px;
+  --fonte-titulo: 'Poppins', system-ui, sans-serif; --fonte-texto: 'Poppins', system-ui, sans-serif;
+  --legenda-y: 357px; --legenda-tam: 60px;
+}
+@font-face { font-family: 'Poppins'; font-weight: 700; src: url('fonts/Poppins-Bold.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; src: url('fonts/Poppins-Medium.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; src: url('fonts/Poppins-Regular.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--fonte-texto); }
+#palco, .cena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+.cena { visibility: hidden; } .cena.ativa { visibility: visible; }
+#legenda { position: absolute; left: 0; right: 0; top: var(--legenda-y); transform: translateY(-50%); text-align: center;
+  font: 700 var(--legenda-tam)/1.2 var(--fonte-texto); z-index: 50; }
+#legenda span { opacity: .45; margin: 0 .12em; } #legenda span.dita, #legenda span.agora { opacity: 1; color: var(--texto); }
+/* cabecalho fixo */
+#topo { position: absolute; left: 60px; right: 60px; top: 122px; z-index: 40; }
+#topo .marca { font: 700 31px/1.12 var(--fonte-titulo); text-transform: uppercase; letter-spacing: .2px; }
+#topo .marca b { color: var(--destaque); display: block; }
+#topo .relogio { position: absolute; right: 0; top: 6px; font: 700 54px/1 'Courier New', monospace; letter-spacing: 2px; }
+#topo .fases { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-top: 14px; }
+#topo .fases i { height: 33px; border-radius: 6px; background: #141416; color: #3a3a3e; font: 700 20px/33px var(--fonte-texto); text-align: center; font-style: normal; }
+#topo .fases i.feita { background: var(--destaque); color: #1a1205; }
+/* grade de cartoes */
+.grade { position: absolute; left: 58px; right: 58px; top: 512px; display: grid; grid-template-columns: 1fr 1fr; gap: 42px 33px; }
+.item { position: relative; height: 338px; padding: 76px 40px 0; background: var(--cartao); border: 3px solid var(--borda); border-radius: var(--raio); }
+.item svg.ic { width: 68px; height: 68px; display: block; margin-bottom: 28px; }
+.item h3 { font: 700 50px/1 var(--fonte-titulo); text-transform: uppercase; }
+.item p { font: 400 27px/1 var(--fonte-texto); color: var(--apagado); margin-top: 22px; }
+.item .ok { position: absolute; right: 30px; top: 32px; width: 42px; height: 42px; border-radius: 50%; background: var(--ok); }
+.item .ok::after { content: ''; position: absolute; left: 14px; top: 8px; width: 11px; height: 20px; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(45deg); }
+/* zona do apresentador (personagem proprio, simples) */
+.apresentador { position: absolute; left: 50%; top: 1420px; width: 300px; margin-left: -150px; }
+.apresentador .cabeca { width: 250px; height: 270px; margin: 0 auto; border-radius: 48% 48% 46% 46%; background: linear-gradient(160deg, #c98a63, #7a4a34); position: relative; }
+.apresentador .cabeca::before, .apresentador .cabeca::after { content: ''; position: absolute; top: 118px; width: 22px; height: 22px; border-radius: 50%; background: #120c0a; }
+.apresentador .cabeca::before { left: 70px; } .apresentador .cabeca::after { right: 70px; }
+.apresentador .cabelo { position: absolute; left: 25px; top: -34px; width: 250px; height: 120px; border-radius: 60% 60% 30% 30%; background: #1c1210; }
+.apresentador .corpo { width: 300px; height: 300px; margin: -18px auto 0; border-radius: 90px 90px 0 0; background: linear-gradient(180deg, #4a4a58, #25252e); }

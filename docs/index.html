@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nex-video-gen: vídeos completos com o Claude</title>
+<meta name="description" content="Skills para o Claude que levam um vídeo vertical do briefing ao MP4: roteiro em hook, body e CTA, voz com custo à vista, animação em three.js e variações.">
+<style>
+:root { --tinta:#14110f; --papel:#f6f1e7; --creme:#ebe3d3; --laranja:#e8612c; --verde:#1f7a55; --cinza:#6d665c; --linha:#d6ccb9; --escuro:#191512; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--papel); color:var(--tinta); font:17px/1.6 ui-sans-serif, "Segoe UI", system-ui, -apple-system, sans-serif; }
+a { color:inherit; }
+.faixa { max-width:1080px; margin:0 auto; padding:0 24px; }
+header { border-bottom:1px solid var(--linha); position:sticky; top:0; background:rgba(246,241,231,.94); backdrop-filter:blur(6px); z-index:9; }
+header .faixa { display:flex; align-items:center; justify-content:space-between; height:58px; }
+.marca { font:700 17px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing:-.3px; text-decoration:none; }
+.marca b { color:var(--laranja); }
+nav a { font-size:14px; text-decoration:none; margin-left:22px; color:var(--cinza); }
+nav a:hover { color:var(--tinta); }
+.heroi { padding:84px 0 64px; display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; }
+.selo { display:inline-block; font:600 12px/1 ui-monospace, Menlo, monospace; letter-spacing:1.4px; text-transform:uppercase; color:var(--laranja); border:1px solid var(--laranja); border-radius:99px; padding:7px 12px; margin-bottom:22px; }
+h1 { font:800 clamp(38px,5.6vw,64px)/1.02 ui-serif, Georgia, "Times New Roman", serif; letter-spacing:-1.6px; }
+h1 em { font-style:italic; color:var(--laranja); }
+.sub { font-size:19px; color:#3d3731; margin:24px 0 30px; max-width:34em; }
+.botoes { display:flex; gap:12px; flex-wrap:wrap; }
+.botao { display:inline-block; padding:14px 22px; border-radius:10px; font-weight:650; text-decoration:none; border:2px solid var(--tinta); }
+.botao.cheio { background:var(--tinta); color:var(--papel); }
+.botao:hover { transform:translateY(-1px); }
+.telas { display:flex; gap:14px; justify-content:center; }
+.telas video { width:47%; border-radius:18px; border:2px solid var(--tinta); box-shadow:10px 10px 0 var(--laranja); background:#000; }
+.telas video + video { margin-top:42px; box-shadow:10px 10px 0 var(--verde); }
+section { padding:70px 0; border-top:1px solid var(--linha); }
+h2 { font:800 clamp(28px,3.6vw,40px)/1.1 ui-serif, Georgia, serif; letter-spacing:-.8px; margin-bottom:10px; }
+.lide { color:var(--cinza); max-width:44em; margin-bottom:34px; }
+.fluxo { counter-reset:p; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.fluxo li { list-style:none; counter-increment:p; background:#fffdf8; border:1px solid var(--linha); border-radius:14px; padding:20px 20px 22px; position:relative; }
+.fluxo li::before { content:counter(p); font:700 13px/26px ui-monospace, Menlo, monospace; width:26px; height:26px; text-align:center; border-radius:50%; background:var(--tinta); color:var(--papel); display:block; margin-bottom:12px; }
+.fluxo h3 { font-size:17px; margin-bottom:6px; }
+.fluxo p { font-size:15px; color:#4a443d; }
+pre { background:var(--escuro); color:#f3ede2; border-radius:12px; padding:18px 20px; overflow-x:auto; font:14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin:12px 0 6px; }
+pre .c { color:#9b9285; }
+code { font:.92em ui-monospace, Menlo, Consolas, monospace; background:var(--creme); padding:2px 6px; border-radius:5px; }
+pre code { background:none; padding:0; }
+.abas { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+.cartao { background:#fffdf8; border:1px solid var(--linha); border-radius:14px; padding:24px; }
+.cartao h3 { font-size:18px; margin-bottom:8px; }
+.cartao p, .cartao li { font-size:15.5px; color:#3f3933; }
+.cartao ol, .cartao ul { padding-left:20px; margin-top:8px; }
+.etq { font:600 11px/1 ui-monospace, Menlo, monospace; letter-spacing:1px; text-transform:uppercase; color:var(--verde); display:block; margin-bottom:10px; }
+figure { margin:26px 0 0; }
+figure img { width:100%; border-radius:14px; border:1px solid var(--linha); display:block; }
+figcaption { font-size:14px; color:var(--cinza); margin-top:8px; }
+table { width:100%; border-collapse:collapse; font-size:15.5px; margin-top:8px; }
+th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--linha); vertical-align:top; }
+th { font:600 12px/1.2 ui-monospace, Menlo, monospace; letter-spacing:1px; text-transform:uppercase; color:var(--cinza); }
+td:first-child { font-weight:650; white-space:nowrap; }
+details { border-bottom:1px solid var(--linha); padding:16px 0; }
+summary { cursor:pointer; font-weight:650; }
+details p { margin-top:10px; color:#3f3933; }
+footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cinza); font-size:14.5px; }
+@media (max-width:820px) { .heroi { grid-template-columns:1fr; padding-top:54px; } nav a:nth-child(-n+3) { display:none; } td:first-child { white-space:normal; } }
+</style>
+</head>
+<body>
+<header><div class="faixa">
+  <a class="marca" href="#">nex<b>-video-</b>gen</a>
+  <nav><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
+</div></header>
+
+<div class="faixa heroi">
+  <div>
+    <span class="selo">Skills para o Claude · gratuito</span>
+    <h1>Digite <em>/novo-video</em>.<br>Saia com o MP4.</h1>
+    <p class="sub">Onze skills e um conjunto de motores de animação que levam um vídeo vertical do briefing ao arquivo final: roteiro em hook, body e CTA, voz com o custo à vista, animação em código e variações que só refazem o que mudou.</p>
+    <div class="botoes">
+      <a class="botao cheio" href="#instalar">Instalar</a>
+      <a class="botao" href="https://github.com/nextags/nex-video-gen">Ver no GitHub</a>
+    </div>
+  </div>
+  <div class="telas">
+    <video src="img/demo-texto.mp4" autoplay muted loop playsinline></video>
+    <video src="img/demo-sob-medida.mp4" autoplay muted loop playsinline></video>
+  </div>
+</div>
+
+<section id="fluxo"><div class="faixa">
+  <h2>Como funciona</h2>
+  <p class="lide">Você responde uma pergunta por vez, sempre com dois ou três exemplos prontos para escolher. O Claude cuida da ordem e não avança sem o seu ok onde errar custa caro.</p>
+  <ol class="fluxo">
+    <li><h3>Do zero ou com referência</h3><p>Comece de uma ideia nova ou mande um vídeo e marque o que aproveitar: produto, nicho, persona, ângulo, formato, hook, body, CTA.</p></li>
+    <li><h3>Briefing</h3><p>Oito decisões pequenas. O formato você escolhe vendo imagens, ou anexa um vídeo para recriar o estilo.</p></li>
+    <li><h3>Roteiro</h3><p>Hook, body e CTA separados, revisados em quatro passes. Você lê e aprova antes de qualquer gasto.</p></li>
+    <li><h3>Áudio</h3><p>Tabela de opções com o custo de cada uma: API, colar o texto na ElevenLabs ou gravar você mesmo.</p></li>
+    <li><h3>Direção</h3><p>Nos vídeos de animação: lista de planos, mapa de deixas, tabela de som e um quadro de prova para você aprovar.</p></li>
+    <li><h3>Vídeo</h3><p>Fotos de conferência, render em 1080x1920, efeitos sonoros e checagem automática do arquivo.</p></li>
+    <li><h3>Finalização</h3><p>Finalizar, ajustar ou criar variações de hook, body, CTA, formato, nicho ou persona.</p></li>
+  </ol>
+</div></section>
+
+<section id="formatos"><div class="faixa">
+  <h2>Formatos</h2>
+  <p class="lide">Cinco famílias, todas alimentadas pelo mesmo roteiro, pela mesma voz e pelo tempo de cada palavra.</p>
+  <table>
+    <tr><th>Família</th><th>O que é</th><th>Esforço</th></tr>
+    <tr><td>Texto animado</td><td>Seis estilos de tipografia, números, gráficos, cartões e balões sincronizados com a voz.</td><td>Um comando; render em segundos.</td></tr>
+    <tr><td>Clipes rápidos</td><td>Oito animações prontas em 2D e 3D (low-poly, blocos, mapa, vista explodida, gráfico…) que entram como cenas do vídeo.</td><td>Minutos por clipe.</td></tr>
+    <tr><td>Estúdio de animação</td><td>Filme inteiro com personagens e câmera em three.js, canvas ou Remotion: boneco-palito, cartum 3D, desenho animado 2D e 3D.</td><td>Uma sessão de trabalho.</td></tr>
+    <tr><td>Sob medida</td><td>Você anexa um vídeo e o Claude recria o formato dele em código, compara lado a lado e salva para reutilizar.</td><td>Uma sessão na primeira vez; depois é rápido.</td></tr>
+    <tr><td>Motores extras</td><td>Mais de 160 estilos de bibliotecas de terceiros, baixadas sob demanda do repositório oficial de cada uma.</td><td>Varia por motor.</td></tr>
+  </table>
+  <figure><img src="img/formatos-animacao.jpg" alt="Quadros dos estilos rápidos e dos motores de estúdio" loading="lazy"><figcaption>Clipes rápidos e motores de estúdio. Imagens de divulgação do claude-animation-skills (Artem Novitckii, MIT) e fotos renderizadas pelo nex-video-gen.</figcaption></figure>
+  <figure><img src="img/formatos-texto.jpg" alt="Os seis formatos de texto animado" loading="lazy"><figcaption>Os seis formatos de texto animado.</figcaption></figure>
+  <figure><img src="img/sob-medida-amostra.jpg" alt="Quadros de um formato recriado sob medida" loading="lazy"><figcaption>Um formato sob medida, recriado a partir de um vídeo de referência e salvo como <code>painel-escuro</code>.</figcaption></figure>
+  <p style="margin-top:22px">Para ver cada motor em movimento: <a href="https://github.com/nextags/nex-video-gen/blob/main/docs/referencias.md">referências de vídeo</a>.</p>
+</div></section>
+
+<section id="instalar"><div class="faixa">
+  <h2>Instalar</h2>
+  <p class="lide">Precisa de Python 3.9 ou mais novo e do ffmpeg. Para os formatos de animação, também Node 18 ou mais novo e o Google Chrome.</p>
+  <div class="abas">
+    <div class="cartao">
+      <span class="etq">Claude (aplicativo)</span>
+      <h3>Como plugin</h3>
+      <ol>
+        <li>Baixe o repositório: no GitHub, botão <b>Code</b> → <b>Download ZIP</b>.</li>
+        <li>No Claude, adicione o arquivo como plugin (ou peça: "instale este plugin" e anexe o ZIP).</li>
+        <li>Digite <code>/novo-video</code>.</li>
+      </ol>
+    </div>
+    <div class="cartao">
+      <span class="etq">Claude Code</span>
+      <h3>Pelo terminal</h3>
+<pre><code>git clone https://github.com/nextags/nex-video-gen.git ~/nex-video-gen
+cd ~/nex-video-gen && ./install.sh</code></pre>
+      <p>Ou, dentro do Claude Code:</p>
+<pre><code>/plugin marketplace add nextags/nex-video-gen
+/plugin install nex-video-gen@nex-video-gen</code></pre>
+    </div>
+    <div class="cartao">
+      <span class="etq">Primeira vez</span>
+      <h3>Confira o ambiente</h3>
+<pre><code>python3 motor/nex.py doutor     <span class="c"># diz o que falta e como instalar</span>
+python3 motor/nex.py preparar   <span class="c"># uma vez: motores de animação</span></code></pre>
+      <p>Sem Node, os formatos de texto funcionam normalmente. Em máquina sem placa de vídeo: <code>preparar --gl swiftshader</code>.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:56px;font-size:28px">Teste sem gastar nada</h2>
+<pre><code>mkdir -p nex-videos && cp -r exemplos/carrinho nex-videos/exemplo
+python3 motor/nex.py sincronizar nex-videos/exemplo --estimar   <span class="c"># tempos de leitura, sem voz</span>
+python3 motor/nex.py render nex-videos/exemplo                  <span class="c"># saida/video.mp4</span></code></pre>
+
+  <h2 style="margin-top:56px;font-size:28px">Voz por API (opcional)</h2>
+  <p>Crie um arquivo <code>.env</code> na pasta do vídeo, ou <code>~/.nex-video-gen.env</code>:</p>
+<pre><code>ELEVENLABS_API_KEY=sua-chave
+ELEVEN_VOICE_ID=id-da-voz</code></pre>
+  <p>Sem chave, o fluxo é o mesmo: a skill entrega o roteiro com entonação para colar no site da ElevenLabs, ou você grava no celular.</p>
+</div></section>
+
+<section><div class="faixa">
+  <h2>As skills</h2>
+  <table>
+    <tr><th>Skill</th><th>O que faz</th></tr>
+    <tr><td><code>/novo-video</code></td><td>A porta de entrada. Conduz as etapas e retoma de onde parou.</td></tr>
+    <tr><td>nex-briefing</td><td>As oito perguntas, uma por vez, com exemplos escritos para o seu caso.</td></tr>
+    <tr><td>nex-referencia</td><td>Desmonta um vídeo de referência em oito peças e pergunta quais aproveitar.</td></tr>
+    <tr><td>nex-angulo</td><td>Gera ângulos por dois caminhos, dá nota e entrega os três melhores.</td></tr>
+    <tr><td>nex-hook</td><td>Escreve e audita os dois primeiros segundos, com 12 padrões.</td></tr>
+    <tr><td>nex-recriar</td><td>Recria o formato de um vídeo anexado quando ele não existe no catálogo.</td></tr>
+    <tr><td>nex-roteiro</td><td>Roteiro de texto ou de animação, copy de resposta direta, revisão em quatro passes.</td></tr>
+    <tr><td>nex-audio</td><td>Custo de cada opção de voz, geração ou roteiro para colar, sincronia por palavra.</td></tr>
+    <tr><td>nex-direcao</td><td>Tratamento, lista de planos, mapa de deixas, tabela de som e quadro de prova.</td></tr>
+    <tr><td>nex-video</td><td>Estúdio de animação, clipes, texto animado ou motor extra; fotos, render e checagem.</td></tr>
+    <tr><td>nex-finalizar</td><td>Finalizar, ajustar ou criar variações refazendo só o necessário.</td></tr>
+  </table>
+</div></section>
+
+<section id="duvidas"><div class="faixa">
+  <h2>Dúvidas</h2>
+  <details><summary>Preciso saber programar?</summary><p>Não. Você conversa com o Claude; ele roda os comandos. O terminal só aparece na instalação pelo Claude Code.</p></details>
+  <details><summary>Quanto custa?</summary><p>O repositório é gratuito. Você paga o seu plano do Claude e, se quiser voz por API, o serviço de voz: a skill mostra o valor estimado antes de gerar. Colar o roteiro no site da ElevenLabs ou gravar não tem custo de API.</p></details>
+  <details><summary>Dá para copiar um vídeo que eu vi?</summary><p>Dá para modelar a estrutura e recriar o formato: layout, cores, letras, componentes e ritmo. Personagens, marcas, rostos, músicas e textos de outra pessoa não são copiados; entra o equivalente seu.</p></details>
+  <details><summary>Os formatos de animação ficam prontos com um comando?</summary><p>Os de texto e os clipes rápidos, sim. Os de estúdio e os sob medida são uma sessão de trabalho: o Claude escreve as cenas em código e confere por fotos com você.</p></details>
+  <details><summary>Posso modificar o repositório?</summary><p>O repositório oficial é somente leitura: alterações são feitas pela equipe mantenedora. A licença permite que você faça um fork e adapte a sua cópia; os componentes de terceiros mantêm as licenças originais.</p></details>
+  <details><summary>Onde ficam os meus vídeos?</summary><p>Na pasta <code>nex-videos/</code> de onde você rodou, uma pasta por vídeo, com roteiro, áudio e o MP4 em <code>saida/</code>. Nada é enviado para fora além da voz, se você escolher gerar por API.</p></details>
+</div></section>
+
+<footer><div class="faixa">
+  <p>nex-video-gen · licença MIT · <a href="https://github.com/nextags/nex-video-gen/blob/main/CREDITOS.md">créditos e licenças dos componentes de terceiros</a> · <a href="https://github.com/nextags/nex-video-gen/blob/main/CONTRIBUTING.md">como este repositório funciona</a></p>
+</div></footer>
+</body>
+</html>
