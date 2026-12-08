@@ -1,0 +1,54 @@
+/* Formato dialogo-3d: conversa entre uma pessoa e uma IA num cenario 3D low-poly com neon. */
+:root {
+  --fundo:#0d020d; --neon1:#ff2fa0; --neon2:#27f5c8; --tinta:#f7f2ee; --amarelo:#ffc94a;
+  --vidro:rgba(16,10,22,.86); --borda:rgba(255,255,255,.14);
+  --cor-voce:#7b5cff; --cor-ia:#ff7a3d;
+}
+@font-face { font-family:'Lora'; font-weight:400 700; src:url('fonts/Lora-Variable.ttf'); }
+@font-face { font-family:'Lora'; font-style:italic; font-weight:400 700; src:url('fonts/Lora-Italic-Variable.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:700; src:url('fonts/Poppins-Bold.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:500; src:url('fonts/Poppins-Medium.ttf'); }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:var(--fundo); color:var(--tinta); font-family:'Poppins',sans-serif; }
+#gl, #palco, #hud { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+#palco { display:none; }
+#hud { pointer-events:none; }
+/* legenda: etiqueta de quem fala + frase serifada, no alto da area segura */
+#legenda { position:absolute; left:70px; right:70px; top:238px; text-align:center; z-index:30; }
+#legenda .quem { display:inline-block; font:700 24px/1 'Poppins'; letter-spacing:2.6px; text-transform:uppercase; padding:9px 16px 8px; border-radius:6px; color:#fff; margin-bottom:-4px; position:relative; z-index:2; }
+#legenda .quem.voce { background:var(--cor-voce); } #legenda .quem.ia { background:var(--cor-ia); }
+#legenda .frase { display:block; width:fit-content; max-width:940px; margin:0 auto; background:var(--vidro); border:1px solid var(--borda); border-radius:14px; padding:20px 30px 22px; font:500 50px/1.22 'Lora',serif; }
+#legenda .frase span { opacity:.0; transition:none; } #legenda .frase span.dita { opacity:1; }
+#legenda .frase span.chave { color:var(--amarelo); }
+/* selos que saltam ao lado do personagem */
+.selo { position:absolute; font:700 38px/1 'Poppins'; padding:18px 24px; border-radius:12px; background:#fff; color:#111; box-shadow:0 10px 30px rgba(0,0,0,.45); white-space:nowrap; transform-origin:50% 50%; }
+.selo.s2 { background:#0f2a22; color:var(--neon2); border:3px solid var(--neon2); font-size:31px; border-radius:99px; }
+.selo.s3 { background:var(--amarelo); color:#1b1300; font-size:32px; border-radius:99px; }
+.noar { position:absolute; left:50%; top:118px; transform:translateX(-50%); font:700 22px/1 'Poppins'; letter-spacing:2px; padding:10px 16px; border-radius:8px; background:#ff2d55; color:#fff; box-shadow:0 0 28px rgba(255,45,85,.8); }
+/* painel de b-roll: janela escura na metade de cima */
+.painel { position:absolute; left:56px; right:56px; top:236px; min-height:420px; background:var(--vidro); border:1px solid var(--borda); border-radius:26px; padding:34px 38px; overflow:hidden; }
+.painel .barra { display:flex; justify-content:space-between; align-items:center; font:700 21px/1 'Poppins'; letter-spacing:2px; text-transform:uppercase; color:#b9a9c9; margin-bottom:26px; }
+.painel .barra i { width:10px; height:10px; border-radius:50%; background:var(--neon1); display:inline-block; margin-right:10px; }
+.painel h2 { font:600 62px/1.1 'Lora',serif; margin-bottom:30px; }
+.painel .linha { display:flex; align-items:center; gap:18px; background:rgba(255,255,255,.05); border:2px solid rgba(255,201,74,.55); border-radius:14px; padding:24px 24px; margin-bottom:16px; font:500 38px/1.2 'Poppins'; }
+.painel .linha b { flex:none; width:54px; height:54px; border-radius:50%; background:var(--amarelo); color:#1b1300; font:700 30px/54px 'Poppins'; text-align:center; }
+.painel .grade { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.painel .cartao { background:rgba(255,255,255,.06); border:2px solid var(--borda); border-radius:16px; padding:26px; font:500 34px/1.25 'Poppins'; min-height:190px; }
+.painel .cartao em { display:block; font:700 58px/1 'Poppins'; font-style:normal; color:var(--neon2); margin-bottom:10px; }
+.painel .fluxo { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:18px; }
+.painel .fluxo div { flex:1; text-align:center; background:rgba(255,255,255,.06); border:2px solid var(--borda); border-radius:16px; padding:44px 14px; font:500 33px/1.25 'Poppins'; }
+.painel .fluxo div.fim { border-color:var(--neon2); box-shadow:0 0 26px rgba(39,245,200,.35); }
+.painel .fluxo s { text-decoration:none; color:var(--neon1); font:700 40px/1 'Poppins'; }
+.painel .numero { font:700 190px/1 'Poppins'; color:var(--amarelo); text-align:center; margin-top:60px; letter-spacing:-4px; }
+.painel .numero + p { text-align:center; font:500 34px/1.3 'Poppins'; color:#d9cfe3; margin-top:18px; }
+.painel .barras { display:flex; align-items:flex-end; gap:22px; height:430px; margin-top:20px; }
+.painel .barras div { flex:1; background:linear-gradient(180deg,var(--neon1),#7b2cff); border-radius:12px 12px 0 0; position:relative; transform-origin:50% 100%; }
+.painel .barras div span { position:absolute; left:0; right:0; bottom:-44px; text-align:center; font:500 24px/1 'Poppins'; color:#d9cfe3; }
+.painel .barras div u { position:absolute; left:0; right:0; top:-40px; text-align:center; font:700 28px/1 'Poppins'; text-decoration:none; }
+/* barra de capitulos embaixo */
+.capitulos { position:absolute; left:56px; right:56px; top:1410px; background:var(--vidro); border:1px solid var(--borda); border-radius:16px; padding:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.capitulos span { flex:1; text-align:center; font:700 22px/1 'Poppins'; letter-spacing:1.4px; text-transform:uppercase; padding:14px 6px; border-radius:10px; color:#cbbfd6; }
+.capitulos span.ativo { background:var(--neon1); color:#fff; }
+.capitulos .chip { flex-basis:100%; display:flex; justify-content:center; }
+.capitulos .chip b { font:700 20px/1 'Poppins'; background:var(--amarelo); color:#1b1300; padding:10px 18px; border-radius:99px; margin-top:4px; }
+.clarao { position:absolute; inset:0; background:#fff; opacity:0; }

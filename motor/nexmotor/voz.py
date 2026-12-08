@@ -186,8 +186,51 @@ def para_wav(origem, destino):
     rodar(['ffmpeg', '-v', 'error', '-y', '-i', origem, '-ac', '1', '-ar', SR, '-c:a', 'pcm_s16le', destino])
 
 
-def gerar(pasta, opcao, voz_id=None, so=None):
-    """gera a voz por API, uma parte por vez. 'opcao' e um id do precos.json. 'so' limita as partes (ex.: ['hook'])"""
+def _trechos_por_quem(rot, parte):
+    """falas seguidas da mesma personagem viram um trecho: [(quem, texto), ...]"""
+    out = []
+    for b in rot['blocos']:
+        if b.get('parte') != parte or not b.get('fala', '').strip():
+            continue
+        quem = b.get('quem') or ''
+        if out and out[-1][0] == quem:
+            out[-1][1] += ' ' + b['fala'].strip()
+        else:
+            out.append([quem, b['fala'].strip()])
+    return out
+
+
+def _gerar_dialogo(trechos, vozes, voz_id, motor, modelo, usar_tags, pasta, destino):
+    """gera cada trecho com a voz de quem fala e cola tudo num wav so; devolve o alinhamento somado"""
+    pcm, ouvidas, pos, tmp = [], [], 0.0, destino.with_suffix('.tmp')
+    for k, (quem, texto) in enumerate(trechos):
+        vz = vozes.get(quem) or voz_id
+        if not vz and motor is _elevenlabs:
+            falhar(f'falta a voz de "{quem}": passe  --vozes {quem}=<ID>  (uma por personagem).')
+        dados, ext, ouv = motor(texto if usar_tags else limpo(texto), vz, modelo, pasta)
+        bruto = tmp.with_suffix(ext if ext != '.wav' else '.orig.wav')
+        bruto.write_bytes(dados)
+        para_wav(bruto, tmp.with_suffix('.wav'))
+        bruto.unlink()
+        with wave.open(str(tmp.with_suffix('.wav')), 'rb') as w:
+            trecho = w.readframes(w.getnframes())
+        tmp.with_suffix('.wav').unlink()
+        if k:
+            pcm.append(b'\x00\x00' * int(0.18 * SR)); pos += 0.18      # respiro na troca de quem fala
+        if ouv is None:
+            ouvidas = None
+        elif ouvidas is not None:
+            ouvidas += [{'p': o['p'], 'i': round(o['i'] + pos, 3), 'f': round(o['f'] + pos, 3)} for o in ouv]
+        pcm.append(trecho); pos += len(trecho) / 2 / SR
+    with wave.open(str(destino), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes(b''.join(pcm))
+    return ouvidas
+
+
+def gerar(pasta, opcao, voz_id=None, so=None, vozes=None):
+    """gera a voz por API, uma parte por vez. 'opcao' e um id do precos.json. 'so' limita as partes (ex.: ['hook']).
+    'vozes' = {'voce': id, 'ia': id}: uma voz por personagem (campo `quem` dos blocos), para videos de dialogo."""
     pasta = Path(pasta)
     carregar_env(pasta)
     rot = ler(pasta / 'roteiro.json')
@@ -209,19 +252,23 @@ def gerar(pasta, opcao, voz_id=None, so=None):
             continue
         ass = assinatura(texto)
         velho = reg['partes'].get(parte, {})
-        if not so and velho.get('texto') == ass and velho.get('opcao') == opcao and velho.get('voz') == voz_id and (au / f'{parte}.wav').exists():
+        marca = voz_id if not vozes else json.dumps(vozes, sort_keys=True)
+        if not so and velho.get('texto') == ass and velho.get('opcao') == opcao and velho.get('voz') == marca and (au / f'{parte}.wav').exists():
             diga(f'  {parte}: texto igual ao audio que ja existe, nao gerei de novo (nao gastou nada)')
             continue
-        envio = texto if usar_tags else limpo(texto)
-        dados, ext, ouvidas = MOTORES[op['provedor']](envio, voz_id, modelo, pasta)
-        bruto = au / f'{parte}{ext if ext != ".wav" else ".orig.wav"}'
-        bruto.write_bytes(dados)
-        para_wav(bruto, au / f'{parte}.wav')
+        if vozes:
+            ouvidas = _gerar_dialogo(_trechos_por_quem(rot, parte), vozes, voz_id, MOTORES[op['provedor']], modelo, usar_tags, pasta, au / f'{parte}.wav')
+        else:
+            envio = texto if usar_tags else limpo(texto)
+            dados, ext, ouvidas = MOTORES[op['provedor']](envio, voz_id, modelo, pasta)
+            bruto = au / f'{parte}{ext if ext != ".wav" else ".orig.wav"}'
+            bruto.write_bytes(dados)
+            para_wav(bruto, au / f'{parte}.wav')
         if ouvidas:
             gravar(au / f'{parte}.alinh.json', [w for w in ouvidas if not re.fullmatch(r'\[.*\]', w['p'])])
         elif (au / f'{parte}.alinh.json').exists():
             (au / f'{parte}.alinh.json').unlink()
-        reg['partes'][parte] = {'texto': ass, 'opcao': opcao, 'voz': voz_id, 'caracteres': len(limpo(texto)),
+        reg['partes'][parte] = {'texto': ass, 'opcao': opcao, 'voz': marca, 'caracteres': len(limpo(texto)),
                                 'dur': round(duracao(au / f'{parte}.wav'), 3)}
         diga(f'  {parte}: {len(limpo(texto))} caracteres -> {reg["partes"][parte]["dur"]:.1f}s')
     gravar(au / 'partes.json', reg)

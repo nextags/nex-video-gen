@@ -1,0 +1,38 @@
+/* Formato nanquim: papel creme, tinta preta, um vermelho, personagem de traco, letras que mudam de voz. */
+:root { --papel:#efece2; --tinta:#161413; --cinza:#8d8a82; --acento:#c8201c; }
+@font-face { font-family:'Anton'; src:url('fonts/Anton-Regular.ttf'); }
+@font-face { font-family:'Lora'; font-weight:400 700; src:url('fonts/Lora-Variable.ttf'); }
+@font-face { font-family:'Lora'; font-style:italic; font-weight:400 700; src:url('fonts/Lora-Italic-Variable.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:700; src:url('fonts/Poppins-Bold.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:500; src:url('fonts/Poppins-Medium.ttf'); }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:var(--papel); color:var(--tinta); }
+#palco, .cena, #papel { position:absolute; inset:0; width:1080px; height:1920px; overflow:hidden; }
+.cena { visibility:hidden; background:var(--papel); } .cena.ativa { visibility:visible; }
+#papel { pointer-events:none; z-index:40; background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(60,50,30,.16) 100%); }
+#papel::after { content:''; position:absolute; inset:0; filter:url(#grao); background:#000; mix-blend-mode:multiply; }
+#legenda { display:none; }
+.cam { position:absolute; inset:0; transform-origin:50% 55%; }
+svg.cheio { position:absolute; left:0; top:0; width:1080px; height:1920px; overflow:visible; }
+/* letras */
+.letra { position:absolute; left:90px; right:90px; text-align:center; line-height:1.08; z-index:20; }
+.letra span { display:inline-block; margin:0 .13em; opacity:0; }
+.letra.caixa { font:400 118px/1.04 'Anton'; letter-spacing:.5px; text-transform:uppercase; }
+.letra.italico { font:italic 500 96px/1.12 'Lora',serif; }
+.letra.mini { font:400 58px/1.2 'Anton'; letter-spacing:9px; text-transform:uppercase; color:#3a3835; }
+.letra .chave { color:var(--acento); }
+.letreiro { position:absolute; left:0; top:1560px; white-space:nowrap; font:400 250px/1 'Anton'; color:rgba(22,20,19,.13); text-transform:uppercase; z-index:5; }
+.rotulo { position:absolute; left:0; right:0; text-align:center; font:400 40px/1 'Anton'; letter-spacing:8px; text-transform:uppercase; color:#3a3835; }
+.grade { position:absolute; left:130px; right:130px; top:520px; display:grid; grid-template-columns:1fr 1fr; gap:90px 60px; }
+.grade div { text-align:center; font:400 36px/1 'Anton'; letter-spacing:6px; text-transform:uppercase; }
+.grade svg { width:230px; height:230px; display:block; margin:0 auto 26px; overflow:visible; }
+.cartaz { position:absolute; left:170px; top:430px; width:740px; height:1010px; background:#fbfaf5; border:14px solid var(--tinta); border-radius:36px; overflow:hidden; box-shadow:26px 30px 0 rgba(22,20,19,.16); }
+.cartaz header { background:var(--tinta); color:#fbfaf5; font:400 104px/1 'Anton'; text-align:center; padding:54px 30px 46px; text-transform:uppercase; }
+.cartaz .miolo { padding:50px; text-align:center; font:400 46px/1.25 'Anton'; letter-spacing:3px; text-transform:uppercase; }
+.cartaz .miolo svg { width:330px; height:330px; display:block; margin:0 auto 34px; overflow:visible; }
+.preco { position:absolute; right:60px; top:1270px; width:300px; height:300px; z-index:22; }
+.preco b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:400 70px/1 'Anton'; color:#fff; transform:rotate(-10deg); }
+.numero { position:absolute; left:0; right:0; top:760px; text-align:center; font:400 400px/1 'Anton'; letter-spacing:-6px; }
+.numero.chave { color:var(--acento); }
+.balao { position:absolute; background:#fbfaf5; border:9px solid var(--tinta); border-radius:50%; display:flex; align-items:center; justify-content:center; font:400 78px/1 'Anton'; text-align:center; padding:20px; }
+.balao::after { content:''; position:absolute; bottom:-46px; left:34%; border:26px solid transparent; border-top:46px solid var(--tinta); }

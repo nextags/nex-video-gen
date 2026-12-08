@@ -111,6 +111,7 @@ def main():
     p = cmd('vozes', 'lista as vozes da sua conta ElevenLabs'); p.add_argument('projeto', nargs='?'); p.add_argument('--busca')
     p = cmd('voz', 'gera a voz por API (por parte)'); p.add_argument('projeto'); p.add_argument('--opcao', required=True)
     p.add_argument('--voz'); p.add_argument('--so', help='so estas partes, separadas por virgula (ex.: hook)')
+    p.add_argument('--vozes', help='dialogo: uma voz por personagem, ex.: voce=ID1,ia=ID2 (usa o campo quem dos blocos)')
     p = cmd('audio', 'importa um audio pronto (inteiro ou de uma parte)'); p.add_argument('projeto'); p.add_argument('arquivo'); p.add_argument('--parte', choices=['hook', 'body', 'cta'])
     p = cmd('sincronizar', 'calcula o tempo de cada bloco e palavra'); p.add_argument('projeto'); p.add_argument('--estimar', action='store_true', help='previa sem voz')
     p.add_argument('--palavras', help='JSON de tempos por palavra feito por outra ferramenta')
@@ -178,7 +179,7 @@ def main():
         elif a.cmd == 'exportar':
             voz.exportar(pasta)
         elif a.cmd == 'voz':
-            voz.gerar(pasta, a.opcao, a.voz, a.so.split(',') if a.so else None)
+            voz.gerar(pasta, a.opcao, a.voz, a.so.split(',') if a.so else None, dict(x.split('=', 1) for x in a.vozes.split(',')) if a.vozes else None)
             projeto.registrar(pasta, f'voz gerada ({a.opcao}{", so " + a.so if a.so else ""})')
         elif a.cmd == 'audio':
             voz.importar(pasta, a.arquivo, a.parte)

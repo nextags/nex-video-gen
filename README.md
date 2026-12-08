@@ -8,6 +8,14 @@ Skills para o Claude que geram um vídeo vertical completo (Reels, TikTok, Short
 
 *Estúdio de animação e clipes rápidos em three.js, canvas e Remotion.*
 
+![Formato dialogo-3d: a pessoa pergunta, a IA responde](formatos/sob-medida/dialogo-3d/amostra.jpg)
+
+*`dialogo-3d`: conversa em 3D entre a pessoa e a IA, com emoção no rosto, painéis, selos e som. Sai inteiro do roteiro.*
+
+![Formato nanquim: história em tinta](formatos/sob-medida/nanquim/amostra.jpg)
+
+*`nanquim`: história narrada em papel e tinta, com personagem, objetos e letras que entram na palavra dita. Sai inteiro do roteiro.*
+
 ![Um formato recriado sob medida a partir de um vídeo de referência](docs/img/sob-medida-amostra.jpg)
 
 *Formato sob medida, recriado a partir de um vídeo de referência.*
@@ -76,10 +84,11 @@ flowchart TD
 
 ## Os motores
 
-Cinco famílias de formato, todas alimentadas pelo mesmo roteiro, pela mesma voz e pelos mesmos tempos por palavra:
+Seis famílias de formato, todas alimentadas pelo mesmo roteiro, pela mesma voz e pelos mesmos tempos por palavra:
 
 | Família | Formatos | Como é feito | Onde está |
 |---|---|---|---|
+| **Animação pronta pelo roteiro** | `dialogo-3d` (conversa em 3D low-poly neon entre a pessoa e a IA, three.js) e `nanquim` (história em tinta com letras animadas, SVG + GSAP) | o filme sai dos campos do roteiro (`quem`, `emocao`, `painel`, `selos`; `tipo`, `personagem`, `itens`), sem programar cena; personagens, câmera, transições, lettering e efeitos sonoros já vêm dirigidos | `formatos/sob-medida/dialogo-3d`, `formatos/sob-medida/nanquim`, modelos em `exemplos/` |
 | **Estúdio de animação** | `palito` (cartum 2D em canvas), `cartoon-3d` (three.js), `desenho-2d` e `desenho-3d` (three.js dentro do Remotion) | o Claude escreve o filme plano a plano em código, a partir do campo `plano` de cada bloco do roteiro, confere por fotos e renderiza | `motores/animacao/estilos/stick-figure`, `…/zach-d-films`, `motores/desenho` |
 | **Clipes rápidos** | `low-poly`, `minecraft`, `kurzgesagt`, `dan-koe`, `minimalistic-graphics`, `graph`, `map-route`, `breakdown` | um JSON pequeno por clipe; o clipe entra no vídeo como cena `clipe`, em tela cheia, no tempo da fala | `motores/animacao/estilos/*` (HyperFrames, GSAP, three.js) |
 | **Sob medida** | `sob-medida` (exemplo salvo: `painel-escuro`) | um estúdio em branco (HTML, CSS, GSAP, three.js) onde o Claude recria o formato de um vídeo de referência e o guarda para reutilizar | `motores/sob-medida`, `formatos/sob-medida/` |
@@ -99,7 +108,7 @@ python3 motor/nex.py validar <projeto>              confere o roteiro e escreve 
 python3 motor/nex.py custo <projeto>                custo da voz em cada opção
 python3 motor/nex.py voz | colar | audio            gera, prepara para colar ou importa a voz
 python3 motor/nex.py sincronizar <projeto>          tempo de cada bloco e palavra
-python3 motor/nex.py estudio <projeto> <motor>      abre o estúdio (palito, cartoon3d, desenho)
+python3 motor/nex.py estudio <projeto> <motor>      abre o estúdio (palito, cartoon3d, desenho, dialogo-3d, nanquim)
 python3 motor/nex.py estudio-fotos | estudio-render fotos de conferência e filme do estúdio
 python3 motor/nex.py rapido <projeto> <estilo>      constrói um clipe rápido
 python3 motor/nex.py estudar | comparar | salvar-formato   recria o formato de um vídeo de referência

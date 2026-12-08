@@ -1,0 +1,119 @@
+{
+ "titulo": "O preço que ninguém vê",
+ "formato": "sob-medida",
+ "formato_salvo": "nanquim",
+ "personagem": {
+  "cachecol": "#c8201c"
+ },
+ "blocos": [
+  {
+   "parte": "hook",
+   "tipo": "paisagem",
+   "sol": true,
+   "fala": "Todo dono de loja pequena acorda com a mesma conta na cabeça.",
+   "destaque": [
+    "conta"
+   ],
+   "personagem": {
+    "pose": "andando"
+   },
+   "letreiro": "todo dia"
+  },
+  {
+   "parte": "body",
+   "tipo": "objetos",
+   "itens": [
+    "conta",
+    "moeda",
+    "celular",
+    "relogio",
+    "carrinho",
+    "megafone"
+   ],
+   "fala": "Aluguel, fornecedor, anúncio, e o celular que não para de tocar.",
+   "destaque": [
+    "celular"
+   ]
+  },
+  {
+   "parte": "body",
+   "tipo": "numero",
+   "valor": 73,
+   "sufixo": "%",
+   "rotulo": "desistem sem resposta",
+   "fala": "Setenta e três por cento dos clientes desistem quando ninguém responde.",
+   "destaque": [
+    "desistem"
+   ],
+   "personagem": false
+  },
+  {
+   "parte": "body",
+   "tipo": "roda",
+   "itens": [
+    "vende",
+    "atende",
+    "entrega",
+    "repete"
+   ],
+   "fala": "E ele gira nessa roda, vende, atende, entrega, e repete.",
+   "destaque": [
+    "roda"
+   ],
+   "personagem": {
+    "pose": "pensando"
+   }
+  },
+  {
+   "parte": "body",
+   "tipo": "icones",
+   "itens": [
+    "relogio|tempo",
+    "grafico|venda",
+    "coracao|cliente",
+    "lampada|ideia"
+   ],
+   "fala": "Até perceber que tempo, venda, cliente e ideia cabem no mesmo lugar.",
+   "destaque": [
+    "mesmo",
+    "lugar"
+   ]
+  },
+  {
+   "parte": "body",
+   "tipo": "cartaz",
+   "titulo": "Plano",
+   "icone": "grafico",
+   "texto": "responder em 1 minuto",
+   "preco": "R$ 0",
+   "fala": "O plano era simples: responder todo mundo em um minuto, de graça.",
+   "destaque": [
+    "minuto"
+   ]
+  },
+  {
+   "parte": "body",
+   "tipo": "baloes",
+   "itens": [
+    "Quanto?",
+    "Fechado!"
+   ],
+   "fala": "O cliente pergunta quanto, e sai dizendo fechado.",
+   "destaque": [
+    "fechado"
+   ]
+  },
+  {
+   "parte": "cta",
+   "tipo": "paisagem",
+   "casas": true,
+   "fala": "Comenta roda que eu te mostro o caminho.",
+   "destaque": [
+    "roda"
+   ],
+   "personagem": {
+    "pose": "comemora"
+   }
+  }
+ ]
+}

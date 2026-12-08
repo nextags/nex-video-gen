@@ -1,0 +1,128 @@
+{
+ "titulo": "Atendimento · WhatsApp",
+ "formato": "sob-medida",
+ "formato_salvo": "dialogo-3d",
+ "personagens": {
+  "voce": {
+   "nome": "VOCÊ",
+   "cabelo_estilo": "cacheado",
+   "roupa": "#1fa58c"
+  },
+  "ia": {
+   "nome": "IA",
+   "cor": "#7a5cff"
+  }
+ },
+ "capitulos": [
+  "O problema",
+  "O teste",
+  "O resultado"
+ ],
+ "chip": "Comenta TESTE",
+ "no_ar": true,
+ "blocos": [
+  {
+   "parte": "hook",
+   "quem": "voce",
+   "fala": "Dá pra uma loja pequena responder todo cliente em um minuto?",
+   "emocao": "desconfiado",
+   "destaque": [
+    "um",
+    "minuto?"
+   ],
+   "selos": [
+    "WhatsApp lotado",
+    "1 min de resposta"
+   ],
+   "capitulo": 0
+  },
+  {
+   "parte": "hook",
+   "quem": "ia",
+   "fala": "Dá. E sem contratar ninguém.",
+   "emocao": "feliz",
+   "destaque": [
+    "sem",
+    "contratar"
+   ],
+   "capitulo": 0
+  },
+  {
+   "parte": "body",
+   "quem": "voce",
+   "fala": "Como?",
+   "emocao": "surpreso",
+   "capitulo": 0
+  },
+  {
+   "parte": "body",
+   "quem": "ia",
+   "fala": "Primeiro, separa as perguntas que se repetem. Preço, prazo e troca somam a maior parte.",
+   "camera": "painel",
+   "painel": {
+    "rotulo": "Atendimento",
+    "canto": "passo 1",
+    "titulo": "O que mais perguntam",
+    "tipo": "lista",
+    "itens": [
+     "Preço e formas de pagamento",
+     "Prazo de entrega",
+     "Troca e devolução"
+    ]
+   },
+   "destaque": [
+    "repetem."
+   ],
+   "capitulo": 1
+  },
+  {
+   "parte": "body",
+   "quem": "voce",
+   "fala": "E o que eu faço com isso?",
+   "emocao": "pensando",
+   "camera": "medio",
+   "capitulo": 1
+  },
+  {
+   "parte": "body",
+   "quem": "ia",
+   "fala": "Responde essas três no automático e só o resto chega em você.",
+   "camera": "painel",
+   "painel": {
+    "rotulo": "Atendimento",
+    "canto": "passo 2",
+    "titulo": "O caminho da mensagem",
+    "tipo": "fluxo",
+    "itens": [
+     "Cliente pergunta",
+     "Resposta automática",
+     "Você só no difícil"
+    ]
+   },
+   "destaque": [
+    "automático"
+   ],
+   "capitulo": 2
+  },
+  {
+   "parte": "cta",
+   "quem": "voce",
+   "fala": "Quero testar na minha loja.",
+   "emocao": "feliz",
+   "selos": [
+    "Comenta TESTE"
+   ],
+   "capitulo": 2
+  },
+  {
+   "parte": "cta",
+   "quem": "ia",
+   "fala": "Comenta teste que eu te mando o passo a passo.",
+   "emocao": "feliz",
+   "destaque": [
+    "teste"
+   ],
+   "capitulo": 2
+  }
+ ]
+}

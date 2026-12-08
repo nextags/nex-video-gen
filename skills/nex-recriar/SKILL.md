@@ -95,7 +95,9 @@ O estúdio (`<projeto>/estudio/sobmedida/web/`) é uma página 1080x1920:
 | `base.js` | o motor (não edite): registra cenas, sincroniza com a voz, desenha a legenda |
 | `vendor/` | GSAP e three.js (`vendor/three.module.js`, para cena 3D: importe com `<script type="module">`) |
 
-Como escrever (leia `references/motor-sob-medida.md` antes: a API, os padrões de componente e as armadilhas):
+Como escrever (leia `references/motor-sob-medida.md` antes: a API, os padrões de componente e as armadilhas; e use `../nex-video/references/qualidade.md` como barra de qualidade de personagens, ritmo, câmera, transições, lettering, efeitos e som). Os formatos `dialogo-3d` e `nanquim` em `formatos/sob-medida/` são os modelos de um formato bem feito e guiado pelo roteiro: leia o `cenas.js` do mais parecido com a referência antes de começar do zero.
+
+Regras de construção:
 
 1. **Primeiro a moldura fixa** (cabeçalho, barra, personagem, legenda) e UMA cena. Fotos. Lado a lado com a referência. Só siga quando a moldura bater.
 2. **Depois os componentes**, um por tipo de tela da referência, cada um como função que recebe dados.

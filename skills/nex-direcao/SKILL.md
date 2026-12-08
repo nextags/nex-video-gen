@@ -33,7 +33,7 @@ $NEX status <projeto>          # roteiro aprovado; idealmente voz e tempos pront
 $NEX sons                      # os efeitos sonoros disponíveis
 ```
 
-O tratamento vai em `<projeto>/TRATAMENTO.md`. Modelo comentado e exemplo preenchido: `references/tratamento.md`. Regras de ofício com números: `references/oficio.md`.
+O tratamento vai em `<projeto>/TRATAMENTO.md`. Modelo comentado e exemplo preenchido: `references/tratamento.md`. Regras de ofício com números: `references/oficio.md`. Barra de qualidade para conferir as fotos (personagens, ritmo, câmera, transições, b-roll, lettering, efeitos, som): `../nex-video/references/qualidade.md`. Nos formatos prontos `dialogo-3d` e `nanquim` o tratamento é curto: a direção já está no formato, e o seu trabalho é conferir o roteiro contra essa barra.
 
 ## 1. Obra de referência
 

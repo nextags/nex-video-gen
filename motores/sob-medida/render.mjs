@@ -48,6 +48,8 @@ if (modo === 'stills') {
     if (f % 150 === 0) console.log(`quadro ${f}/${total}`);
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
+} else if (modo === 'sons') {
+  console.log('SONS=' + JSON.stringify(await page.evaluate(() => window.SONS || [])));
 } else { console.log('uso: node render.mjs stills 1,2,3 [pasta] | video saida.mp4 [fps]'); }
 if (erros.length) console.log(erros.map(e => '[err] ' + e).join('\n'));
 await sair(0);

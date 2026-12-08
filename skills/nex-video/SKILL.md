@@ -1,6 +1,6 @@
 ---
 name: nex-video
-description: Produz o vídeo vertical 1080x1920 do nex-video-gen em qualquer das três famílias de formato (animação de estúdio em three.js/canvas/Remotion com personagens e cenas 3D, clipes rápidos de animação como low-poly, blocos, mapa 3D e vista explodida, ou texto animado), sempre a partir do roteiro, da voz e dos tempos do projeto; faz fotos de conferência, render, QA e entrega. Use na etapa de vídeo do /novo-video e quando o usuário disser "gera o vídeo", "renderiza", "anima", "faz em 3D", "desenho animado", "boneco-palito", "quero ver como ficou", "troca o formato", "prévia", "põe música" ou "tira a legenda".
+description: Produz o vídeo vertical 1080x1920 do nex-video-gen em qualquer das três famílias de formato (animação de estúdio em three.js/canvas/Remotion com personagens e cenas 3D, clipes rápidos de animação como low-poly, blocos, mapa 3D e vista explodida, ou texto animado), sempre a partir do roteiro, da voz e dos tempos do projeto; faz fotos de conferência, render, QA e entrega. Use na etapa de vídeo do /novo-video e quando o usuário disser "gera o vídeo", "renderiza", "anima", "faz em 3D", "desenho animado", "boneco-palito", "vídeo de diálogo com a IA", "estilo nanquim", "quero ver como ficou", "troca o formato", "prévia", "põe música" ou "tira a legenda".
 ---
 
 # nex-video
@@ -25,7 +25,7 @@ description: Produz o vídeo vertical 1080x1920 do nex-video-gen em qualquer das
       saida/video.mp4  →  QA  →  entrega  →  nex-finalizar
 ```
 
-As três famílias usam o mesmo roteiro, a mesma voz e os mesmos tempos por palavra. O que muda é quem desenha: nos formatos de estúdio **você escreve as cenas em código** no motor (o mesmo trabalho das skills de animação de origem); nos clipes rápidos você escreve um JSON pequeno; no texto animado o motor monta sozinho.
+As três famílias usam o mesmo roteiro, a mesma voz e os mesmos tempos por palavra. O que muda é quem desenha: nos formatos de estúdio **você escreve as cenas em código** no motor (o mesmo trabalho das skills de animação de origem); nos formatos prontos (`dialogo-3d`, `nanquim`) o filme sai dos campos do roteiro; nos clipes rápidos você escreve um JSON pequeno; no texto animado o motor monta sozinho.
 
 ## Primeiro uso
 
@@ -43,9 +43,11 @@ Leia o `formato` do brief/roteiro e siga a seção da família correspondente.
 
 ---
 
-## A. Estúdio de animação (palito, cartoon-3d, desenho-2d, desenho-3d, sob-medida)
+## A. Estúdio de animação (palito, cartoon-3d, desenho-2d, desenho-3d, dialogo-3d, nanquim, sob-medida)
 
 Formato `sob-medida` (recriado de um vídeo de referência): o método é o da skill **nex-recriar**; os comandos são os mesmos abaixo, com o motor `sobmedida` (`--formato <nome>` abre um formato já salvo).
+
+**Formatos prontos `dialogo-3d` e `nanquim`:** o filme sai do roteiro, sem escrever cena. `$NEX estudio <projeto> dialogo-3d` (ou `nanquim`), `estudio-sinc`, `estudio-fotos` com um segundo de cada plano, `estudio-render`. O som automático entra no render. Antes de renderizar, confira a folha de fotos contra **`references/qualidade.md`**; o que estiver fraco se conserta no roteiro (campos do `FORMATO.md`), e só em último caso no `web/cenas.js` do estúdio.
 
 Antes de produzir, passe pela skill **nex-direcao** (tratamento, mapa de deixas, tabela de som e UM quadro de prova aprovado). Leia **`references/estudio.md`** inteiro antes de começar: é o método comum aos motores. Depois leia o **guia do motor** que o comando `estudio` imprime (é a skill original daquele motor, com a API de personagens, objetos, câmera e os consertos conhecidos).
 

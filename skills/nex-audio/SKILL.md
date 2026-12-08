@@ -70,6 +70,14 @@ $NEX voz <projeto> --opcao elevenlabs-multilingual --voz <ID da voz>
 - Ajuste fino por variável de ambiente: `ELEVEN_STABILITY` (0.3 mais expressiva … 0.7 mais estável; padrão 0.45), `ELEVEN_STYLE` (padrão 0.3), `NEX_MODELO_VOZ` (para usar um modelo mais novo: o nome exato vem da documentação da ElevenLabs).
 - OpenAI: `--opcao openai --voz <nome da voz>` com `OPENAI_API_KEY`. Voz local gratuita: `--opcao kokoro-local` (instalação em `docs/voz-local.md`).
 
+**Vídeo com duas vozes (formato dialogo-3d):** uma voz por personagem. Escolha duas vozes que não se confundam (timbre e idade diferentes; a da IA mais limpa e estável) e passe as duas:
+
+```bash
+$NEX voz <projeto> --opcao elevenlabs-multilingual --vozes voce=<ID da pessoa>,ia=<ID da IA>
+```
+
+O comando gera cada fala com a voz de quem fala (campo `quem` do bloco), cola na ordem e mantém a sincronia palavra por palavra. No caminho B (colar no site), gere fala por fala, na ordem do roteiro, trocando a voz a cada personagem, e junte tudo num arquivo só antes de importar.
+
 Em ambiente de nuvem a rede pode bloquear o acesso à API. Se o comando disser que não conseguiu falar com o serviço, não insista: vá para o caminho B.
 
 ## Caminho B: colar no site da ElevenLabs

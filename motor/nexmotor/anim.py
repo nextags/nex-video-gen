@@ -165,7 +165,7 @@ def pasta_estudio(pasta, motor):
 
 def _motor(nome):
     if nome not in ESTUDIOS:
-        if str(nome).startswith('sob-medida:'):
+        if str(nome).startswith('sob-medida:') or nome in formatos_salvos():
             return 'sobmedida'
         falhar(f'motor "{nome}" nao existe. Motores de estudio: palito, cartoon3d, desenho, sobmedida')
     return ESTUDIOS[nome]
@@ -173,8 +173,12 @@ def _motor(nome):
 
 def estudio_abrir(pasta, motor, formato=None):
     """copia o exemplo pronto do motor para <projeto>/estudio/<motor>/ e poe la roteiro, voz e tempos"""
+    if motor in formatos_salvos():          # nex.py estudio <projeto> dialogo-3d  ==  sobmedida --formato dialogo-3d
+        formato = formato or motor
     motor = _motor(motor)
     pasta = Path(pasta)
+    if motor == 'sobmedida' and not formato:
+        formato = ler(pasta / 'roteiro.json', padrao={}).get('formato_salvo')
     est = pasta_estudio(pasta, motor)
     if motor != 'desenho':
         exigir()
@@ -203,9 +207,11 @@ def estudio_abrir(pasta, motor, formato=None):
         (est / 'web' / 'vendor').mkdir(exist_ok=True)
         (est / 'web' / 'fonts').mkdir(exist_ok=True)
         shutil.copy(KIT / 'vendor' / 'gsap.min.js', est / 'web' / 'vendor' / 'gsap.min.js')
-        tres = KIT / 'node_modules' / 'three' / 'build' / 'three.module.js'
-        if tres.exists():
-            shutil.copy(tres, est / 'web' / 'vendor' / 'three.module.js')
+        for nome_tres in ('three.module.js', 'three.core.js'):
+            tres = KIT / 'node_modules' / 'three' / 'build' / nome_tres
+            if tres.exists():
+                shutil.copy(tres, est / 'web' / 'vendor' / nome_tres)
+        shutil.copy(SOB / 'modelo' / 'web' / 'base.js', est / 'web' / 'base.js')       # o motor e sempre o atual
         for f in (RAIZ / 'motor' / 'fontes').glob('*.ttf'):
             if not (est / 'web' / 'fonts' / f.name).exists():
                 shutil.copy(f, est / 'web' / 'fonts' / f.name)
@@ -271,6 +277,10 @@ def estudio_sinc(pasta, motor):
             rodar(['ffmpeg', '-v', 'error', '-y', '-i', vz, '-c:a', 'aac', '-b:a', '128k', est / 'audio.m4a'])
     elif motor == 'sobmedida':
         (est / 'web' / 'words.js').write_text('window.WORDS=' + json.dumps(palavras, ensure_ascii=False) + ';', encoding='utf-8')
+        blocos = [dict(b, inicio=t['inicio'], fim=t['fim'], n=i) for i, (b, t) in enumerate(zip(rot['blocos'], tp['blocos']))]
+        dados = {k: v for k, v in rot.items() if k != 'blocos'}
+        dados.update(blocos=blocos, duracao=tp['duracao'], brief=ler(pasta / 'brief.json', padrao={}))
+        (est / 'web' / 'roteiro.js').write_text('window.ROTEIRO=' + json.dumps(dados, ensure_ascii=False) + ';', encoding='utf-8')
     else:
         gravar(est / 'public' / 'words.json', palavras)
         if vz.exists():
@@ -392,6 +402,8 @@ def estudio_render(pasta, motor, comp=None, trilha=None):
             falhar('o render falhou:\n' + (r.stdout + r.stderr)[-1500:])
     vz = pasta / 'audio' / 'voz.wav'
     som = None
+    if motor == 'sobmedida':
+        _sons_do_formato(pasta, est, env)
     pronto_mix = pasta / 'saida' / 'mix.wav'
     if pronto_mix.exists() and (pasta / 'sons.json').exists() and pronto_mix.stat().st_mtime >= (pasta / 'sons.json').stat().st_mtime:
         som = pronto_mix                                  # mix feito por  nex.py som  (voz + efeitos + trilha)
@@ -423,6 +435,31 @@ def estudio_render(pasta, motor, comp=None, trilha=None):
     return out
 
 
+def _sons_do_formato(pasta, est, env):
+    """se o formato declara os efeitos (window.SONS), grava sons.json e faz a mixagem. Um sons.json editado a mao nao e tocado."""
+    from . import som
+    arq = pasta / 'sons.json'
+    marca = pasta / 'saida' / '.sons-auto'
+    if arq.exists() and not marca.exists():
+        if not (pasta / 'saida' / 'mix.wav').exists() or (pasta / 'saida' / 'mix.wav').stat().st_mtime < arq.stat().st_mtime:
+            som.mixar(pasta)
+        return
+    r = subprocess.run(['node', str(SOB / 'render.mjs'), 'sons'], cwd=est, env=env, capture_output=True, text=True)
+    linha = next((l for l in r.stdout.splitlines() if l.startswith('SONS=')), None)
+    if not linha:
+        return
+    ev = json.loads(linha[5:])
+    if not ev:
+        return
+    gravar(arq, ev)
+    marca.parent.mkdir(exist_ok=True)
+    marca.write_text('gerado pelo formato; apague este arquivo para editar o sons.json a mao', encoding='utf-8')
+    try:
+        som.mixar(pasta)
+    except Exception as e:
+        diga(f'AVISO: nao consegui gerar os efeitos sonoros ({e}); o video sai so com a voz.')
+
+
 def salvar_formato(pasta, nome):
     """guarda o estudio sob medida como um formato reutilizavel em formatos/sob-medida/<nome>/"""
     from .util import slug
@@ -436,7 +473,7 @@ def salvar_formato(pasta, nome):
         shutil.rmtree(dest)
     (dest / 'web').mkdir(parents=True)
     for f in (est / 'web').glob('*'):
-        if f.is_file() and f.name != 'words.js':
+        if f.is_file() and f.name not in ('words.js', 'roteiro.js'):
             shutil.copy(f, dest / 'web' / f.name)
     for sub in ('fonts', 'img'):
         if (est / 'web' / sub).exists():

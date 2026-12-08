@@ -1,6 +1,6 @@
 {
   "name": "nex-video-gen",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Gera vídeos verticais completos (Reels, TikTok, Shorts, anúncios) com o Claude: /novo-video conduz briefing, roteiro em hook/body/CTA, voz com custo à vista, animação (three.js, canvas, Remotion, clipes 3D ou texto animado), render e variações.",
   "author": {"name": "NexTags"},
   "homepage": "https://nextags.github.io/nex-video-gen/",

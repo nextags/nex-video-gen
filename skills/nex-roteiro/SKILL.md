@@ -59,6 +59,10 @@ Hook: até ~18 palavras. CTA: 8-15 palavras. O resto é body. Uma cena dura em m
 
 Se o formato é palito, cartoon-3d, desenho-2d ou desenho-3d, os passos 2 a 4 seguem `references/roteiro-animacao.md`: escolha a fórmula (explicador "e se", história verdadeira ou animação que vende), escreva os fatos com fonte, e dê a cada bloco um `plano` que mostra em vez de repetir a fala. Os passos 5 a 7 (revisão, voz, validar e aprovar) são os mesmos.
 
+### Formatos prontos: dialogo-3d e nanquim
+
+Se o formato é `dialogo-3d` (conversa entre a pessoa e a IA) ou `nanquim` (história narrada em tinta), o filme sai inteiro do `roteiro.json`, sem programar cena. Leia `references/formatos-prontos.md` antes de escrever: ele traz a estrutura, os campos de cada bloco (`quem`, `emocao`, `painel`, `selos` no diálogo; `tipo`, `personagem`, `itens`, `destaque` no nanquim) e as regras de ritmo. Comece copiando `exemplos/<formato>/roteiro.json`.
+
 ### 2. Hook
 
 Use a skill **nex-hook** com o hook escolhido no brief. Resultado: 1 ou 2 blocos com `"parte": "hook"`, normalmente uma cena `titulo` (e às vezes uma `frase` de contraste em seguida).

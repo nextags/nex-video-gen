@@ -100,9 +100,12 @@ def validar(pasta, quieto=False):
         falhar('roteiro.json precisa de uma lista "blocos" com pelo menos um bloco. Veja o modelo em exemplos/.')
     formato = rot.get('formato') or brief.get('formato')
     from . import anim
-    de_estudio = formato in anim.ESTUDIOS or str(formato).startswith('extra:')
+    salvo = rot.get('formato_salvo') or (formato if formato in anim.formatos_salvos() else None)
+    de_estudio = formato in anim.ESTUDIOS or str(formato).startswith('extra:') or bool(salvo and formato == salvo)
+    if salvo and salvo not in anim.formatos_salvos():
+        erros.append(f'formato_salvo "{salvo}" nao existe. Salvos: {", ".join(anim.formatos_salvos()) or "nenhum"}.')
     if formato and formato not in temas.TEMAS and not de_estudio:
-        erros.append(f'formato "{formato}" nao existe. Formatos de texto: {", ".join(temas.ORDEM)}. Formatos de estudio: palito, cartoon-3d, desenho-2d, desenho-3d, sob-medida. '
+        erros.append(f'formato "{formato}" nao existe. Formatos de texto: {", ".join(temas.ORDEM)}. Formatos de estudio: palito, cartoon-3d, desenho-2d, desenho-3d, dialogo-3d, nanquim, sob-medida. '
                      f'Os estilos rapidos (low-poly, minecraft, graph...) entram como cena "clipe" dentro de um formato de texto.')
     ordem, ultima = [], -1
     for i, b in enumerate(blocos):
@@ -123,7 +126,22 @@ def validar(pasta, quieto=False):
             erros.append(f'bloco {n}: falta a "fala" (o texto que a voz diz)')
             fala = ''
         if de_estudio:
-            if not str(b.get('plano', '')).strip():
+            if salvo == 'dialogo-3d':
+                if b.get('quem') not in ('voce', 'ia'):
+                    erros.append(f'bloco {n}: no formato dialogo-3d todo bloco diz quem fala: "quem": "voce" ou "ia".')
+                if len(palavras_de(fala)) > 20:
+                    avisos.append(f'bloco {n}: fala longa para um plano de dialogo (mais de 20 palavras). Divida em duas falas.')
+                if len((b.get('painel') or {}).get('itens') or []) > 4:
+                    avisos.append(f'bloco {n}: painel com mais de 4 itens nao se le em 3 s. Corte ou divida.')
+            if salvo == 'nanquim':
+                tipos = ('paisagem', 'objetos', 'icones', 'roda', 'cartaz', 'baloes', 'numero', 'texto')
+                if b.get('tipo') not in tipos:
+                    erros.append(f'bloco {n}: no formato nanquim todo bloco tem "tipo": {", ".join(tipos)}.')
+                elif i and blocos[i - 1].get('tipo') == b.get('tipo') and b.get('tipo') != 'texto':
+                    avisos.append(f'bloco {n}: mesmo tipo de plano do bloco anterior ({b.get("tipo")}). Varie para o filme nao parecer slide.')
+                if b.get('tipo') == 'numero' and not isinstance(b.get('valor'), (int, float)):
+                    erros.append(f'bloco {n}: plano "numero" precisa de "valor" (numero).')
+            if not str(b.get('plano', '')).strip() and not salvo:
                 avisos.append(f'bloco {n}: falta o "plano" (o que se ve na tela enquanto a voz fala). Em formato de estudio, todo bloco descreve o plano.')
             if len(palavras_de(fala)) > 34:
                 avisos.append(f'bloco {n}: fala longa para um plano so; planos duram de 2 a 4 s. Divida.')

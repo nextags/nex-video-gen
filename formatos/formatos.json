@@ -1,25 +1,181 @@
 {
-  "nota": "Catalogo de formatos visuais do nex-video-gen. familia=texto: tipografia e graficos animados (motor proprio, sem navegador). familia=rapido: um clipe de poucos segundos num estilo pronto de animacao, descrito por um JSON; entra no video como cena 'clipe' ou vai sozinho. familia=estudio: filme inteiro de animacao escrito cena a cena em codigo, com a voz e os tempos do projeto.",
-  "formatos": [
-    {"id": "impacto", "familia": "texto", "nome": "Impacto", "resumo": "Letras gigantes em fundo escuro, uma palavra em amarelo, corte seco.", "quando": "oferta direta, promessa forte, publico frio"},
-    {"id": "limpo", "familia": "texto", "nome": "Limpo", "resumo": "Fundo claro, muito respiro, uma cor de destaque.", "quando": "marca premium, SaaS, servico, autoridade"},
-    {"id": "editorial", "familia": "texto", "nome": "Editorial", "resumo": "Papel creme, letra serifada, marca-texto amarelo.", "quando": "historia, bastidor, opiniao, educacional"},
-    {"id": "neon", "familia": "texto", "nome": "Neon", "resumo": "Degrade azul-roxo com grade, cartoes de vidro, destaque ciano.", "quando": "tecnologia, IA, apps, games, lancamento"},
-    {"id": "caderno", "familia": "texto", "nome": "Caderno", "resumo": "Folha pautada, letra de mao, sublinhado de caneta vermelha.", "quando": "dica rapida, passo a passo, tom pessoal"},
-    {"id": "pop", "familia": "texto", "nome": "Pop", "resumo": "Cor chapada que troca a cada cena, letra grossa, etiqueta preta.", "quando": "varejo, moda, comida, produto fisico, promocao"},
-
-    {"id": "palito", "familia": "estudio", "motor": "palito", "nome": "Boneco-palito", "resumo": "Explicador em cartum 2D: mundo colorido de contorno grosso, bonecos-palito de cabeca grande e rosto expressivo, camera sempre em movimento, transicoes em chicote, legendas de 1-2 palavras, trilha e efeitos feitos em codigo.", "quando": "pergunta curiosa, 'e se...', explicar um mecanismo com humor; 30-45 s", "guia": "motores/animacao/estilos/stick-figure/GUIA.md", "tecnologia": "canvas 2D + Playwright"},
-    {"id": "cartoon-3d", "familia": "estudio", "motor": "cartoon3d", "nome": "Cartum 3D", "resumo": "Explicador 3D em three.js: pessoas de cartum posaveis, objetos, ceu azul de estudio, impactos em camera lenta, onda vermelha de forca, cortes rapidos e legendas de 1-3 palavras.", "quando": "'X aguenta Y?', demonstrar um mecanismo fisico, comparar opcoes; 20-40 s", "guia": "motores/animacao/estilos/zach-d-films/GUIA.md", "tecnologia": "three.js + Playwright"},
-    {"id": "desenho-2d", "familia": "estudio", "motor": "desenho", "nome": "Desenho animado 2D", "resumo": "Bonecos 2D chapados num mundo 3D pintado com contorno preto, ceu saturado, fundo desfocado, camera deslizando, som e musica feitos em codigo.", "quando": "historia verdadeira e visual, curiosidade historica ou cientifica; 15-70 s", "guia": "motores/desenho/GUIA.md", "tecnologia": "three.js + Remotion"},
-    {"id": "desenho-3d", "familia": "estudio", "motor": "desenho", "nome": "Desenho animado 3D", "resumo": "O mesmo mundo pintado, com bonecos 3D de verdade (volume, luz, sombra, cotovelo e joelho que dobram) e a camera girando em volta.", "quando": "historia com personagem, mascote ou apresentador do canal", "guia": "motores/desenho/GUIA.md (secao Modo 3D)", "tecnologia": "three.js + Remotion"},
-
-    {"id": "low-poly", "familia": "rapido", "nome": "Low-poly", "resumo": "3D de videogame antigo: pixels grandes, vertices tremidos, legenda amarela. Cena pronta: o cachorro que espera na estacao.", "quando": "abrir com emocao e nostalgia", "guia": "motores/animacao/estilos/low-poly/GUIA.md", "duracao": "~5 s"},
-    {"id": "minecraft", "familia": "rapido", "nome": "Blocos", "resumo": "Construcao em voxels: uma casa se monta bloco a bloco num morro gramado e as janelas acendem.", "quando": "ideia de construir aos poucos", "guia": "motores/animacao/estilos/minecraft/GUIA.md", "duracao": "~8 s"},
-    {"id": "kurzgesagt", "familia": "rapido", "nome": "Espaco vetorial", "resumo": "Vetor chapado no espaco: planetas brilhando, estrelas piscando, etiquetas coloridas.", "quando": "escala, comparacao de tamanhos, ciencia", "guia": "motores/animacao/estilos/kurzgesagt/GUIA.md", "duracao": "~4 s"},
-    {"id": "dan-koe", "familia": "rapido", "nome": "Arvore de linhas", "resumo": "Linha fina preto e branco: um ponto vira uma arvore que se divide em dois a cada passo.", "quando": "escolhas, efeito composto, filosofia", "guia": "motores/animacao/estilos/dan-koe/GUIA.md", "duracao": "~4 s"},
-    {"id": "minimalistic-graphics", "familia": "rapido", "nome": "Degraus", "resumo": "Linha fina: degraus sobem, um ponto branco pula ate o topo, uma frase discreta.", "quando": "progresso, constancia", "guia": "motores/animacao/estilos/minimalistic-graphics/GUIA.md", "duracao": "~4 s"},
-    {"id": "graph", "familia": "rapido", "nome": "Grafico de linha", "resumo": "Uma linha se desenha enquanto um numero grande conta junto.", "quando": "um dado real de crescimento", "guia": "motores/animacao/estilos/graph/GUIA.md", "duracao": "4 s"},
-    {"id": "map-route", "familia": "rapido", "nome": "Rota em mapa 3D", "resumo": "Cidade branca em 3D, a rota se desenha, a camera segue, o pino cai e o tempo conta.", "quando": "entrega, trajeto, 'do ponto A ao B'", "guia": "motores/animacao/estilos/map-route/GUIA.md", "duracao": "~8 s"},
-    {"id": "breakdown", "familia": "rapido", "nome": "Vista explodida 3D", "resumo": "Um celular se desmonta em camadas e cada peca ganha uma etiqueta.", "quando": "mostrar o que tem dentro; etiquetas como piada ou argumento", "guia": "motores/animacao/estilos/breakdown/GUIA.md", "duracao": "~6 s"}
-  ]
+ "nota": "Catalogo de formatos visuais do nex-video-gen. familia=texto: tipografia e graficos animados (motor proprio, sem navegador). familia=rapido: um clipe de poucos segundos num estilo pronto de animacao, descrito por um JSON; entra no video como cena 'clipe' ou vai sozinho. familia=estudio: filme inteiro de animacao escrito cena a cena em codigo, com a voz e os tempos do projeto.",
+ "formatos": [
+  {
+   "id": "impacto",
+   "familia": "texto",
+   "nome": "Impacto",
+   "resumo": "Letras gigantes em fundo escuro, uma palavra em amarelo, corte seco.",
+   "quando": "oferta direta, promessa forte, publico frio"
+  },
+  {
+   "id": "limpo",
+   "familia": "texto",
+   "nome": "Limpo",
+   "resumo": "Fundo claro, muito respiro, uma cor de destaque.",
+   "quando": "marca premium, SaaS, servico, autoridade"
+  },
+  {
+   "id": "editorial",
+   "familia": "texto",
+   "nome": "Editorial",
+   "resumo": "Papel creme, letra serifada, marca-texto amarelo.",
+   "quando": "historia, bastidor, opiniao, educacional"
+  },
+  {
+   "id": "neon",
+   "familia": "texto",
+   "nome": "Neon",
+   "resumo": "Degrade azul-roxo com grade, cartoes de vidro, destaque ciano.",
+   "quando": "tecnologia, IA, apps, games, lancamento"
+  },
+  {
+   "id": "caderno",
+   "familia": "texto",
+   "nome": "Caderno",
+   "resumo": "Folha pautada, letra de mao, sublinhado de caneta vermelha.",
+   "quando": "dica rapida, passo a passo, tom pessoal"
+  },
+  {
+   "id": "pop",
+   "familia": "texto",
+   "nome": "Pop",
+   "resumo": "Cor chapada que troca a cada cena, letra grossa, etiqueta preta.",
+   "quando": "varejo, moda, comida, produto fisico, promocao"
+  },
+  {
+   "id": "palito",
+   "familia": "estudio",
+   "motor": "palito",
+   "nome": "Boneco-palito",
+   "resumo": "Explicador em cartum 2D: mundo colorido de contorno grosso, bonecos-palito de cabeca grande e rosto expressivo, camera sempre em movimento, transicoes em chicote, legendas de 1-2 palavras, trilha e efeitos feitos em codigo.",
+   "quando": "pergunta curiosa, 'e se...', explicar um mecanismo com humor; 30-45 s",
+   "guia": "motores/animacao/estilos/stick-figure/GUIA.md",
+   "tecnologia": "canvas 2D + Playwright"
+  },
+  {
+   "id": "cartoon-3d",
+   "familia": "estudio",
+   "motor": "cartoon3d",
+   "nome": "Cartum 3D",
+   "resumo": "Explicador 3D em three.js: pessoas de cartum posaveis, objetos, ceu azul de estudio, impactos em camera lenta, onda vermelha de forca, cortes rapidos e legendas de 1-3 palavras.",
+   "quando": "'X aguenta Y?', demonstrar um mecanismo fisico, comparar opcoes; 20-40 s",
+   "guia": "motores/animacao/estilos/zach-d-films/GUIA.md",
+   "tecnologia": "three.js + Playwright"
+  },
+  {
+   "id": "desenho-2d",
+   "familia": "estudio",
+   "motor": "desenho",
+   "nome": "Desenho animado 2D",
+   "resumo": "Bonecos 2D chapados num mundo 3D pintado com contorno preto, ceu saturado, fundo desfocado, camera deslizando, som e musica feitos em codigo.",
+   "quando": "historia verdadeira e visual, curiosidade historica ou cientifica; 15-70 s",
+   "guia": "motores/desenho/GUIA.md",
+   "tecnologia": "three.js + Remotion"
+  },
+  {
+   "id": "desenho-3d",
+   "familia": "estudio",
+   "motor": "desenho",
+   "nome": "Desenho animado 3D",
+   "resumo": "O mesmo mundo pintado, com bonecos 3D de verdade (volume, luz, sombra, cotovelo e joelho que dobram) e a camera girando em volta.",
+   "quando": "historia com personagem, mascote ou apresentador do canal",
+   "guia": "motores/desenho/GUIA.md (secao Modo 3D)",
+   "tecnologia": "three.js + Remotion"
+  },
+  {
+   "id": "dialogo-3d",
+   "familia": "estudio",
+   "motor": "sobmedida",
+   "salvo": "dialogo-3d",
+   "nome": "Dialogo 3D (voce e a IA)",
+   "resumo": "Conversa entre uma pessoa e um robo em 3D low-poly com luz neon: um corte por fala, rosto com emocao, boca na palavra, selos, paineis de informacao, barra de capitulos e som automatico. O filme sai inteiro do roteiro.",
+   "quando": "explicar uma ferramenta ou metodo em pergunta e resposta, tirar duvida do publico, 'perguntei pra IA'; 25-80 s",
+   "guia": "formatos/sob-medida/dialogo-3d/FORMATO.md",
+   "tecnologia": "three.js + GSAP"
+  },
+  {
+   "id": "nanquim",
+   "familia": "estudio",
+   "motor": "sobmedida",
+   "salvo": "nanquim",
+   "nome": "Nanquim (historia em tinta)",
+   "resumo": "Papel creme, tinta preta e um vermelho: montanhas em aguada, personagem de cachecol, objetos de traco grosso e as palavras da narracao entrando em tres vozes tipograficas, com chicote, mancha de tinta e som automatico. O filme sai inteiro do roteiro.",
+   "quando": "historia com licao, ensaio narrado, dinheiro, carreira, filosofia pratica; 30-150 s",
+   "guia": "formatos/sob-medida/nanquim/FORMATO.md",
+   "tecnologia": "SVG + GSAP"
+  },
+  {
+   "id": "low-poly",
+   "familia": "rapido",
+   "nome": "Low-poly",
+   "resumo": "3D de videogame antigo: pixels grandes, vertices tremidos, legenda amarela. Cena pronta: o cachorro que espera na estacao.",
+   "quando": "abrir com emocao e nostalgia",
+   "guia": "motores/animacao/estilos/low-poly/GUIA.md",
+   "duracao": "~5 s"
+  },
+  {
+   "id": "minecraft",
+   "familia": "rapido",
+   "nome": "Blocos",
+   "resumo": "Construcao em voxels: uma casa se monta bloco a bloco num morro gramado e as janelas acendem.",
+   "quando": "ideia de construir aos poucos",
+   "guia": "motores/animacao/estilos/minecraft/GUIA.md",
+   "duracao": "~8 s"
+  },
+  {
+   "id": "kurzgesagt",
+   "familia": "rapido",
+   "nome": "Espaco vetorial",
+   "resumo": "Vetor chapado no espaco: planetas brilhando, estrelas piscando, etiquetas coloridas.",
+   "quando": "escala, comparacao de tamanhos, ciencia",
+   "guia": "motores/animacao/estilos/kurzgesagt/GUIA.md",
+   "duracao": "~4 s"
+  },
+  {
+   "id": "dan-koe",
+   "familia": "rapido",
+   "nome": "Arvore de linhas",
+   "resumo": "Linha fina preto e branco: um ponto vira uma arvore que se divide em dois a cada passo.",
+   "quando": "escolhas, efeito composto, filosofia",
+   "guia": "motores/animacao/estilos/dan-koe/GUIA.md",
+   "duracao": "~4 s"
+  },
+  {
+   "id": "minimalistic-graphics",
+   "familia": "rapido",
+   "nome": "Degraus",
+   "resumo": "Linha fina: degraus sobem, um ponto branco pula ate o topo, uma frase discreta.",
+   "quando": "progresso, constancia",
+   "guia": "motores/animacao/estilos/minimalistic-graphics/GUIA.md",
+   "duracao": "~4 s"
+  },
+  {
+   "id": "graph",
+   "familia": "rapido",
+   "nome": "Grafico de linha",
+   "resumo": "Uma linha se desenha enquanto um numero grande conta junto.",
+   "quando": "um dado real de crescimento",
+   "guia": "motores/animacao/estilos/graph/GUIA.md",
+   "duracao": "4 s"
+  },
+  {
+   "id": "map-route",
+   "familia": "rapido",
+   "nome": "Rota em mapa 3D",
+   "resumo": "Cidade branca em 3D, a rota se desenha, a camera segue, o pino cai e o tempo conta.",
+   "quando": "entrega, trajeto, 'do ponto A ao B'",
+   "guia": "motores/animacao/estilos/map-route/GUIA.md",
+   "duracao": "~8 s"
+  },
+  {
+   "id": "breakdown",
+   "familia": "rapido",
+   "nome": "Vista explodida 3D",
+   "resumo": "Um celular se desmonta em camadas e cada peca ganha uma etiqueta.",
+   "quando": "mostrar o que tem dentro; etiquetas como piada ou argumento",
+   "guia": "motores/animacao/estilos/breakdown/GUIA.md",
+   "duracao": "~6 s"
+  }
+ ]
 }

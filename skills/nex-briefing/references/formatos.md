@@ -1,11 +1,12 @@
 # Escolha do formato visual
 
-O formato decide como o vídeo é FEITO, não só a cara dele. São três famílias, e a pergunta ao usuário começa por elas.
+O formato decide como o vídeo é FEITO, não só a cara dele. São cinco famílias, e a pergunta ao usuário começa por elas.
 
-## As três famílias
+## As famílias
 
 | Família | O que é | Formatos | Esforço | Precisa de |
 |---|---|---|---|---|
+| **Animação pronta pelo roteiro** | filme de animação com personagens que sai inteiro do roteiro, sem programar cena: conversa em 3D entre a pessoa e a IA, ou história narrada em tinta com letras animadas | `dialogo-3d`, `nanquim` | o roteiro com os campos do formato, fotos de conferência e um render de minutos | Node, navegador, `nex.py preparar` |
 | **Estúdio de animação** | um filme de animação inteiro, com personagens, cenário e câmera, escrito cena a cena em código (three.js, canvas, Remotion) | `palito`, `cartoon-3d`, `desenho-2d`, `desenho-3d` | uma sessão de trabalho: planos, fotos de conferência, ajustes, render de minutos | Node, navegador, `nex.py preparar` |
 | **Clipes rápidos** | animações prontas de 4-8 s (3D e 2D) personalizadas por poucos campos; entram como cenas dentro de um vídeo de texto, ou vão sozinhas | `low-poly`, `minecraft`, `kurzgesagt`, `dan-koe`, `minimalistic-graphics`, `graph`, `map-route`, `breakdown` | minutos por clipe | Node, navegador, `nex.py preparar` |
 | **Texto animado** | tipografia, números, gráficos, cartões e balões sincronizados com a voz | `impacto`, `limpo`, `editorial`, `neon`, `caderno`, `pop` | um comando; render em segundos | só Python e ffmpeg |
@@ -19,8 +20,9 @@ Além dos formatos incluídos, o nex-video-gen instala sob demanda seis bibliote
 
 1. Rode `nex.py formatos` (lista as famílias e imprime o caminho das imagens) e `nex.py doutor` (diz se os motores de animação estão preparados).
 2. Envie ao usuário **as duas imagens**: `formatos/galeria-animacao.jpg` (clipes rápidos e estúdios) e `formatos/galeria.jpg` (texto animado).
-3. Pergunte primeiro a família, com três opções e a recomendação:
-   - "Animação com personagens e cenas (leva mais tempo, é o que mais chama atenção)"
+3. Pergunte primeiro a família, com quatro opções e a recomendação:
+   - "Animação pronta: diálogo 3D com a IA ou história em nanquim (personagens, som e letras animadas, sem esperar uma sessão de estúdio)"
+   - "Animação com personagens e cenas escritas uma a uma (leva mais tempo, é o que mais chama atenção)"
    - "Texto animado com clipes 3D nos momentos-chave (equilíbrio)"
    - "Texto animado (mais rápido, bom para testar muitas variações)"
 4. Depois, o formato dentro da família (até 4 opções por pergunta; recomende um).

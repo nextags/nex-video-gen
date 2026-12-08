@@ -21,7 +21,7 @@ O nex-video-gen junta, dentro de um processo único, o trabalho de quatro reposi
 | vox-director | https://github.com/Alisa0808/vox-director (Alisa Qian) | MIT | cadência: um corte a cada 4-6 s, dois planos por fala longa |
 | Manim | https://github.com/3b1b/manim (3Blue1Brown LLC) | MIT | animação matemática |
 
-Escrito para este repositório: as onze skills em `skills/` (em português, resumindo e adaptando os métodos acima ao fluxo do /novo-video), o comando `motor/nex.py`, a ponte para os motores (`motor/nexmotor/anim.py`), o motor de texto animado, a cena `clipe`, o motor sob medida (`motores/sob-medida/`), os efeitos sonoros e a mixagem (`motor/nexmotor/som.py`).
+Escrito para este repositório: as onze skills em `skills/` (em português, resumindo e adaptando os métodos acima ao fluxo do /novo-video), o comando `motor/nex.py`, a ponte para os motores (`motor/nexmotor/anim.py`), o motor de texto animado, a cena `clipe`, o motor sob medida (`motores/sob-medida/`), os efeitos sonoros e a mixagem (`motor/nexmotor/som.py`), e os formatos `dialogo-3d` e `nanquim` (`formatos/sob-medida/`): código, personagens, ícones e ilustrações desenhados para este repositório. A estrutura e o ritmo dos dois foram estudados em vídeos de referência; nenhum personagem, mascote, logotipo, texto ou quadro desses vídeos foi copiado.
 
 ## Fontes (em `motor/fontes/`, todas sob SIL Open Font License 1.1)
 

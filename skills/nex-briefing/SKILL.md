@@ -51,7 +51,7 @@ Campos: `produto`, `nicho`, `persona`, `angulo`, `formato`, `hook`, `body`, `cta
 
 **5. Formato.** O estilo visual, que também decide como o vídeo é feito. Aqui o usuário escolhe VENDO. Siga `references/formatos.md`:
    - Envie as imagens `formatos/galeria-animacao.jpg` e `formatos/galeria.jpg` do repositório (os caminhos aparecem em `$NEX formatos`).
-   - Pergunte primeiro a **família**: animação de estúdio (personagens e cenas em 2D ou 3D, escrita cena a cena: boneco-palito, cartum 3D, desenho animado 2D ou 3D), texto animado com clipes 3D rápidos nos momentos-chave, ou só texto animado. Depois o formato dentro dela. Recomende, com o motivo ligado ao ângulo e à persona.
+   - Pergunte primeiro a **família**: animação pronta pelo roteiro (`dialogo-3d`, conversa em 3D entre a pessoa e a IA; `nanquim`, história narrada em tinta), animação de estúdio (personagens e cenas em 2D ou 3D, escrita cena a cena: boneco-palito, cartum 3D, desenho animado 2D ou 3D), texto animado com clipes 3D rápidos nos momentos-chave, ou só texto animado. Depois o formato dentro dela. Recomende, com o motivo ligado ao ângulo e à persona.
    - Seja honesto sobre o esforço: estúdio é uma sessão de trabalho com conferência por fotos; texto é um comando.
    - **Se o usuário anexar um vídeo nesta pergunta** ("quero como esse"): veja se algum formato do catálogo já faz aquilo. Faz → use esse formato (para os de texto, `$NEX estilo <projeto> <arquivo>` copia cores e clima). **Não faz → carregue a skill nex-recriar**: ela estuda o vídeo, constrói o formato sob medida, compara lado a lado até bater e salva para os próximos vídeos. Grave `"formato": "sob-medida"`.
    - Formatos já recriados antes aparecem em `$NEX formatos`, na seção "sob medida": ofereça-os junto.
