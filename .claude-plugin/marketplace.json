@@ -1,8 +1,15 @@
 {
   "name": "nex-video-gen",
-  "owner": {"name": "NexTags", "url": "https://github.com/nextags"},
+  "owner": {
+    "name": "NexTags",
+    "url": "https://github.com/nextags"
+  },
   "description": "Skills para gerar vídeos verticais completos com o Claude.",
   "plugins": [
-    {"name": "nex-video-gen", "source": "./", "description": "Onze skills e os motores de animação: /novo-video leva do briefing ao MP4 e às variações."}
+    {
+      "name": "nex-video-gen",
+      "source": "./",
+      "description": "Skills e motores de animação: /novo-video leva do briefing ao MP4 e às variações."
+    }
   ]
 }

@@ -136,6 +136,14 @@ Precisa de **Python 3.9+**, **Pillow** e **ffmpeg**. Para as famílias de anima�
 
 **No Claude (app):** baixe o `nex-video-gen.plugin` em [Releases](https://github.com/nextags/nex-video-gen/releases) (ou o ZIP do repositório) e adicione como plugin. As onze skills e os motores vão juntos.
 
+**No Claude (aplicativo), com atualização por um clique:**
+
+1. Abra **Personalizar → Plugins → Adicionar → Adicionar marketplace** e informe `nextags/nex-video-gen`.
+2. Instale o plugin **nex-video-gen** que aparece na lista.
+3. Digite `/novo-video`.
+
+**Para atualizar:** na mesma tela, clique em **Atualizar** no marketplace `nex-video-gen`. O Claude busca a versão mais nova deste repositório; não é preciso baixar nem enviar arquivo. Cada mudança publicada aqui conta como versão nova (o que mudou: [CHANGELOG.md](CHANGELOG.md)). Quem instalou enviando um arquivo `.plugin` ou ZIP precisa remover essa cópia uma vez e instalar pelo marketplace; a cópia enviada não recebe atualização.
+
 **No Claude Code:**
 
 ```bash
@@ -143,7 +151,7 @@ git clone https://github.com/nextags/nex-video-gen.git ~/nex-video-gen
 cd ~/nex-video-gen && ./install.sh
 ```
 
-O `install.sh` liga cada skill em `~/.claude/skills/` e roda o `doutor`. Também funciona como plugin: `/plugin marketplace add nextags/nex-video-gen` e `/plugin install nex-video-gen@nex-video-gen`.
+O `install.sh` liga cada skill em `~/.claude/skills/` e roda o `doutor`. Também funciona como plugin: `/plugin marketplace add nextags/nex-video-gen` e `/plugin install nex-video-gen@nex-video-gen`. Para atualizar: `/plugin marketplace update nex-video-gen` (plugin) ou `cd ~/nex-video-gen && git pull && ./install.sh` (clone).
 
 As skills precisam ficar junto da pasta `motor/` (é assim no plugin e no clone). Se instalar uma skill solta, aponte `NEX_VIDEO_GEN_HOME` para a pasta do repositório.
 

@@ -127,10 +127,11 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
       <span class="etq">Claude (aplicativo)</span>
       <h3>Como plugin</h3>
       <ol>
-        <li>Baixe o repositório: no GitHub, botão <b>Code</b> → <b>Download ZIP</b>.</li>
-        <li>No Claude, adicione o arquivo como plugin (ou peça: "instale este plugin" e anexe o ZIP).</li>
+        <li>Abra <b>Personalizar</b> → <b>Plugins</b> → <b>Adicionar</b> → <b>Adicionar marketplace</b> e informe <code>nextags/nex-video-gen</code>.</li>
+        <li>Instale o plugin <b>nex-video-gen</b>.</li>
         <li>Digite <code>/novo-video</code>.</li>
       </ol>
+      <p><b>Atualizar:</b> na mesma tela, clique em <b>Atualizar</b> no marketplace. Nada para baixar.</p>
     </div>
     <div class="cartao">
       <span class="etq">Claude Code</span>
@@ -140,6 +141,7 @@ cd ~/nex-video-gen && ./install.sh</code></pre>
       <p>Ou, dentro do Claude Code:</p>
 <pre><code>/plugin marketplace add nextags/nex-video-gen
 /plugin install nex-video-gen@nex-video-gen</code></pre>
+      <p>Atualizar: <code>/plugin marketplace update nex-video-gen</code>, ou <code>git pull &amp;&amp; ./install.sh</code> no clone.</p>
     </div>
     <div class="cartao">
       <span class="etq">Primeira vez</span>
