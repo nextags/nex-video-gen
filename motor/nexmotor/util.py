@@ -423,7 +423,11 @@ def luminancia(hexa):
 
 def diga(*a):
     try:
-        print(*a, flush=True)
+        try:
+            print(*a, flush=True)
+        except UnicodeEncodeError:              # console que nao tem o caractere (Windows redirecionado): sai com "?"
+            cod = sys.stdout.encoding or 'ascii'
+            print(*[str(x).encode(cod, 'replace').decode(cod) for x in a], flush=True)
     except BrokenPipeError:
         sys.exit(0)
 

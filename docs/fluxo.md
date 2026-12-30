@@ -33,6 +33,23 @@ A `novo-video` decide pelo pedido. Todos passam pela mesma cena, pelo mesmo rasc
 | música na base | nex-musica | a faixa é medida, cortada e só então vem o mapa; saem uma versão com música e outra sem |
 | imagem por IA | nex-gerar | entra só no que a cena pede; cada item tem o preço aprovado antes |
 
+## O carrossel
+
+```
+marca, uma vez → 5 capas → 2 versões do texto → 3 direções visuais (só na primeira vez) → exemplo aprovado → os outros cartões → revisão → entrega
+```
+
+| # | Etapa | Skill | Sai | Segue quando |
+|---|---|---|---|---|
+| 1 | Perfil | novo-carrossel | `perfil.json`: quem publica, persona, objetivo, voz e contato | uma vez por marca; depois, só o tema |
+| 2 | Texto | nex-carrossel-texto | 5 capas e 2 versões em `opcoes.md`; a escolhida em `carrossel.json` | o usuário disse "avançar" |
+| 3 | Design system | nex-carrossel-arte | a capa em 3 direções; a escolhida vira `sistema.json` | uma vez por marca; fica preso |
+| 4 | Exemplo | nex-carrossel-arte | a capa e o cartão com mais texto, em imagem final | aprovado pelo usuário; viram referência para os próximos |
+| 5 | Os outros cartões | nex-carrossel-arte | as imagens, a conferência do texto escrito e a folha | revisados um a um e aprovados |
+| 6 | Entrega | novo-carrossel | imagens numeradas, `legenda.txt`, `texto-alternativo.txt` e, no LinkedIn, o PDF | ajuste, outra versão ou próximo tema |
+
+As imagens saem pelo Codex/ChatGPT, na conta de quem usa. No Claude, o comando chama o Codex do computador; dentro do Codex, ele gera com a própria ferramenta. Cada versão é um arquivo novo: dá para voltar a qualquer uma.
+
 ## O que cada mudança obriga a refazer
 
 | Mudou | Cena | Roteiro | Aprovação | Áudio | Sincronia | Render |

@@ -28,6 +28,7 @@ Decida pelo pedido, sem perguntar. Só pergunte se dois caminhos servirem e o re
 | muitos anúncios de uma vez, "50-3-5", testar várias aberturas | **nex-campanha** |
 | alguém falando para a câmera, já gravado, em vídeo curto | **nex-pessoa** trata a gravação primeiro (corte, cor, fundo); enquanto ela trabalha, resolva a orientação (**nex-briefing**, item 6), que aqui é cor de destaque, letra da legenda e estilo da edição; depois, **nex-edicao**, seção 1, e as etapas a partir da cena |
 | tem uma música e quer um edit, "no beat", clipes no tempo da faixa | **nex-musica** |
+| carrossel, post em cartões, sequência de imagens para o feed | **novo-carrossel** |
 | mandou um vídeo, link ou print de referência | **nex-referencia**, e depois a linha acima que servir |
 
 ## Regras de todas as etapas

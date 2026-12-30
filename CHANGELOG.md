@@ -12,6 +12,8 @@ O plugin não usa número de versão fixo: cada mudança publicada no ramo `main
 - `/novo-video` escolhe sozinho o caminho: curto, longo, muitos anúncios, pessoa gravada, referência ou música.
 
 **Novidades**
+- Carrossel (`/novo-carrossel`): guarda marca, persona e objetivo, escreve cinco capas e duas versões, mostra o exemplo e gera os cartões pelo Codex/ChatGPT, sem custo de API. O design system fica preso para os próximos.
+- Estilo tech no carrossel: peças de interface, ícones e letras prontas para os cartões em HTML, e objeto gerado em fundo transparente que passa na frente do título (`"recorte": true`).
 - Funciona no Codex: como plugin (`codex plugin marketplace add nextags/nex-video-gen`) ou numa pasta de vídeos. Lá o comando é `$novo-video`.
 - Pasta de vídeos (`nex pasta`): marca, material e vídeos no mesmo lugar, com um `AGENTS.md` que o Claude e o Codex leem. `nex pasta --atualizar` traz a versão nova.
 - Vídeo longo para YouTube (16:9), com capítulos, legenda, título, descrição, miniaturas e cortes: `nex-longo` e `nex-roteiro-longo`.

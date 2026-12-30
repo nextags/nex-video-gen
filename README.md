@@ -4,7 +4,7 @@
 
 ![nex-video-gen: digite /novo-video e saia com o MP4](docs/img/capa.jpg)
 
-Skills para o Claude e o Codex que fazem vídeo do pedido ao MP4. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto, com voz, música e som.
+Skills para o Claude e o Codex que fazem vídeo do pedido ao MP4 e carrossel do pedido às imagens prontas para postar. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto, com voz, música e som.
 
 ```
 /novo-video um vídeo de 30 segundos sobre por que o café esfria tão rápido
@@ -37,6 +37,7 @@ Os pedidos, da esquerda para a direita:
 | "quero 50 aberturas para testar" | dezenas ou centenas de anúncios montados com poucas peças |
 | "faz um edit com essa música" | os cortes e os impactos no tempo da faixa, com clipes ou só com fotos |
 | "quero igual a esse vídeo" | o formato da referência recriado, com o seu conteúdo |
+| "faz um carrossel sobre..." | capa, cartões e legenda prontos para postar, com a cara da sua marca |
 
 ### Vídeo longo para o YouTube
 
@@ -55,6 +56,28 @@ Os pedidos, da esquerda para a direita:
 ![A sala neutra que entra atrás de quem gravou e uma tela de aplicativo recriada](docs/img/sala-e-tela.jpg)
 
 *À esquerda, a sala que entra atrás de quem gravou: neutra, desfocada, com luz quente e sombra azul-marinho. A voz sai com tratamento de estúdio. À direita, uma tela recriada, com cursor, digitação e zoom, para quando não há gravação.*
+
+## Carrossel
+
+```
+/novo-carrossel faz um carrossel pra minha marcenaria sobre por que móvel planejado atrasa
+```
+
+![Cartões de carrosséis feitos pela skill, de marcas inventadas](docs/img/carrosseis.jpg)
+
+*Em cima, o estilo tech. No meio, três temas da mesma marcenaria com o design system preso. Embaixo, ilustração. As marcas são inventadas.*
+
+1. **A marca, uma vez.** Quem é você, para quem fala e o que precisa acontecer. Fica guardado: da segunda vez em diante, basta dizer o tema.
+2. **O texto.** Cinco capas bem diferentes para escolher e, com a escolhida, duas versões completas, cartão por cartão. Você manda avançar, ajustar ou ver outras.
+3. **O exemplo.** Na primeira vez, a mesma capa em três direções visuais. A que você escolher vira o design system da marca, preso para os próximos. Depois, a capa e um cartão do miolo já na versão real.
+
+   ![A mesma capa em três direções visuais](docs/img/carrossel-direcoes.jpg)
+
+4. **A versão final.** Os outros cartões, a conferência do texto escrito em cada imagem, a folha para olhar tudo junto e a legenda.
+
+Do mesmo perfil saem carrosséis de formatos diferentes: história, passo a passo, documento comentado, comparação, número, conversa, só letra, tela de aplicativo no estilo tech. Há 18 formatos de texto e 18 direções visuais como ponto de partida, e a skill pode sair deles.
+
+**As imagens saem pelo Codex/ChatGPT, na sua conta, sem chave e sem custo de API.** No Claude, o comando chama o Codex instalado no computador (o aplicativo do ChatGPT já traz um). Quem preferir API pode pedir, com o preço aprovado antes.
 
 ## Como o vídeo nasce
 
@@ -235,6 +258,9 @@ Isso é numa pasta de vídeos que baixou a skill. Dentro de um clone do reposit�
 | `nex-pessoa` | Corta, limpa a voz, corrige a cor e recorta quem gravou. |
 | `nex-telas` | Recria telas de aplicativo e anima o passo a passo. |
 | `nex-finalizar` | Entrega, ajusta ou cria variações refazendo só o que mudou. |
+| `/novo-carrossel` | **A porta do carrossel.** Guarda marca, persona e objetivo, e conduz do tema às imagens. |
+| `nex-carrossel-texto` | Cinco capas, duas versões cartão a cartão e a legenda. |
+| `nex-carrossel-arte` | O design system da marca, o exemplo, as imagens e a revisão. |
 
 ## A pasta de um vídeo
 

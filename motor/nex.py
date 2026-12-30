@@ -14,6 +14,7 @@ Edicao:     decupar  material  amostra  midia  recorte
 Anuncios:   campanha                       (muitos anuncios com poucas pecas)
 Por IA:     gerar                          (imagem e video, com o preco antes; ou o guia para gerar a mao)
 Com musica: musica  montar  foto          (o video no tempo de uma faixa; foto que vira plano)
+Carrossel:  carrossel                      (perfil da marca, cartoes pelo Codex e entrega)
 Longo 16:9: longo  canal  pessoa  telas    (cada um com os seus subcomandos: nex.py longo -h)
 Extras:     motor listar|instalar|onde   importar-video
 Ambiente:   doutor  pasta                  (pasta: deixa esta pasta pronta para o Claude e o Codex)
@@ -37,11 +38,11 @@ except ImportError:
              '(se reclamar de "externally-managed", acrescente  --break-system-packages  ou use um venv)')
 
 from nexmotor import VERSAO, amostra, anim, campanha, canal, decupagem, extras, foto, gerar, longo, material, midia  # noqa: E402
-from nexmotor import montagem, musica, pasta, pessoa, producao, projeto, ref, render, som, telas, temas, voz, vozestudio  # noqa: E402
+from nexmotor import carrossel, codex, montagem, musica, pasta, pessoa, producao, projeto, ref, render, som, telas, temas, voz, vozestudio  # noqa: E402
 from nexmotor.util import FONTES, RAIZ, Erro, diga, falhar, sair_com_erro  # noqa: E402
 
 # Modulo novo entra aqui: `registrar(sub)` cria os comandos dele, `executar(args)` faz (e devolve None se o comando nao for dele).
-MODULOS = (pasta, campanha, longo, producao, canal, pessoa, telas, musica, montagem, foto, vozestudio)
+MODULOS = (pasta, campanha, longo, producao, canal, pessoa, telas, musica, montagem, foto, vozestudio, carrossel)
 
 
 def doutor(_a):
@@ -79,6 +80,8 @@ def doutor(_a):
     da_musica = ('numpy', 'scipy', 'librosa', 'soundfile')
     item('edicao com musica (opcional)', tem(*da_musica), 'pronta' if tem(*da_musica) else 'so se for usar: pip install ' + ' '.join(da_musica), False)
     falta = anim.pronto()
+    sem_codex = 'dentro do Codex: ele gera com a propria ferramenta' if codex.por_dentro() else codex.situacao()[1]
+    item('Codex (imagens de carrossel, sem custo de API)', codex.por_dentro() or not sem_codex, sem_codex or 'pronto', False)
     resta = foto.falta()
     item('foto com profundidade (opcional)', not resta, 'pronta' if not resta else f'falta {resta}: rode  nex.py preparar --foto', False)
     item('Node.js (motores de animacao)', bool(shutil.which('node')), shutil.which('node') or 'nao instalado: so os formatos de texto funcionam (https://nodejs.org)', False)

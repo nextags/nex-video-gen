@@ -4,12 +4,12 @@
     "name": "NexTags",
     "url": "https://github.com/nextags"
   },
-  "description": "Skills para fazer vídeos completos com o Claude ou o Codex, do pedido ao MP4.",
+  "description": "Skills para fazer vídeos e carrosséis completos com o Claude ou o Codex.",
   "plugins": [
     {
       "name": "nex-video-gen",
       "source": "./",
-      "description": "Digite /novo-video (no Codex, $novo-video) e escreva o que quer: vídeo curto, vídeo longo de YouTube, muitos anúncios, pessoa gravada ou edit com música."
+      "description": "Digite /novo-video (no Codex, $novo-video) e escreva o que quer: vídeo curto, vídeo longo de YouTube, muitos anúncios, pessoa gravada ou edit com música. Para carrossel, /novo-carrossel."
     }
   ]
 }

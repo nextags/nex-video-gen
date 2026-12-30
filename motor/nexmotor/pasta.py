@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .util import RAIZ, Erro, diga, escrever, falhar, rodar_texto, sair_com_erro
 
-LUGARES = ('marcas', 'material', 'nex-videos')
+LUGARES = ('marcas', 'material', 'nex-videos', 'carrosseis')
 ONDE_AS_SKILLS = ('.agents/skills', '.claude/skills')           # Codex (que protege a dele: se faltar permissao, para antes de criar o resto) e Claude Code
 INICIO, FIM = '<!-- nex-video-gen: inicio. O comando "pasta" reescreve este trecho; escreva o seu fora dele -->', '<!-- nex-video-gen: fim -->'
 IGNORAR = ('.env', '.nex-video-gen/', *(f'nex-videos/**/{x}' for x in ('node_modules/', '*.mp4', '*.mov', '*.wav')))      # o material da pessoa fica fora disto
@@ -20,18 +20,19 @@ PY = 'py' if os.name == 'nt' else 'python3'
 
 GUIA = '''# Pasta de vídeos
 
-Aqui se fazem vídeos com as skills do nex-video-gen. Pedido de vídeo, anúncio, edição ou roteiro começa pela skill `novo-video` (no Claude, `/novo-video`; no Codex, `$novo-video`).
+Aqui se fazem vídeos e carrosséis com as skills do nex-video-gen. Pedido de vídeo, anúncio, edição ou roteiro começa pela skill `novo-video` (no Claude, `/novo-video`; no Codex, `$novo-video`). Pedido de carrossel ou de post em cartões, pela `novo-carrossel`.
 
 | Onde | O que fica |
 |---|---|
 | `marcas/<nome>.md` | cores, letras, logo, jeito de falar e o que evitar de cada marca |
 | `material/` | fotos, logos, gravações e músicas que a pessoa trouxe |
 | `nex-videos/` | um vídeo por pasta: roteiro, voz e MP4 |
+| `carrosseis/` | um perfil por marca, com o design system e os carrosséis |
 | `canais/` | canais do YouTube estudados, quando houver |
 
 - **Guardar a marca é escrever o arquivo `marcas/<nome>.md`.** Vale também para o que a pessoa quer em todo vídeo ("sempre com legenda", "nunca neon"). Memória do assistente não serve: esta pasta é usada pelo Claude e pelo Codex, e um não lê a memória do outro.
 - Trabalhe a partir desta pasta. Os comandos criam os projetos dentro dela.
-- Antes de perguntar de cor, letra ou estilo, leia `marcas/`. Se houver mais de uma, pergunte de qual é o vídeo.
+- Antes de perguntar de cor, letra ou estilo, leia `marcas/`. Se houver mais de uma, pergunte de qual é o pedido.
 - Antes de pedir um arquivo, olhe `material/`. Os originais ficam intactos: use uma cópia dentro do projeto do vídeo.
 {motor}
 **No Codex**, os comandos costumam rodar com travas: leem o computador, mas só gravam aqui e não abrem navegador nem internet. Aí precisam de liberação `preparar`, os downloads, as chamadas de voz e tudo o que desenha animação (`estudio-fotos`, `estudio-render`, `amostra`, `rapido`, `longo`, `telas`). Peça a liberação para aquele comando, com o motivo em uma linha, em vez de procurar outro caminho. `listen EPERM`, `MachPort` e `Operation not permitted` são essas travas, e não erro do vídeo.
@@ -189,6 +190,7 @@ def _montar(raiz, pasta):
     diga('  marcas/       cores, letras e jeito de cada marca')
     diga('  material/     fotos, logos, gravacoes e musicas')
     diga('  nex-videos/   um video por pasta')
+    diga('  carrosseis/   um perfil por marca, com o design system e os carrosseis')
     if ficaram:
         diga('AVISO: ja havia outra coisa com o mesmo nome, e ficou como estava: ' + ', '.join(ficaram) + '. Se for um atalho antigo, apague e rode de novo.')
     if plugin:
