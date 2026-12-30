@@ -55,4 +55,4 @@ For another topic (sizes of stars, how far the ISS is, a planet's moons), copy `
 ## Taste
 - Check every number. Kurzgesagt-style visuals look authoritative, so a wrong fact is worse here than anywhere.
 - One idea per shot, with no paragraphs on screen.
-- Named after the style of Kurzgesagt's videos; not affiliated with them. Don't copy their characters (the birds) or artwork.
+- Named after Kurzgesagt's style; not affiliated. Materials: `nex-referencia/references/materiais.md`.

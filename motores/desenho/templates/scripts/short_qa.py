@@ -16,7 +16,7 @@ for a, b in meta.get("xfade", []) + meta.get("planned", []) + ([meta["flash"]] i
 for s in shots:
     planned.update((s["a"] - 1, s["a"]))
 os.makedirs(out, exist_ok=True)
-run = lambda *a: subprocess.run(a, capture_output=True, text=True)
+run = lambda *a: subprocess.run(a, capture_output=True, encoding='utf-8', errors='replace')
 R = []
 
 pr = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate,channels:format=duration", "-of", "json", vid).stdout)

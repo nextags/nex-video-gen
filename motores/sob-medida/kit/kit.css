@@ -1,0 +1,49 @@
+/* estilos base do kit; o formato sobrescreve no estilo.css */
+@font-face { font-family: 'Anton'; src: url('../fonts/Anton-Regular.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; src: url('../fonts/Poppins-Bold.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; src: url('../fonts/Poppins-Medium.ttf'); }
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 400 700; src: url('../fonts/Lora-Italic-Variable.ttf'); }
+.nx-midia { position: absolute; }
+.nx-quadro { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.nx-estende { transform-origin: 50% 0; transform: scaleY(-1.9); filter: blur(9px) brightness(.8); }
+.nx-texto { position: relative; }
+.nx-linha { display: block; white-space: nowrap; }
+.nx-palavra, .nx-peca { display: inline-block; }
+.nx-mascara .nx-linha { overflow: hidden; padding: .12em .06em .06em; }
+.nx-gigante { position: absolute; transform-origin: 0 0; }
+.nx-titulo { font-family: 'Anton', sans-serif; line-height: 1.05; text-align: center; white-space: nowrap; }
+/* metal, volume e contorno: aplicados em cada peca (a letra anima e leva o acabamento junto) */
+.nx-metal .nx-peca { padding-top: .2em; margin-top: -.2em; background: linear-gradient(180deg, #fff 18%, #dfe6ee 48%, #93a0b2 52%, #f4f7fa 78%, #b9c3d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nx-volume .nx-peca { text-shadow: 0 1px var(--nx-lado, #0a3a9c), 0 3px var(--nx-lado, #0a3a9c), 0 5px var(--nx-lado, #0a3a9c), 0 7px var(--nx-lado, #0a3a9c), 0 9px var(--nx-lado, #0a3a9c), 0 11px var(--nx-lado, #0a3a9c), 0 13px var(--nx-lado, #0a3a9c), 0 15px var(--nx-lado, #0a3a9c), 0 30px 40px rgba(0,0,0,.45); }
+.nx-contorno .nx-peca { color: transparent; -webkit-text-stroke: 4px var(--nx-traco, #fff); }
+.nx-numero { display: flex; line-height: 1.25; }
+.nx-digito { display: block; height: 1.25em; overflow: hidden; }
+.nx-rolo { display: block; } .nx-rolo i { display: block; height: 1.25em; font-style: normal; }
+.nx-cartao, .nx-janela, .nx-campo, .nx-botao, .nx-tempo, .nx-notificacao, .nx-icone { position: absolute; }
+.nx-cartao, .nx-janela { border-radius: 28px; background: #fff; color: #14161a; box-shadow: 0 30px 70px rgba(0,0,0,.4); overflow: hidden; }
+.nx-barra { display: flex; gap: 12px; align-items: center; height: 58px; padding: 0 20px; background: #eceef2; }
+.nx-barra i { width: 18px; height: 18px; border-radius: 50%; background: #ff5f57; } .nx-barra i:nth-child(2) { background: #febc2e; } .nx-barra i:nth-child(3) { background: #28c840; }
+.nx-barra b { font: 500 26px 'Poppins'; margin-left: 10px; }
+.nx-corpo { position: relative; padding: 20px; }
+.nx-campo { padding: 18px 26px; border-radius: 40px; background: #fff; color: #14161a; font: 500 34px 'Poppins'; white-space: nowrap; }
+.nx-cursor-texto { display: inline-block; width: 4px; height: 1em; background: currentColor; vertical-align: -.12em; margin-left: 3px; }
+.nx-botao { display: flex; align-items: center; justify-content: center; gap: 14px; border-radius: 22px; }
+.nx-cursor { position: absolute; left: 0; top: 0; z-index: 30; transform-origin: 0 0; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.nx-cursor svg { display: block; width: 58px; height: 58px; }
+.nx-cursor b { position: absolute; left: 36px; top: 46px; padding: 4px 16px; border-radius: 10px; font: 700 28px 'Poppins'; white-space: nowrap; }
+.nx-cursor.nx-esquerda b { left: auto; right: 22px; }
+.nx-anel { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border: 8px solid; border-radius: 50%; opacity: 0; z-index: 29; }
+.nx-tempo { border-radius: 20px; background: rgba(0,0,0,.45); }
+.nx-trilha { position: absolute; left: 8px; right: 8px; border-radius: 8px; background: rgba(255,255,255,.07); }
+.nx-trilha b { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font: 700 22px 'Poppins'; }
+.nx-bloco { position: absolute; border-radius: 8px; overflow: hidden; white-space: nowrap; color: #10120f; font: 700 20px/1.7 'Poppins'; text-indent: 10px; }
+.nx-agulha { position: absolute; left: -2px; top: -8px; bottom: -4px; width: 5px; background: #fff; box-shadow: 0 0 14px #fff; }
+.nx-agulha::before { content: ''; position: absolute; left: -10px; top: -10px; border: 13px solid transparent; border-top-color: #fff; }
+.nx-icone { display: flex; align-items: center; justify-content: center; border-radius: 26%; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+.nx-icone img, .nx-icone svg { width: 68%; height: 68%; object-fit: contain; }
+.nx-notificacao { display: flex; gap: 28px; align-items: center; padding: 28px 34px; border-radius: 40px; background: rgba(255,255,255,.96); color: #12161b; box-shadow: 0 34px 70px rgba(0,0,0,.5); }
+.nx-notificacao .nx-icone { position: relative; box-shadow: none; }
+.nx-notificacao small { display: block; font: 500 30px 'Poppins'; color: #69727d; } .nx-notificacao small span { margin-left: 12px; }
+.nx-notificacao b { display: block; font: 700 50px/1.25 'Poppins'; } .nx-notificacao p { font: 500 44px/1.3 'Poppins'; margin: 0; }
+.nx-grao { position: absolute; inset: 0; z-index: 60; mix-blend-mode: overlay; pointer-events: none; }
+.nx-fita { position: absolute; inset: 0; width: 100vw; height: 100vh; overflow: visible; filter: drop-shadow(0 16px 18px rgba(0,0,0,.28)); }

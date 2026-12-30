@@ -1,0 +1,10 @@
+/* Linha Acesa: giz no escuro. Medidas em px de um quadro com o lado menor em 1080. */
+@font-face { font-family: Newsreader; font-weight: 200 800; src: url(fonts/Newsreader.ttf); }
+@font-face { font-family: Newsreader; font-style: italic; font-weight: 200 800; src: url(fonts/Newsreader-Italic.ttf); }
+:root { --la-giz: #ece6da; --la-apagado: #b9b3a7; --la-brasa: #f4a93c; }
+.la-tela { position: absolute; left: 0; top: 0; }
+.la-titulo { position: absolute; font: 380 100px/1.05 Newsreader; font-variation-settings: 'opsz' 72; letter-spacing: -.03em; color: var(--la-giz); }
+@media (max-aspect-ratio: 9/10) { .la-titulo { font-size: 88px; } }
+.la-rotulo { position: absolute; font: italic 380 60px/1 Newsreader; font-variation-settings: 'opsz' 40; letter-spacing: -.01em; color: var(--la-apagado); white-space: nowrap; }
+.la-resposta { font-size: 78px; letter-spacing: -.023em; color: var(--la-brasa); font-variation-settings: 'opsz' 72; }
+.la-titulo span, .la-rotulo span { display: inline-block; white-space: pre; }

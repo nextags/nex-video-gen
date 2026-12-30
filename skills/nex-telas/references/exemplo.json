@@ -1,0 +1,242 @@
+{
+ "formato": "16:9",
+ "semente": 3,
+ "tema": {
+  "cor": "#7048e8"
+ },
+ "fala": "No Lumen, abra Pedidos e clique em Exportar. Escolha o formato planilha. Depois arraste o arquivo para a pasta Contabilidade.",
+ "telas": [
+  {
+   "fonte": "marca inventada para exemplo (Lumen)",
+   "data": "2026-12-29",
+   "idioma": "pt-BR",
+   "modo": "reconstrucao",
+   "id": "painel",
+   "url": "app.lumen.exemplo",
+   "aba": "Lumen",
+   "marca": "Lumen",
+   "menu": [
+    {
+     "texto": "Início",
+     "icone": "painel"
+    },
+    {
+     "texto": "Pedidos",
+     "icone": "cartao",
+     "id": "menu-pedidos",
+     "atual": true
+    },
+    {
+     "texto": "Clientes",
+     "icone": "pessoas"
+    },
+    {
+     "texto": "Relatórios",
+     "icone": "arquivo"
+    }
+   ],
+   "confirmados": [
+    "exportar",
+    "formato",
+    "Planilha",
+    "menu-pedidos"
+   ],
+   "conteudo": [
+    {
+     "tipo": "linha",
+     "id": "topo",
+     "alinha": "entre",
+     "largura": 1100,
+     "itens": [
+      {
+       "tipo": "titulo",
+       "texto": "Pedidos"
+      },
+      {
+       "tipo": "botao",
+       "id": "exportar",
+       "texto": "Exportar"
+      }
+     ]
+    },
+    {
+     "tipo": "lista",
+     "id": "formato",
+     "oculto": true,
+     "largura": 760,
+     "rotulo": "Formato",
+     "itens": [
+      "Planilha",
+      "PDF"
+     ]
+    },
+    {
+     "tipo": "tabela",
+     "largura": 1100,
+     "colunas": [
+      "Pedido",
+      "Cliente",
+      "Total"
+     ],
+     "linhas": [
+      [
+       "#101",
+       "Cliente A",
+       "R$ 00,00"
+      ],
+      [
+       "#102",
+       "Cliente B",
+       "R$ 00,00"
+      ],
+      [
+       "#103",
+       "Cliente C",
+       "R$ 00,00"
+      ],
+      [
+       "#104",
+       "Cliente D",
+       "R$ 00,00"
+      ],
+      [
+       "#105",
+       "Cliente E",
+       "R$ 00,00"
+      ]
+     ]
+    }
+   ],
+   "pele": "suave",
+   "logo": "lumen.svg",
+   "favicon": "lumen.svg",
+   "pe": [
+    {
+     "texto": "Configurações",
+     "icone": "engrenagem"
+    }
+   ]
+  },
+  {
+   "fonte": "marca inventada para exemplo (Lumen)",
+   "data": "2026-12-29",
+   "idioma": "pt-BR",
+   "modo": "reconstrucao",
+   "id": "pasta",
+   "moldura": "janela",
+   "titulo": "Downloads",
+   "confirmados": [
+    "arq",
+    "dest"
+   ],
+   "caixa": {
+    "x": 460,
+    "y": 220,
+    "w": 1000,
+    "h": 620
+   },
+   "conteudo": [
+    {
+     "tipo": "arquivos",
+     "itens": [
+      {
+       "id": "arq",
+       "nome": "pedidos.csv",
+       "pasta": false
+      },
+      {
+       "id": "dest",
+       "nome": "Contabilidade"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "passos": [
+  {
+   "acao": "focar",
+   "em": "abra",
+   "alvo": "topo",
+   "zoom": 1.55
+  },
+  {
+   "acao": "etiqueta",
+   "em": "abra",
+   "mais": 0.4,
+   "numero": 1,
+   "texto": "Exporte os pedidos",
+   "lado": "centro"
+  },
+  {
+   "acao": "clicar",
+   "em": "Exportar",
+   "alvo": "exportar"
+  },
+  {
+   "acao": "mostrar",
+   "em": "Exportar",
+   "mais": 0.2,
+   "alvo": "formato"
+  },
+  {
+   "acao": "focar",
+   "em": "Escolha",
+   "alvo": [
+    "topo",
+    "formato"
+   ],
+   "zoom": 1.55,
+   "dy": 40,
+   "contorno": "formato"
+  },
+  {
+   "acao": "escolher",
+   "em": "planilha",
+   "alvo": "formato",
+   "item": "Planilha"
+  },
+  {
+   "acao": "trocar",
+   "em": "Depois",
+   "tela": "pasta",
+   "transicao": "fundir"
+  },
+  {
+   "acao": "focar",
+   "em": "arraste",
+   "alvo": [
+    "arq",
+    "dest"
+   ],
+   "zoom": 1.7
+  },
+  {
+   "acao": "arrastar",
+   "em": "arraste",
+   "mais": 0.4,
+   "alvo": "arq",
+   "para": "dest",
+   "dur": 1.0
+  },
+  {
+   "acao": "voltar",
+   "em": "Contabilidade",
+   "mais": 0.8
+  },
+  {
+   "acao": "etiqueta",
+   "em": "Escolha",
+   "numero": 2,
+   "texto": "Escolha o formato",
+   "lado": "centro"
+  },
+  {
+   "acao": "etiqueta",
+   "em": "arraste",
+   "numero": 3,
+   "texto": "Guarde na pasta",
+   "lado": "centro"
+  }
+ ]
+}

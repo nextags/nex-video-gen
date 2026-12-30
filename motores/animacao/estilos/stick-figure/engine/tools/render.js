@@ -3,6 +3,9 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
+// a foto do navegador vem em faixa cheia e bt601; o video sai na faixa comum e em bt709, convertido e marcado, como todo video do motor
+const COR = ['-vf', 'scale=in_range=auto:out_range=tv:out_color_matrix=bt709:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
+  '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
 (async () => {
   const mode = process.argv[2];
   const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--allow-file-access-from-files'] });
@@ -27,7 +30,7 @@ const fs = require('fs');
     for (const id of ids) {
       const f0 = Math.round(shots[id][0] * 30), f1 = id === shots.length - 1 ? total : Math.round(shots[id][1] * 30);
       const tmp = `seg/shot_${String(id).padStart(2, '0')}.part.mp4`, fin = tmp.replace('.part', '');
-      const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', ...COR, '-r', '30', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = f0; f < f1; f++) {
         const d = await page.evaluate(f => { renderFrame(f); return grab(.95); }, f);
         if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
@@ -38,14 +41,17 @@ const fs = require('fs');
     }
   } else {
     const outF = process.argv[3] || 'out_silent.mp4';
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', outF], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', ...COR, outF], { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
-    for (let f = 0; f < total; f++) {
+    // video out.mp4 [from] [to]: so um trecho (amostra)
+    const de = Math.round(Number(process.argv[4] || 0) * 30), ate = process.argv[5] ? Math.min(total, Math.round(Number(process.argv[5]) * 30)) : total;
+    for (let f = de; f < ate; f++) {
       const d = await page.evaluate(f => { renderFrame(f); return grab(.95); }, f);
       if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
       if (f % 100 === 0) console.log(`frame ${f}/${total} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
-    ff.stdin.end(); await new Promise(r => ff.on('close', r));
+    ff.stdin.end(); const codigo = await new Promise(r => ff.on('close', r));
+    if (codigo !== 0) { console.log('ffmpeg failed', codigo); process.exit(1); }
   }
   await browser.close();
 })();

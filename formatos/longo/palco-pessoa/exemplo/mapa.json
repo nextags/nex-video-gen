@@ -1,0 +1,332 @@
+{
+ "fps": 30,
+ "largura": 1920,
+ "altura": 1080,
+ "cenas": [
+  {
+   "id": "tudo",
+   "tipo": "icones",
+   "de": 0,
+   "ate": 72,
+   "tema": "explica",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "variacao": "d",
+    "itens": [
+     {
+      "id": "i-chat",
+      "glifo": "chat",
+      "cores": [
+       "#4fe08a",
+       "#0f9f55"
+      ],
+      "rotulo": "Mensagens"
+     },
+     {
+      "id": "i-mega",
+      "glifo": "megafone",
+      "cores": [
+       "#ff9d4d",
+       "#ee5314"
+      ],
+      "rotulo": "Anúncios",
+      "palavra": "em"
+     },
+     {
+      "id": "i-cam",
+      "glifo": "camera",
+      "cores": [
+       "#b17bff",
+       "#6a2fd6"
+      ],
+      "rotulo": "Posts",
+      "palavra": "tudo"
+     },
+     {
+      "id": "i-cal",
+      "glifo": "calendario",
+      "cores": [
+       "#5b8cff",
+       "#1f41d6"
+      ],
+      "rotulo": "Agenda",
+      "palavra": "que"
+     },
+     {
+      "id": "i-mail",
+      "glifo": "envelope",
+      "cores": [
+       "#ff6f91",
+       "#d6245c"
+      ],
+      "rotulo": "E-mails",
+      "palavra": "faz"
+     },
+     {
+      "id": "i-graf",
+      "glifo": "grafico",
+      "cores": [
+       "#43d9e6",
+       "#0a8fb8"
+      ],
+      "rotulo": "Planilhas",
+      "palavra": "hoje"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cliente",
+   "tipo": "cliente",
+   "de": 72,
+   "ate": 129,
+   "tema": "explica",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "reune": [
+     "i-chat",
+     "i-mega",
+     "i-cam",
+     "i-cal",
+     "i-mail",
+     "i-graf"
+    ],
+    "titulo": "Novo cliente",
+    "botao": "conquistado",
+    "em": {
+     "junta": "conquistar",
+     "abre": "um",
+     "certo": "cliente"
+    }
+   }
+  },
+  {
+   "id": "custo",
+   "tipo": "relogio",
+   "de": 129,
+   "ate": 253,
+   "tema": "atencao",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "avisos": [
+     {
+      "titulo": "Oi! Ainda tem?",
+      "texto": "seu cliente",
+      "glifo": "usuario"
+     },
+     {
+      "titulo": "Alguém aí?",
+      "texto": "ainda sem resposta",
+      "glifo": "chat"
+     }
+    ],
+    "herdados": {
+     "cliente": {
+      "para": {
+       "x": 215,
+       "y": 215,
+       "escala": 0.4,
+       "ry": -18,
+       "giro": -5
+      },
+      "dur": 0.6
+     }
+    },
+    "em": {
+     "custo": "tempo",
+     "tarde": "esperando"
+    }
+   }
+  },
+  {
+   "id": "passo",
+   "tipo": "capitulo-cartao",
+   "de": 253,
+   "ate": 330,
+   "tema": "capitulo",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "sobre": "PASSO 1",
+    "titulo": "Responder no automático",
+    "glifo": "raio",
+    "satelite": "chat",
+    "herdados": {
+     "relogio": {
+      "para": {
+       "x": -600,
+       "giro": -120,
+       "ry": 60
+      },
+      "dur": 0.45
+     },
+     "cliente": {
+      "para": {
+       "x": -500,
+       "y": 60
+      },
+      "dur": 0.4
+     },
+     "aviso0": {
+      "para": {
+       "x": -800,
+       "giro": -18
+      },
+      "dur": 0.45
+     },
+     "aviso1": {
+      "para": {
+       "x": -800,
+       "giro": 10
+      },
+      "dur": 0.45,
+      "atraso": 0.05
+     }
+    },
+    "em": {
+     "extra": "responder"
+    }
+   }
+  },
+  {
+   "id": "placa",
+   "tipo": "capitulo-tela",
+   "de": 330,
+   "ate": 384,
+   "tema": "padrao",
+   "pessoa": null,
+   "dados": {
+    "sobre": "PASSO 1",
+    "titulo": "Responder no automático",
+    "glifo": "raio",
+    "herdados": {
+     "satelite": {
+      "para": {
+       "x": 2300,
+       "y": -200
+      },
+      "dur": 0.3
+     }
+    }
+   }
+  },
+  {
+   "id": "painel",
+   "tipo": "tela",
+   "de": 384,
+   "ate": 526,
+   "tema": "explica",
+   "pessoa": null,
+   "dados": {
+    "placaSai": true,
+    "tela": {
+     "endereco": "painel.exemplo",
+     "menu": [
+      "Início",
+      "Conversas",
+      "Automações",
+      "Clientes",
+      "Ajustes"
+     ],
+     "ativo": 2,
+     "titulo": "Resposta automática",
+     "botao": "Publicar",
+     "feito": "Publicada",
+     "campos": [
+      {
+       "rotulo": "QUANDO O CLIENTE PERGUNTAR",
+       "valor": "Ainda tem?"
+      },
+      {
+       "rotulo": "RESPONDER COM",
+       "valor": "Oi! Tem sim. Posso separar?"
+      }
+     ]
+    },
+    "em": {
+     "campo1": "escreve",
+     "campo2": "resposta",
+     "publica": "publica"
+    }
+   }
+  },
+  {
+   "id": "chegou",
+   "tipo": "resposta",
+   "de": 526,
+   "ate": 633,
+   "tema": "padrao",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "pergunta": {
+     "titulo": "Oi! Ainda tem?",
+     "texto": "seu cliente"
+    },
+    "resposta": {
+     "titulo": "Oi! Tem sim. Posso separar?",
+     "texto": "resposta automática · na hora"
+    },
+    "em": {
+     "pergunta": "pergunta",
+     "chega": "recebe"
+    }
+   }
+  },
+  {
+   "id": "gancho",
+   "tipo": "proximo",
+   "de": 633,
+   "ate": 720,
+   "tema": "capitulo",
+   "pessoa": {
+    "midia": "pessoa",
+    "modo": "recorte",
+    "lugar": "esquerda",
+    "escala": 1.06
+   },
+   "dados": {
+    "sobre": "PASSO 2",
+    "titulo": "Fazer o cliente voltar",
+    "herdados": {
+     "pergunta": {
+      "para": {
+       "x": -800
+      },
+      "dur": 0.4
+     },
+     "resposta": {
+      "para": {
+       "x": -800
+      },
+      "dur": 0.4,
+      "atraso": 0.05
+     }
+    }
+   }
+  }
+ ]
+}

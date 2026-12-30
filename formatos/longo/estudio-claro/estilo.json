@@ -1,0 +1,225 @@
+{
+ "nome": "claro",
+ "temas": {
+  "creme": {
+   "funcao": "explica",
+   "fundo": [
+    "#f6f4ee",
+    "#e6e1d5"
+   ],
+   "texto": "#101014",
+   "destaque": "#0b64d8",
+   "cartao": {
+    "cor": "#ffffff",
+    "cor2": "#f1f3f8",
+    "texto": "#14151a",
+    "suave": "#868b97",
+    "borda": "rgba(20,30,60,.07)",
+    "destaque": "#0b64d8"
+   },
+   "sombra": {
+    "cor": "45,45,70",
+    "forca": 0.246
+   },
+   "bolha": "rgba(255,255,255,.13)"
+  },
+  "escuro": {
+   "funcao": "abertura",
+   "fundo": [
+    "#1d1e24",
+    "#09090b"
+   ],
+   "texto": "#ffffff",
+   "destaque": "#6fb0ff",
+   "cartao": {
+    "cor": "#ffffff",
+    "cor2": "#f1f3f8",
+    "texto": "#14151a",
+    "suave": "#868b97",
+    "borda": "rgba(20,30,60,.07)",
+    "destaque": "#0b64d8"
+   },
+   "sombra": {
+    "cor": "0,0,0",
+    "forca": 0.6
+   },
+   "bolha": "rgba(255,255,255,.13)"
+  },
+  "preto": {
+   "funcao": "abertura",
+   "fundo": [
+    "#0d0d0f",
+    "#000000"
+   ],
+   "texto": "#ffffff",
+   "destaque": "#6fb0ff",
+   "cartao": {
+    "cor": "#ffffff",
+    "cor2": "#f1f3f8",
+    "texto": "#14151a",
+    "suave": "#868b97",
+    "borda": "rgba(20,30,60,.07)",
+    "destaque": "#0b64d8"
+   },
+   "sombra": {
+    "cor": "0,0,0",
+    "forca": 0.6
+   },
+   "bolha": "rgba(255,255,255,.05)"
+  },
+  "clima": {
+   "funcao": "clima",
+   "fundo": [
+    "#1069d2",
+    "#053a85"
+   ],
+   "texto": "#ffffff",
+   "destaque": "#a9d2ff",
+   "cartao": {
+    "cor": "#ffffff",
+    "cor2": "#f1f3f8",
+    "texto": "#14151a",
+    "suave": "#868b97",
+    "borda": "rgba(20,30,60,.07)",
+    "destaque": "#0b64d8"
+   },
+   "sombra": {
+    "cor": "0,20,70",
+    "forca": 0.493
+   },
+   "bolha": "rgba(255,255,255,.13)"
+  },
+  "vermelho": {
+   "funcao": "falha",
+   "fundo": [
+    "#fbefea",
+    "#efd6cb"
+   ],
+   "texto": "#1a0f0c",
+   "destaque": "#d8432b",
+   "cartao": {
+    "cor": "#ffffff",
+    "cor2": "#fbeeea",
+    "texto": "#14151a",
+    "suave": "#868b97",
+    "borda": "rgba(20,30,60,.07)",
+    "destaque": "#d8432b"
+   },
+   "sombra": {
+    "cor": "90,35,20",
+    "forca": 0.275
+   },
+   "bolha": "rgba(255,255,255,.13)"
+  }
+ },
+ "apoio": [
+  "#7a63d8",
+  "#f29d1f",
+  "#e4573d",
+  "#1ea97c",
+  "#2f9fd8"
+ ],
+ "positivo": "#1c9a5b",
+ "tipografia": {
+  "titulo": {
+   "familia": "NL-Titulo",
+   "arquivo": "fontes/Inter.ttf",
+   "peso": 800,
+   "espaco": "-0.038em"
+  },
+  "texto": {
+   "familia": "NL-Titulo",
+   "peso": 550,
+   "espaco": "-0.012em"
+  },
+  "enfase": {
+   "familia": "NL-Enfase",
+   "arquivo": "fontes/InstrumentSerif-Italic.ttf",
+   "peso": 400,
+   "escala": 1.14,
+   "espaco": "-0.012em"
+  },
+  "codigo": {
+   "familia": "Menlo",
+   "peso": 400
+  }
+ },
+ "grade": {
+  "seguro": [
+   96,
+   64,
+   96,
+   120
+  ],
+  "titulo_y": 100
+ },
+ "profundidade": {
+  "raio": 30,
+  "vinheta": 0.15,
+  "luz": 0
+ },
+ "texturas": {
+  "grao": 0.035
+ },
+ "camera": {
+  "forca": 1.0
+ },
+ "movimento": {
+  "amortecimento": 0.78,
+  "duracao": 0.65,
+  "borrao": true,
+  "transicoes": [
+   "morfa",
+   "abre-do-objeto",
+   "sobe"
+  ]
+ },
+ "ritmo": {
+  "abertura": [
+   3,
+   7
+  ],
+  "campo": [
+   5,
+   12
+  ],
+  "titulo": [
+   2,
+   5
+  ],
+  "capitulo": [
+   2.5,
+   4
+  ],
+  "grafico": [
+   6,
+   12
+  ],
+  "climax": [
+   3,
+   8
+  ],
+  "demais": [
+   4,
+   10
+  ]
+ },
+ "legendas": {
+  "ativo": false
+ },
+ "som": {
+  "trilha": null,
+  "ganho_efeitos": 1.0,
+  "permitidos": [],
+  "nota": "efeitos sintetizados proibidos; os momentos que pedem som real vao em eventos.json"
+ },
+ "pessoa": null,
+ "estados": {
+  "mascote": {
+   "ativo": false,
+   "lado": "direita",
+   "altura": 400,
+   "imagens": {}
+  }
+ }
+}

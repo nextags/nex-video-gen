@@ -1,0 +1,21 @@
+/* Mesa de Papel: letras, folha e papel recortado. Medidas em px de um quadro com o lado menor em 1080. */
+@font-face { font-family: 'Young Serif'; src: url(fonts/YoungSerif.ttf); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(fonts/HankenGrotesk.ttf); }
+:root { --mp-papel: #f7efe2; --mp-tinta: #2b2521; --mp-marca: #b4503a; --mp-rotulo: #8a5a3c; --mp-corpo: 108px; }
+@media (max-aspect-ratio: 9/10) { :root { --mp-corpo: 84px; } }
+.mp-folha { position: absolute; left: 0; top: 0; width: 100vw; height: calc(100vh + 30px);      /* vw e vh: no longo, a caixa do objeto nao tem tamanho */
+  will-change: transform; }
+.mp-borda { position: absolute; left: 0; top: -26px; width: 100%; height: 38px; background: url(img/borda.png) 0 0 / 2000px 38px; filter: drop-shadow(0 -7px 9px rgba(20,10,4,.42)) drop-shadow(0 -1px 1px rgba(20,10,4,.35)); }
+.mp-vista { position: absolute; inset: 0; overflow: hidden; background: url(img/folha.jpg) 0 0 / 1500px 1050px; }
+.mp-mundo { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.mp-tampo { position: absolute; left: -4500px; top: -5250px; width: 15000px; height: 14700px; background: url(img/folha.jpg) 0 0 / 1500px 1050px; }
+/* a luz multiplica: escurece os cantos do papel e nunca clareia tinta nem objeto */
+.mp-luz { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; background: radial-gradient(105% 112% at 40% 38%, #fff 42%, #f3e6d2 74%, #d9c3a4 100%); }
+.mp-frase { position: absolute; font: var(--mp-corpo)/1.19 'Young Serif'; letter-spacing: -.015em; color: var(--mp-tinta); white-space: nowrap; }
+.mp-linha { position: relative; }
+.mp-tinta { position: relative; filter: url(#mp-letra); -webkit-mask: url(img/tinta.png) 0 0 / 1400px 700px; }
+.mp-tinta span { display: inline-block; white-space: pre; }
+.mp-tira { position: absolute; left: -.18em; top: .13em; height: .96em; padding: 0 .18em; color: #fbf3e4; background: var(--mp-marca) url(img/grao.jpg); background-blend-mode: multiply; filter: url(#mp-corte) drop-shadow(1px 3px 3px rgba(60,35,10,.3)); white-space: pre; line-height: .96em; }
+.mp-peca { position: absolute; background-image: url(img/grao.jpg); background-blend-mode: multiply; border-radius: 4px; box-shadow: 2px 4px 7px rgba(60,38,16,.24), inset 0 0 0 1px rgba(0,0,0,.08); }
+.mp-peca svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mp-rotulo { position: absolute; font: 700 29px/1 'Hanken Grotesk'; letter-spacing: .14em; text-transform: uppercase; color: var(--mp-rotulo); }

@@ -1,11 +1,13 @@
-# Motores extras
+# Motores extras (consulta)
 
-Bibliotecas de estilos de terceiros que o nex-video-gen **não inclui** (são grandes e têm licenças próprias), mas sabe instalar e alimentar. Use quando o formato pedido não está nos motores incluídos e não vale recriar do zero.
+Bibliotecas de estilos externas que o nex-video-gen **não inclui** (são grandes e têm licenças próprias), mas sabe instalar e alimentar. Use quando o formato pedido não está nos motores incluídos e não vale recriar do zero.
+
+`nex`: ver `../SKILL.md`.
 
 ```bash
-$NEX motor listar                # o catálogo, com licença e tamanho
-$NEX motor instalar <id>         # baixa do repositório oficial para ~/.nex-video-gen/motores/<id>
-$NEX motor onde <id>             # pasta e guias para ler
+nex motor listar                # o catálogo, com licença e tamanho
+nex motor instalar <id>         # baixa do repositório oficial para ~/.nex-video-gen/motores/<id>
+nex motor onde <id>             # pasta e guias para ler
 ```
 
 | id | O que faz | Escolha quando | Atenção |
@@ -22,15 +24,16 @@ $NEX motor onde <id>             # pasta e guias para ler
 O briefing, o ângulo, o hook, o roteiro e a voz continuam os do nex-video-gen. O motor extra faz só a imagem.
 
 1. **Briefing:** grave `"formato": "extra:<id>"` e, se houver, o estilo dentro dele (`"estilo_extra": "watercolor"`). Mostre ao usuário a galeria do motor (o endereço está em `motor listar`) para ele escolher o estilo vendo.
-2. **Roteiro e direção:** roteiro de animação (`fala` + `plano`) e o `TRATAMENTO.md` da skill nex-direcao.
-3. **Voz:** a do projeto. `$NEX exportar <projeto>` cria `saida/externo/` com `script.json` (as falas), `SCRIPT.md` (falas com o segundo de cada uma), `audio/vo.wav` e `audio/vo.words.json` (`[{w, s, e}]`). Entregue isso ao motor como "a gravação e os tempos do usuário": todos aceitam voz pronta.
-4. **Produção:** leia os guias do motor (`motor onde <id>`) e siga-os dentro da pasta dele, com saída em 1080x1920. Onde o guia do motor e o tratamento divergirem em assunto de estilo, vale o guia do motor; em assunto de história, vale o tratamento.
-5. **Volta:** `$NEX importar-video <projeto> <mp4>` copia para `saida/video.mp4`; depois `$NEX qa <projeto>` e a entrega normal.
+2. **Cena, roteiro e mapa:** `CENA.md`, roteiro com `fala` e `plano`, e `EDICAO.md`, como em todo vídeo.
+3. **Voz:** a do projeto. `nex exportar <projeto>` cria `saida/externo/` com `script.json` (as falas), `SCRIPT.md` (falas com o segundo de cada uma), `audio/vo.wav` e `audio/vo.words.json` (`[{w, s, e}]`). Entregue ao motor como "a gravação e os tempos do usuário": todos aceitam.
+4. **Produção:** leia os guias do motor (`motor onde <id>`) e siga-os dentro da pasta dele, com saída em 1080x1920. Se divergirem, a referência escolhida manda no visual; o guia do motor, na técnica; a `CENA.md`, no que acontece.
+5. **Volta:** `nex importar-video <projeto> <mp4>` copia para `saida/video.mp4`; depois `nex qa <projeto>`.
 
 ## Regras
 
-- **Leia a licença antes** e diga ao usuário em uma linha o que ela implica para o uso dele (comercial ou não).
-- **Não copie as demonstrações** dos motores: são o ponto de partida do código, não o filme. Personagens, marcas e eventos reais que aparecem nelas não vão para o filme do usuário.
+- **Leia a licença antes** e avise o usuário em uma linha o que ela implica para o uso dele (comercial ou não).
+- **Demonstração não é o filme:** é o ponto de partida do código. O conteúdo é o do roteiro, com os materiais de `../../nex-referencia/references/materiais.md`.
+- **Amostra antes:** produza de 5 a 7 s no motor e registre com `nex.py amostra <projeto> --arquivo <mp4>`; o filme inteiro só depois do ok.
 - **Serviço pago** (geração de imagem, vídeo ou voz por API): custo estimado e ok do usuário antes de gastar.
 - **Idioma:** texto na tela e voz em português; se o estilo do motor traz duas línguas empilhadas, use uma.
 - Se o motor não instalar (sem git, sem internet), diga e ofereça o formato incluído mais próximo ou a skill nex-recriar.

@@ -15,7 +15,7 @@ No roteiro: `"formato": "sob-medida"`, `"formato_salvo": "nanquim"`. Depois `nex
 | `acento` | a única cor do filme (padrão #c8201c). Uma só |
 | `personagem` | `cachecol` (cor), `chapeu` (true/false) |
 
-### Campos de cada bloco (uma frase = um plano)
+### Campos de cada bloco (um bloco = um plano; pode levar mais de uma frase)
 
 | Campo | Para quê |
 |---|---|
@@ -30,7 +30,7 @@ No roteiro: `"formato": "sob-medida"`, `"formato_salvo": "nanquim"`. Depois `nex
 
 ### Tipos de plano
 
-| `tipo` | O que aparece | Use quando a frase… |
+| `tipo` | O que aparece | Serve quando a história… |
 |---|---|---|
 | `paisagem` | montanhas em aguada com paralaxe, chão de pincel, a personagem; `sol: true`, `casas: true` | abre, fecha ou respira |
 | `objetos` | até 6 ícones que caem e quicam, cada um na palavra que o cita | enumera coisas |
@@ -49,14 +49,16 @@ No roteiro: `"formato": "sob-medida"`, `"formato_salvo": "nanquim"`. Depois `nex
 - **Movimento**: todo plano tem empurrão lento de câmera; as montanhas andam em três camadas; a personagem pisca, respira, anda com passo e o cachecol balança.
 - **Transições**: chicote com desfoque, mancha de tinta que fecha, soco de zoom e corte seco, alternados para não cansar.
 - **Textura**: grão de papel, vinheta e traço tremido de pincel por cima de tudo.
-- **Som**: `window.SONS` sai do roteiro (whoosh no chicote, baque nos objetos e na tinta, pop nos ícones, papel no cartaz, bolha nos balões, passos quando anda, subida na roda e no número, acorde no CTA).
+- **Som**: `window.SONS` vira `eventos.json`; efeito real só com `--sfx` (regra do som na nex-direcao).
 
 ## Regras de roteiro para este formato
 
-1. Uma ideia por plano, 8 a 16 palavras, 3 a 5 segundos.
-2. Nunca dois planos seguidos do mesmo `tipo`. Abra e feche em `paisagem`.
-3. A personagem aparece em cerca de metade dos planos e muda de pose quando a história vira.
-4. O vermelho é raro: uma ou duas palavras por plano, o selo de preço, o sol. Se tudo é vermelho, nada é.
+A história é a da `CENA.md` do projeto; o que o vídeo de exemplo conta não é para copiar.
+
+1. A frase pode atravessar dois planos, sem ser picada. Escolha algo que passa de um plano ao outro (a personagem, um objeto, a palavra desenhada) e mostre o que mudou nele.
+2. O `tipo` vem do que acontece, não de um rodízio. O validador avisa quando dois seguidos são iguais: confira se é de propósito.
+3. A personagem muda de pose quando algo mudou para ela.
+4. O vermelho é raro: se tudo é vermelho, nada é.
 5. Em `objetos` e `icones`, o nome ou rótulo do item deve ser uma palavra dita na fala: é ela que dispara a entrada.
 
 ## Notas da conferência

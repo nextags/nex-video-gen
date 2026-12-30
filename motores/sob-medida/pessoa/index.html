@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="kit/kit.css">
+</head>
+<body>
+<div id="palco"></div>
+<div id="legenda"></div>
+<script src="vendor/gsap.min.js"></script>
+<script src="words.js"></script>
+<script src="roteiro.js"></script>
+<script src="midia/midia.js"></script>
+<script src="base.js"></script>
+<script src="kit/nucleo.js"></script>
+<script src="kit/midia.js"></script>
+<script src="kit/texto.js"></script>
+<script src="kit/camera.js"></script>
+<script src="kit/interface.js"></script>
+<script src="kit/acabamento.js"></script>
+<script src="kit/lugar.js"></script>
+<script src="cenas.js"></script>
+<script>Promise.all([...document.fonts].map(f => f.load())).then(() => NEX.pronto());</script>
+</body>
+</html>

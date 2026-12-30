@@ -1,0 +1,8 @@
+{
+  "temas": {
+    "explica": {"fundo": "#14141c", "texto": "#ffffff", "destaque": "#ffd400", "funcao": "explica"},
+    "capitulo": {"fundo": "#0d4fb8", "texto": "#ffffff", "destaque": "#bfe0ff", "funcao": "capitulo"}
+  },
+  "movimento": {"parado_max": 6},
+  "som": {"trilha": 1.0}
+}

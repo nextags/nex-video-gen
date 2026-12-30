@@ -1,0 +1,16 @@
+{
+  "name": "nex-cena3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kit de cena com camera, luz e materia para video renderizado quadro a quadro",
+  "license": "MIT",
+  "bin": { "cena3d": "cena3d.mjs" },
+  "scripts": { "test": "node testes/testes.mjs" },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.14.0",
+    "three": "0.169.0"
+  },
+  "peerDependencies": { "playwright": ">=1.49" },
+  "peerDependenciesMeta": { "playwright": { "optional": true } }
+}

@@ -11,13 +11,15 @@ A voz sintética não lê intenção: lê pontuação. O mesmo texto com pontua�
 | Reticências… | hesita, cria suspense |
 | Interrogação | sobe no fim |
 | Exclamação | mais energia (use pouco: três seguidas viram grito) |
-| Frase curta. Sozinha. | peso em cada uma |
+| Frase curta depois de uma longa | peso na curta |
 | Quebra de linha | respiro maior entre ideias |
 
-- **Hook**: frases curtas e ponto final. Nada de vírgula longa nos primeiros dois segundos.
-- **Virada do "mas"**: ponto antes. "Você faz tudo certo. Mas a venda não vem."
-- **Número importante**: isole. "Sete. Em cada dez."
-- **CTA**: uma frase só, terminada em ponto, sem exclamação dupla.
+A pontuação acompanha o texto aprovado, escrito pelo padrão de `../../nex-roteiro/references/escrita.md`. Para mudar a atuação, ajuste a pontuação sem picar a frase.
+
+- **Hook**: o assunto vem no começo, sem pausa antes dele.
+- **Virada do "mas"**: vírgula ou ponto antes. "Você faz tudo certo, mas mesmo assim a venda não vem."
+- **Número importante**: deixe no fim da frase. "Quem vai embora sem pagar são sete em cada dez."
+- **CTA**: sem exclamação dupla.
 
 ## 2. Ênfase
 
@@ -77,7 +79,7 @@ Mande assim, uma parte por mensagem ou bloco, pronta para copiar:
 
 ```
 HOOK (cole, gere, baixe como hook.mp3)
-Você perde trezentos reais por dia. E nem percebe.
+Você perde trezentos reais por dia e nem percebe.
 ```
 
 Diga a voz indicada, o modelo e os quatro ajustes da tabela. Peça os arquivos de volta com os nomes `hook`, `body` e `cta`.

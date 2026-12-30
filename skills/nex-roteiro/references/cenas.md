@@ -1,7 +1,20 @@
-# O roteiro.json e os tipos de cena
+# Texto animado: os campos do roteiro.json (consulta)
 
-## Índice
-1. Estrutura do arquivo · 2. Campos comuns a todo bloco · 3. Os onze tipos de cena · 4. Destaque · 5. Limites de texto · 6. Exemplo completo
+Só para os formatos `impacto`, `limpo`, `editorial`, `neon`, `caderno` e `pop`. Aqui o motor desenha cartões, e cartão não é cena: o mundo contínuo se perde, e o usuário precisa saber disso ao escolher.
+
+Para perder o mínimo: escolha **uma coisa** que atravessa o vídeo e muda (o mesmo número que cresce e depois cai, a mesma conversa que avança, a mesma foto vista de mais perto) e deixe os cartões contarem o que aconteceu com ela. Uma frase pode atravessar blocos, e um bloco pode levar mais de uma frase. Não troque palavra por componente: "três motivos" não pede uma lista só porque são três.
+
+Cartão que transcreve a fala sai. Fica o que a resume em poucas palavras e que os próximos completam, riscam ou revelam. Onde a cena pede movimento de verdade, use `clipe` ou proponha outro formato.
+
+## 0. Comandos
+
+```bash
+nex quadros <projeto> [--formato pop]     # fotos; também mostra o mesmo vídeo em outro formato
+nex render <projeto> [--trilha musica.mp3] [--sem-legenda | --com-legenda] [--formato neon] [--rascunho]
+nex estilo <projeto> <arquivo>            # copia cores e clima de uma referência para o estilo.json
+```
+
+`estilo.json` aceita `base`, `fundo`, `texto`, `destaque`, `realce` (cor, caixa, marca, sublinha, brilho), `anim` (pop, sobe, fade, esq, cai), `transicao` (corte, fade, desliza), `maiusculas`, `legenda` e `rodizio`. Prévia muda, sem voz: `nex sincronizar <projeto> --estimar` e `nex render <projeto> --rascunho`.
 
 ## 1. Estrutura
 
@@ -16,7 +29,7 @@
 
 - `formato`: `impacto`, `limpo`, `editorial`, `neon`, `caderno` ou `pop`. Se faltar, vale o do brief.
 - `legendas` (opcional): `true`/`false` força ligar ou desligar a legenda palavra a palavra. Sem o campo, vale o padrão do formato (desligada no `impacto`, ligada nos outros).
-- `blocos`: na ordem do vídeo. Cada bloco é uma cena. Os tempos NÃO se escrevem: vêm da voz.
+- `blocos`: na ordem do vídeo. Os tempos NÃO se escrevem: vêm da voz.
 
 ## 2. Campos comuns
 
@@ -37,13 +50,13 @@
 ```
 `tela` (obrigatório, até 9 palavras) · `rotulo` (etiqueta pequena acima, até 5 palavras) · `destaque` (lista de palavras, alternativa aos asteriscos)
 
-### `frase`: uma ideia em texto médio
+### `frase`: texto médio
 ```json
 {"parte": "body", "fala": "E o motivo não é o seu anúncio.", "cena": "frase", "tela": "O motivo *não* é o seu anúncio"}
 ```
 `tela` (obrigatório, até 16 palavras) · `rotulo` · `destaque`
 
-### `lista`: itens que entram um a um
+### `lista`: itens que entram na palavra de cada um
 ```json
 {"parte": "body", "fala": "São três passos. Conecta a loja, escolhe a mensagem e liga o automático.",
  "cena": "lista", "titulo": "Três passos", "itens": ["Conecta a loja", "Escolhe a mensagem", "Liga o automático"], "marcador": "numero"}
@@ -83,7 +96,7 @@
 ```json
 {"parte": "body", "fala": "E o painel mostra tudo em tempo real.", "cena": "imagem", "arquivo": "midia/painel.png", "tela": "Tudo em *tempo real*"}
 ```
-`arquivo` (obrigatório; PNG ou JPG dentro da pasta do projeto, de preferência em `midia/`) · `tela`. A imagem preenche um cartão e ganha zoom lento. Peça o arquivo ao usuário; não use imagem de terceiros.
+`arquivo` (obrigatório; PNG ou JPG dentro da pasta do projeto, de preferência em `midia/`) · `tela`. A imagem preenche um cartão, com zoom lento. De onde tirar a imagem: `../../nex-referencia/references/materiais.md`.
 
 ### `chat`: balões de conversa
 ```json
@@ -103,23 +116,23 @@
 ```json
 {"parte": "body", "fala": "Olha o caminho que o seu pedido faz.", "cena": "clipe", "arquivo": "anim/map-route.mp4", "ajuste": "esticar"}
 ```
-`arquivo` (obrigatório; um MP4 dentro da pasta do projeto, normalmente gerado pela skill nex-video com um estilo rápido: low-poly, minecraft, kurzgesagt, dan-koe, minimalistic-graphics, graph, map-route, breakdown) · `ajuste`: `esticar` (acelera ou desacelera para durar a fala), `parar` (congela no último quadro) ou `repetir`. Escreva a fala com a duração do clipe em mente (4 a 8 s, 10 a 20 palavras). O validador exige que o arquivo exista: gere o clipe antes de validar, ou valide depois.
+`arquivo` (obrigatório; um MP4 dentro da pasta do projeto, normalmente gerado pela skill nex-video com um estilo rápido: low-poly, minecraft, kurzgesagt, dan-koe, minimalistic-graphics, graph, map-route, breakdown) · `ajuste`: `esticar` (acelera ou desacelera para durar a fala), `parar` (congela no último quadro) ou `repetir`. O clipe dura de 4 a 8 s; conte com isso ao distribuir a fala. O validador exige que o arquivo exista: gere o clipe antes de validar, ou valide depois.
 
 ## 4. Destaque
 
-Marque com asteriscos: `"Você perde *R$ 300* por dia"`. Dá para destacar mais de uma palavra seguida (`*10 minutos*`). Cada formato desenha o destaque do seu jeito (cor, etiqueta, marca-texto, sublinhado, brilho). Um destaque por tela; dois, no máximo.
+Marque com asteriscos: `"Você perde *R$ 300* por dia"`. Dá para destacar mais de uma palavra seguida (`*10 minutos*`). Cada formato desenha o destaque do seu jeito (cor, etiqueta, marca-texto, sublinhado, brilho).
 
 ## 5. Limites de texto
 
 | Onde | Ideal |
 |---|---|
-| `tela` em `titulo` e `cta` | até 9 palavras |
+| `tela` em `titulo` e `cta` | até 9 palavras (no hook, até 7) |
 | `tela` em `frase` | até 16 palavras |
 | `titulo` de lista/gráfico/comparação | até 8 palavras |
 | item de `lista` | até 9 palavras |
 | `botao` | até 4 palavras |
 | `rotulo` | até 5 palavras |
-| `fala` de um bloco | 5 a 30 palavras |
+| `fala` de um bloco | até ~30 palavras; a frase pode seguir no bloco seguinte |
 
 O texto sempre encolhe para caber, mas texto demais fica pequeno. Se nem encolhendo couber, a etapa de vídeo avisa qual bloco encurtar. Emoji não aparece.
 

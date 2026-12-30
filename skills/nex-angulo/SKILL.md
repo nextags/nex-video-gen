@@ -5,20 +5,9 @@ description: Encontra o ângulo de um vídeo ou anúncio, gerando candidatos por
 
 # nex-angulo
 
-```
- brief (produto · nicho · persona)
-      │
-      ├─► DIRETO: dores, objeções e desejos nas palavras do cliente
-      │
-      └─► TRANSLOCADO: um fato verdadeiro de OUTRO assunto ─► ponte ─► o produto
-      │
-      ▼
- 8-12 fichas ─► nota 0-10 ─► corta sem dó ─► OS 3 MELHORES
-```
+**Ângulo** é a porta por onde o vídeo entra na cabeça da pessoa: a crença que ele quebra, o inimigo que ele nomeia, o mecanismo que ele revela ou a história que ele conta. O produto é o mesmo; a porta muda tudo. Esta skill gera de 8 a 12, corta quase tudo e entrega os 3 melhores.
 
-**Ângulo** é a porta por onde o vídeo entra na cabeça da pessoa: a crença que ele quebra, o inimigo que ele nomeia, o mecanismo que ele revela ou a história que ele conta. O produto é o mesmo; a porta muda tudo. A maioria das contas morre rodando os mesmos três ângulos com imagem nova. Esta skill existe para achar o quarto.
-
-O resultado certo são **dois ou três ângulos fortes**, não uma pilha. Gere muito, corte quase tudo.
+A primeira explicação que vem à cabeça é a que todo mundo já fez. Passe dela.
 
 ## Entradas
 
@@ -26,14 +15,14 @@ Leia o `brief.json`: produto, nicho, persona e nível de consciência. Pergunte 
 
 ## Os seis tipos de ângulo
 
-| Tipo | A ideia | Exemplo (app de recuperação de carrinho) |
+| Tipo | A ideia | Exemplo (aula de violão para adulto) |
 |---|---|---|
-| **Causa escondida** | o motivo real do problema, que ninguém contou | "Você não tem problema de tráfego. Tem um buraco no carrinho." |
-| **Contrário** | o oposto do que o mercado repete | "Pare de buscar cliente novo." |
-| **Identidade** | quem a pessoa é ou quer ser | "Loja pequena que vende como loja grande." |
-| **Jeito ou hora** | o mesmo objetivo por outro como ou quando | "Os 10 minutos depois do abandono valem mais que o dia inteiro." |
-| **Falta** | algo que a pessoa não tem e não sabia que importava | "Sua loja não tem a mensagem que as grandes mandam." |
-| **Diferença** | por que este produto e não a categoria | "Recupera pelo WhatsApp, onde seu cliente responde." |
+| **Causa escondida** | o motivo real do problema, que ninguém contou | "Quem desiste do violão quase sempre desiste na mesma semana: a da primeira troca de acorde." |
+| **Contrário** | o oposto do que o mercado repete | "Pare de treinar uma hora por dia." |
+| **Identidade** | quem a pessoa é ou quer ser | "Você já é a pessoa da roda que canta; falta ser a que puxa a música." |
+| **Jeito ou hora** | o mesmo objetivo por outro como ou quando | "Os dez minutos enquanto o café passa rendem mais que o sábado inteiro." |
+| **Falta** | algo que a pessoa não tem e não sabia que importava | "Seu violão está desafinado desde que chegou, e ninguém te avisou." |
+| **Diferença** | por que este produto e não a categoria | "A primeira aula já é uma música, não um exercício." |
 
 ## Os dois caminhos
 
@@ -51,7 +40,8 @@ Tipo: <um dos seis> · Caminho: <direto | translocado> · Distância: <segura | 
 - Base: <a fala do cliente ou o fato de onde saiu, com a fonte; ou "hipótese">
 - Ponte: <como isso liga a ESTE produto>
 - Ideia: <a frase que a pessoa nunca ouviu>
-- Abertura de exemplo: <2-3 frases faladas, no tom da persona>
+- Cena possível: <o que se veria acontecer, em uma frase>
+- Abertura de exemplo: <2-3 frases faladas e ligadas, no tom da persona (`../nex-roteiro/references/escrita.md`)>
 - Atenção: <número, causa ou resultado que vai além do que a base sustenta; ou "nada">
 ```
 
@@ -74,9 +64,10 @@ O ângulo afiado quase sempre diz mais do que a base sustenta. Em cada finalista
 - Grave o baralho inteiro em `angulos.md` na pasta do projeto, com os 3 melhores no topo. Nas variações, a skill nex-finalizar volta nesse arquivo para pegar o próximo sem repetir.
 - No `brief.json`, grave o escolhido: `"angulo": "<frase> (tipo: ...; base: ...)"`.
 
+O ângulo escolhido segue para a cena (**nex-direcao**, seção 1), antes do formato e do texto.
+
 ## Disciplina
 
-- Dois ou três ótimos valem mais que doze bons.
 - Não deixe todas as fichas voltarem para "nosso produto é bom". Ângulo é sobre a pessoa.
 - Entre uma fala real de cliente e uma ideia esperta, a fala ganha para persona consciente; a ideia translocada ganha para persona inconsciente.
 - Nunca invente a base. "Hipótese" é uma resposta honesta.

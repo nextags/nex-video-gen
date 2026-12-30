@@ -1,24 +1,29 @@
 """Linha do tempo e render: roteiro.json + tempos.json (+ estilo.json, + audio) -> quadros -> mp4."""
 import math
-import struct
+import os
 import subprocess
-import wave
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
-from . import cenas, temas
+from . import cenas, som, temas, voz
 from .desenho import Din, caixa, colar, fonte, lim, palavra_img, suave
-from .util import (A, FPS, L, SEG_BASE, SEG_LADO, SEG_TOPO, Erro, diga, duracao, falhar, gravar, ler, norm, precisa,
-                   rodar)
+from .util import (A, FPS, L, SEG_BASE, SEG_LADO, SEG_TOPO, Erro, conferir_video, cor_comum, diga, duracao, falhar, gravar, ler,
+                   no_projeto, norm, perfil, pode_gravar, precisa, publicar, rodar, soma, temporario, teto_de_taxa)
 
 CAUDA = 0.7            # segundos de respiro depois da ultima palavra
 ANTECIPA = 0.10        # a imagem chega um pouco antes da palavra
 SAIDA = 0.18           # duracao da saida de uma cena
 
 
+def grupo_no_ar(trechos, t):
+    """o grupo de legenda mais novo que ja comecou (o anterior nao segura a vez dele)"""
+    tr = next((x for x in reversed(trechos) if x and x[0]['i'] - 0.05 <= t), None)
+    return tr if tr and t < tr[-1]['f'] + 0.22 else None
+
+
 class Filme:
-    def __init__(self, pasta, formato=None, legendas=None):
+    def __init__(self, pasta, formato=None, legendas=None, barra=True):
         self.pasta = Path(pasta)
         rot = ler(self.pasta / 'roteiro.json')
         tp = ler(self.pasta / 'tempos.json', padrao={})
@@ -28,20 +33,21 @@ class Filme:
         if len(tp.get('blocos', [])) != len(rot.get('blocos', [])):
             falhar('o roteiro mudou depois da sincronizacao (numero de blocos diferente). '
                    'Rode de novo:  nex.py sincronizar <projeto>')
+        self.voz_sha = voz.a_sincronizada(self.pasta)
         brief = ler(self.pasta / 'brief.json', padrao={})
         nome = formato or rot.get('formato') or brief.get('formato') or 'impacto'
         from . import anim
         if str(nome).startswith('extra:'):
             falhar(f'o formato "{nome}" e de um motor extra: produza nele (nex.py motor onde {str(nome)[6:]}) e registre com  nex.py importar-video.')
         if nome in anim.ESTUDIOS:
-            falhar(f'o formato "{nome}" e de estudio (animacao escrita cena a cena). Use:  nex.py estudio <projeto> {anim.ESTUDIOS[nome]}, '
+            falhar(f'o formato "{nome}" e de estudio (animacao escrita cena a cena). Use:  nex.py estudio <projeto> {anim.para_abrir(nome)}, '
                    f'depois  estudio-fotos  e  estudio-render. Para ver o roteiro em texto animado, passe --formato limpo.')
         estilo = ler(self.pasta / 'estilo.json', padrao={})
         if not formato and estilo.get('base'):
             nome = estilo['base']
         self.t = temas.aplicar_estilo(temas.tema(nome), estilo)
-        if legendas is None:
-            legendas = rot.get('legendas')
+        if legendas is None:                       # uma regra so, para amostra e filme
+            legendas = rot.get('legendas') if perfil(self.pasta)['legenda'] else False
         if legendas is not None:
             self.t['legenda'] = bool(legendas)
         self.avisos = []
@@ -62,7 +68,7 @@ class Filme:
         self.qualidade_tempos = tp.get('qualidade', '?')
         self.els = [cenas.montar(b, self.t, self.avisos, self.pasta) for b in self.blocos]
         self.fundos = [temas.pintar_fundo(self.t, i) for i in range(n)]
-        self.globais = [Din(self._barra)]
+        self.globais = [Din(self._barra)] if barra else []
         if self.t['legenda']:
             self.trechos = self._trechos()
             self.globais.append(Din(self._legenda))
@@ -76,10 +82,10 @@ class Filme:
         colar(q, cheio, 110, 1462, corte=lim(t / self.dur))
 
     def _trechos(self):
-        """agrupa as palavras faladas em pedacos de ate 3 palavras para a legenda"""
-        out = []
+        """as palavras faladas em pedacos de ate 3 para a legenda, separadas por bloco"""
+        blocos = []
         for b in self.blocos:
-            atual = []
+            out, atual = [], []
             for p in b['palavras']:
                 txt = ''.join(x['p'] for x in atual)
                 if atual and (len(atual) >= 3 or len(txt) + len(p['p']) > 16 or p['i'] - atual[-1]['f'] > 0.45
@@ -87,12 +93,12 @@ class Filme:
                     out.append(atual)
                     atual = []
                 atual.append(p)
-            if atual:
-                out.append(atual)
-        return out
+            blocos.append(out + [atual])
+        return blocos
 
     def _legenda(self, q, t, a, dx, dy):
-        tr = next((x for x in self.trechos if x[0]['i'] - 0.05 <= t < x[-1]['f'] + 0.22), None)
+        # so do bloco ativo: a legenda de uma parte nunca fica queimada na imagem da outra
+        tr = grupo_no_ar(self.trechos[self.indice(t)], t)
         if not tr:
             return
         nome, peso = 'Poppins-Bold.ttf', None
@@ -134,6 +140,13 @@ class Filme:
             g.desenhar(q, t)
         return q
 
+    def trocas(self):
+        """primeiro quadro (em segundos) em que a imagem ja e a de cada parte"""
+        out = {}
+        for n in range(int(round(self.dur * FPS))):
+            out.setdefault(self.blocos[self.indice(n / FPS)].get('parte'), n / FPS)
+        return out
+
     def tempos_de_conferencia(self):
         """um instante por bloco, com a cena ja montada (85% do bloco)"""
         return [b['inicio'] + (b['fim'] - b['inicio']) * 0.85 for b in self.blocos]
@@ -142,17 +155,20 @@ class Filme:
 # ------------------------------------------------------------------ saidas
 def folha(quadros, saida, colunas=None, rotulos=None):
     """folha de contato: os quadros lado a lado, com a area segura das redes marcada em vermelho"""
-    tw, th = 270, 480
+    w0, h0 = quadros[0].size
+    vertical = abs(w0 / h0 - L / A) < 0.02
+    tw, th = (270, 480) if vertical else (max(2, round(480 * w0 / max(w0, h0))), max(2, round(480 * h0 / max(w0, h0))))
     k = tw / L
-    colunas = colunas or min(len(quadros), 6)
+    colunas = colunas or min(len(quadros), 6 if w0 <= h0 else 3)
     linhas = math.ceil(len(quadros) / colunas)
     img = Image.new('RGB', (colunas * (tw + 10) + 10, linhas * (th + 44) + 10), (24, 24, 28))
     d = ImageDraw.Draw(img)
     f = fonte('Poppins-Medium.ttf', 20)
     for i, q in enumerate(quadros):
         x, y = 10 + (i % colunas) * (tw + 10), 10 + (i // colunas) * (th + 44)
-        img.paste(q.resize((tw, th), Image.LANCZOS), (x, y))
-        d.rectangle([x + SEG_LADO * k, y + SEG_TOPO * k, x + (L - SEG_LADO) * k, y + SEG_BASE * k], outline=(255, 60, 60), width=2)
+        img.paste(ImageOps.pad(q, (tw, th), Image.LANCZOS, color=(0, 0, 0)), (x, y))
+        if vertical:
+            d.rectangle([x + SEG_LADO * k, y + SEG_TOPO * k, x + (L - SEG_LADO) * k, y + SEG_BASE * k], outline=(255, 60, 60), width=2)
         if rotulos:
             d.text((x + 4, y + th + 8), rotulos[i], font=f, fill=(230, 230, 235))
     Path(saida).parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +183,7 @@ def quadros(pasta, tempos=None, formato=None):
     fora = [x for x in tempos if x < 0 or x > fm.dur]
     if fora:
         falhar(f'tempo(s) fora do video ({fm.dur:.1f}s): {fora}')
-    out = Path(pasta) / 'saida' / 'quadros'
+    out = no_projeto(pasta, 'saida/quadros', escrita=True)
     out.mkdir(parents=True, exist_ok=True)
     for velho in out.glob('q_*.jpg'):
         velho.unlink()
@@ -185,94 +201,96 @@ def quadros(pasta, tempos=None, formato=None):
     return fl, fm.avisos
 
 
-def _sfx(caminho, instantes, dur, sr=48000):
-    """um 'tic' curto e discreto em cada troca de cena, feito em codigo"""
-    n = int(dur * sr)
-    buf = [0.0] * n
-    for t0 in instantes:
-        i0 = int(t0 * sr)
-        for k in range(int(0.07 * sr)):
-            if i0 + k < n:
-                env = math.exp(-k / (0.012 * sr))
-                buf[i0 + k] += 0.5 * env * math.sin(2 * math.pi * (620 + 500 * env) * k / sr)
-    with wave.open(str(caminho), 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
-        w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, v)) * 32767)) for v in buf))
+def exigir_vertical(pasta):
+    """os formatos de texto, o palito e o cartum desenham 1080x1920; outra proporcao para antes do render"""
+    prop = perfil(pasta)['proporcao']
+    if prop != '9:16':
+        falhar(f'este formato so faz 9:16 e o perfil pede {prop}. O sob medida desenha em qualquer proporcao:  nex.py estudio <projeto> sobmedida  '
+               '(grave "formato": "sob-medida" no brief.json).')
 
 
-def mixar(fm, trilha=None, sfx=False):
-    """voz + trilha baixa + tics -> saida/mix.wav. Sem voz, a faixa sai muda (previa)."""
-    pasta = fm.pasta
-    out = pasta / 'saida' / 'mix.wav'
-    out.parent.mkdir(parents=True, exist_ok=True)
-    voz = pasta / 'audio' / 'voz.wav'
-    entradas, filtros, rot = [], [], []
-    if voz.exists():
-        entradas += ['-i', voz]
-        filtros.append(f'[{len(rot)}:a]loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,apad[v]')
-        rot.append('[v]')
-    if trilha:
-        if not Path(trilha).exists():
-            falhar(f'trilha nao encontrada: {trilha}')
-        entradas += ['-stream_loop', '-1', '-i', trilha]
-        filtros.append(f'[{len(rot)}:a]aresample=48000,volume={0.10 if voz.exists() else 0.5},afade=t=in:d=0.4,'
-                       f'afade=t=out:st={max(0, fm.dur - 0.8):.2f}:d=0.8[m]')
-        rot.append('[m]')
-    if sfx:
-        arq = pasta / 'saida' / 'sfx.wav'
-        _sfx(arq, [b['inicio'] for b in fm.blocos[1:]], fm.dur)
-        entradas += ['-i', arq]
-        filtros.append(f'[{len(rot)}:a]volume=0.35[s]')
-        rot.append('[s]')
-    if not rot:
-        rodar(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', f'{fm.dur:.3f}', out])
-        return out, False
-    fc = ';'.join(filtros) + ';' + ''.join(rot) + f'amix=inputs={len(rot)}:duration=longest:normalize=0,alimiter=limit=0.95[a]'
-    rodar(['ffmpeg', '-v', 'error', '-y', *entradas, '-filter_complex', fc, '-map', '[a]', '-t', f'{fm.dur:.3f}',
-           '-ar', '48000', '-ac', '2', out])
-    return out, voz.exists()
+def destino_do_render(pasta, nome, externo=False, rascunho=False):
+    """onde o video sai: dentro de saida/. Fora do projeto so com pedido explicito na linha de comando (--saida)."""
+    p = Path(nome)
+    base = 'rascunho-' if rascunho else ''
+    if not p.is_absolute() and '..' not in p.parts:
+        return no_projeto(pasta, f'saida/{p.parent / (base + p.name)}', escrita=True)
+    if not externo:
+        falhar(f'saida fora do projeto: {nome}. Passe o caminho em --saida para gravar fora.')
+    out = p if p.is_absolute() else Path(os.path.normpath(Path(pasta) / 'saida' / p))
+    out = out.with_name(base + out.name)
+    diga(f'AVISO: gravando fora do projeto, a pedido: {out}')
+    return out
 
 
-def renderizar(pasta, formato=None, rascunho=False, trilha=None, sfx=False, saida=None, legendas=None):
+def assinaturas(projeto, video):
+    """o que o corte confere: o video, os tempos e o roteiro deste render"""
+    projeto = Path(projeto)
+    return {'video_sha': soma(video), 'tempos_sha': soma(projeto / 'tempos.json'), 'roteiro_sha': soma(projeto / 'roteiro.json')}
+
+
+def renderizar(pasta, formato=None, rascunho=False, trilha=None, sfx=None, saida=None, legendas=None, externo=False, trocar=False,
+               barra=True):
     precisa('ffmpeg', 'ffprobe')
-    fm = Filme(pasta, formato, legendas)
     pasta = Path(pasta)
-    nome = saida or (f'video-{fm.t["id"]}.mp4' if formato else 'video.mp4')
-    out = pasta / 'saida' / (('rascunho-' + nome) if rascunho else nome)
+    exigir_vertical(pasta)
+    out = destino_do_render(pasta, saida, externo, rascunho) if saida else None
+    fm = Filme(pasta, formato, legendas, barra)
+    out = out or destino_do_render(pasta, f'video-{fm.t["id"]}.mp4' if formato else 'video.mp4', rascunho=rascunho)
     out.parent.mkdir(parents=True, exist_ok=True)
-    mix, tem_voz = mixar(fm, trilha, sfx)
+    pode_gravar(pasta, out, trocar)
+    mix, info = som.faixa(pasta, fm.dur, trilha, sfx, clipes=cenas.sons_dos_clipes(pasta, fm.blocos))
+    tem_voz = info['voz']
     total = int(round(fm.dur * FPS))
-    vf = ['-vf', 'scale=540:960:flags=bilinear'] if rascunho else []
-    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{A}', '-r', str(FPS), '-i', '-',
-           '-i', str(mix), '-map', '0:v:0', '-map', '1:a:0', *vf, '-c:v', 'libx264', '-preset',
-           'veryfast' if rascunho else 'medium', '-crf', '27' if rascunho else '18', '-pix_fmt', 'yuv420p',
-           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', str(out)]
+    vf = cor_comum('scale=540:960:flags=bilinear' if rascunho else '')
     diga(f'renderizando {out.name}: {fm.dur:.1f}s, {total} quadros, formato {fm.t["id"]}'
          f'{" (rascunho 540x960)" if rascunho else ""} ...')
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        for n in range(total):
-            proc.stdin.write(fm.quadro(n / FPS).tobytes())
-            if n and n % (FPS * 5) == 0:
-                diga(f'  {n / FPS:.0f}s de {fm.dur:.0f}s')
-        proc.stdin.close()
-    except BrokenPipeError:
-        pass
-    erro = proc.stderr.read().decode(errors='replace')
-    if proc.wait() != 0 or not out.exists():
-        falhar(f'o ffmpeg nao conseguiu gravar o video:\n{erro[-1500:]}')
+    with temporario(out) as temp:
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{A}', '-r', str(FPS), '-i', '-',
+               '-i', str(mix), '-map', '0:v:0', '-map', '1:a:0', *vf, '-c:v', 'libx264', '-preset',
+               'veryfast' if rascunho else 'medium', '-crf', '27' if rascunho else '18', *teto_de_taxa(L, A),
+               '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', str(temp)]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            for n in range(total):
+                proc.stdin.write(fm.quadro(n / FPS).tobytes())
+                if n and n % (FPS * 5) == 0:
+                    diga(f'  {n / FPS:.0f}s de {fm.dur:.0f}s')
+            proc.stdin.close()
+        except BrokenPipeError:
+            pass
+        erro = proc.stderr.read().decode(errors='replace')
+        if proc.wait() != 0:
+            falhar(f'o ffmpeg nao conseguiu gravar o video:\n{erro[-1500:]}')
+        conferir_video(temp)
+        publicar(pasta, temp, out, trocar)
     tc = fm.tempos_de_conferencia()
-    fl = folha([fm.quadro(x) for x in tc], pasta / 'saida' / (out.stem + '.folha.jpg'), rotulos=[f'{x:.1f}s' for x in tc])
+    fl = folha([fm.quadro(x) for x in tc], no_projeto(pasta, f'saida/{out.stem}.folha.jpg', escrita=True), rotulos=[f'{x:.1f}s' for x in tc])
     rel = {'video': str(out), 'folha': str(fl), 'duracao': round(duracao(out), 2), 'formato': fm.t['id'],
-           'com_voz': tem_voz, 'tempos': fm.qualidade_tempos, 'avisos': fm.avisos, 'rascunho': rascunho}
-    gravar(pasta / 'saida' / (out.stem + '.render.json'), rel)
+           'com_voz': tem_voz, 'voz_sha': fm.voz_sha, 'tempos': fm.qualidade_tempos, 'avisos': fm.avisos, 'rascunho': rascunho,
+           'trocas': fm.trocas(), 'vozes': info['vozes'], **assinaturas(pasta, out)}
+    gravar(no_projeto(pasta, f'saida/{out.stem}.render.json', escrita=True), rel)
     diga(f'pronto: {out}')
     diga(f'folha de conferencia: {fl}')
-    if not tem_voz:
+    if not tem_voz and perfil(pasta)['voz']:
         diga('AVISO: sem audio/voz.wav, o video saiu sem voz (previa).')
     for av in fm.avisos:
         diga('AVISO:', av)
     return rel
+
+
+def voz_tratada(vozes):
+    """(passou, texto) sobre as falas que entraram neste video, ou None se a ficha dele nao diz"""
+    jeitos = {f['como'] for f in vozes or []}
+    if not jeitos:
+        return None
+    if 'nenhum' in jeitos:
+        return False, 'entrou como foi gravada: instale o numpy e renderize de novo'
+    if jeitos == {'sem-fala'}:
+        return None, 'nao reconheci fala no audio, entao nao tratei. Ouca'
+    if 'desligada' in jeitos:
+        return True, 'desligado no brief.json'
+    return True, 'so com filtros, sem a IA de voz (nex.py doutor diz o que falta)' if 'filtros' in jeitos else 'feito'
 
 
 def conferir(pasta, arquivo=None):
@@ -292,25 +310,38 @@ def conferir(pasta, arquivo=None):
     parados = r.count('freeze_start')
     vol = next((float(x.split('mean_volume:')[1].split('dB')[0]) for x in r.splitlines() if 'mean_volume:' in x), None)
     render = ler(pasta / 'saida' / (v.stem + '.render.json'), padrao={})
+    pf = perfil(pasta)
+    lo, hi = pf['duracao']
     itens = [
-        ('1080x1920 (vertical)', w == 1080 and h == 1920, f'{w}x{h}'),
-        ('duracao entre 8 e 90 s', 8 <= dur <= 90, f'{dur:.1f}s'),
+        (f'{pf["largura"]}x{pf["altura"]} ({pf["proporcao"]})', w == pf['largura'] and h == pf['altura'], f'{w}x{h}'),
+        (f'duracao entre {lo:g} e {hi:g} s', lo <= dur <= hi, f'{dur:.1f}s'),
         ('sem trecho de tela preta', pretos == 0, f'{pretos} trecho(s)'),
         ('sem tela parada por mais de 2,5 s', parados == 0, f'{parados} trecho(s)'),
-        ('tem voz (volume medio acima de -35 dB)', vol is not None and vol > -35, f'{vol} dB' if vol is not None else 'sem audio'),
-        ('nenhum texto estourou a tela', not render.get('avisos'), f'{len(render.get("avisos", []))} aviso(s)'),
-        ('legenda sincronizada de verdade (nao estimada)', render.get('tempos') in ('alinhamento', 'whisper', 'palavras'),
-         str(render.get('tempos', '?'))),
     ]
+    if pf['voz']:
+        itens.append(('tem voz (volume medio acima de -35 dB)', vol is not None and vol > -35, f'{vol} dB' if vol is not None else 'sem audio'))
+        como = voz_tratada(render.get('vozes'))
+        if como:
+            itens.append(('voz com tratamento de estudio', *como))
+    itens.append(('nenhum texto estourou a tela', not render.get('avisos'), f'{len(render.get("avisos", []))} aviso(s)'))
+    if pf['voz'] and pf['legenda']:
+        tempos = render.get('tempos')
+        if tempos in voz.TEMPOS_REAIS:
+            itens.append(('legenda no tempo da fala', True, f'medida na voz ({tempos})'))
+        elif tempos in (None, '?'):                      # arquivo que nao saiu do motor: nao ha o que medir
+            itens.append(('legenda no tempo da fala', None, 'nao tenho como medir neste arquivo. Assista com som e veja se cada palavra aparece '
+                          'junto com a fala no comeco, no meio e no fim'))
+        else:
+            itens.append(('legenda no tempo da fala', False, f'estimada ({tempos}). Rode  nex.py sincronizar {pasta}  com a voz pronta e renderize de novo'))
     diga(f'\nQA de {v.name}')
     ok = True
     for nome, passou, det in itens:
-        diga(f'  [{"ok" if passou else "!!"}] {nome}: {det}')
-        ok = ok and passou
+        diga(f'  [{"olhe" if passou is None else "ok" if passou else "!!"}] {nome}: {det}')
+        ok = ok and passou is not False
     for av in render.get('avisos', []):
         diga('       -', av)
-    gravar(pasta / 'saida' / (v.stem + '.qa.json'), {'ok': ok, 'itens': [{'item': a, 'passou': bool(b), 'valor': c} for a, b, c in itens]})
-    diga('\nRESULTADO:', 'tudo certo' if ok else 'ha pontos para olhar (marcados com !!)')
+    gravar(pasta / 'saida' / (v.stem + '.qa.json'), {'ok': ok, 'itens': [{'item': a, 'passou': None if b is None else bool(b), 'valor': c} for a, b, c in itens]})
+    diga('\nRESULTADO:', ('falta so a pessoa olhar o item marcado com [olhe]' if any(b is None for _, b, _ in itens) else 'tudo certo') if ok else 'ha pontos para olhar (marcados com !!)')
     return ok
 
 

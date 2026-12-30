@@ -44,5 +44,5 @@ The cottage is a list of blocks with a drop time each. To build something else (
 
 ## Taste
 - One satisfying build with one payoff, not a whole world.
-- Every texture is drawn in code on a 16x16 canvas with nearest-neighbour filtering. Don't use Mojang's textures, logos or characters.
+- Textures are drawn on 16x16 canvases, nearest-neighbour. Materials: see `nex-referencia/references/materiais.md`.
 - Named after the look of Minecraft; not affiliated with Mojang or Microsoft.

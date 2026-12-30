@@ -1,15 +1,14 @@
 """Referencias: tira quadros de um video/imagem de referencia, mede cores e ritmo, e propoe um estilo.json."""
 import colorsys
-import re
-import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
-from . import render, voz
-from .util import cor, diga, duracao, falhar, gravar, luminancia, precisa, rodar
+from . import decupagem, render, voz
+from .util import cor, diga, duracao, falhar, gravar, luminancia, no_projeto, precisa, rodar
 
 IMAGENS = ('.png', '.jpg', '.jpeg', '.webp')
+QUADRO = 'p[0-9][0-9]*[ab]_[0-9][0-9][0-9].[0-9][0-9].jpg'     # como o estudo nomeia os quadros de cada plano
 
 
 def _quadros(arquivo, destino, maximo=24):
@@ -27,9 +26,7 @@ def _quadros(arquivo, destino, maximo=24):
     passo = max(dur / maximo, 0.5)
     rodar(['ffmpeg', '-v', 'error', '-y', '-i', arquivo, '-vf', f'fps=1/{passo:.3f},scale=540:-2', '-frames:v', maximo,
            '-q:v', '3', destino / 'r_%03d.jpg'])
-    r = rodar(['ffmpeg', '-v', 'info', '-i', arquivo, '-vf', "select='gt(scene,0.28)',showinfo", '-an', '-f', 'null', '-'],
-              verificar=False).stderr.decode(errors='replace')
-    return sorted(destino.glob('r_*.jpg')), dur, len(re.findall(r'pts_time:', r))
+    return sorted(destino.glob('r_*.jpg')), dur, len(decupagem.cortes(arquivo, .28))
 
 
 def _paleta(arqs):
@@ -53,10 +50,10 @@ def analisar(pasta, arquivo, so_estilo=False):
     """referencia/ ganha: quadros, folha.jpg, analise.json. Devolve a proposta de estilo."""
     pasta = Path(pasta)
     dest = pasta / 'referencia'
-    arqs, dur, cortes = _quadros(arquivo, dest / 'quadros')
+    arqs, dur, cortes = _quadros(arquivo, no_projeto(pasta, 'referencia/quadros', escrita=True))
     if not arqs:
         falhar('nao consegui tirar quadros da referencia. O arquivo e um video ou imagem validos?')
-    imgs = [Image.open(a).convert('RGB').resize((1080, 1920)) for a in arqs]
+    imgs = [Image.open(a).convert('RGB') for a in arqs]          # a folha respeita a proporcao
     passo = dur / len(arqs) if dur else 0
     fl = render.folha(imgs, dest / 'folha.jpg', colunas=6, rotulos=[f'{i * passo:.0f}s' for i in range(len(imgs))])
     pal = _paleta(arqs)
@@ -118,15 +115,15 @@ def estudar(pasta, arquivo, maximo=40):
     pasta, arquivo = Path(pasta), Path(arquivo)
     if not arquivo.exists():
         falhar(f'nao achei a referencia: {arquivo}')
-    dest = pasta / 'referencia' / 'estudo'
-    (dest / 'planos').mkdir(parents=True, exist_ok=True)
-    for v in (dest / 'planos').glob('*.jpg'):
+    planos_dir = no_projeto(pasta, 'referencia/estudo/planos', escrita=True)
+    dest = planos_dir.parent
+    planos_dir.mkdir(parents=True, exist_ok=True)
+    for v in planos_dir.glob(QUADRO):                             # so os quadros do estudo anterior
         v.unlink()
-    shutil.copy(arquivo, pasta / 'referencia' / ('video' + arquivo.suffix.lower()))
+    decupagem.escolher_referencia(pasta, arquivo)                             # a referencia anterior continua na pasta
     dur = duracao(arquivo)
     info = rodar(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate', '-of', 'csv=p=0', arquivo]).stdout.decode().strip().split(',')
-    r = rodar(['ffmpeg', '-v', 'info', '-i', arquivo, '-vf', "select='gt(scene,0.22)',showinfo", '-an', '-f', 'null', '-'], verificar=False).stderr.decode(errors='replace')
-    cortes = [0.0] + [float(x) for x in re.findall(r'pts_time:([\d.]+)', r) if 0.15 < float(x) < dur - 0.1]
+    cortes = [0.0] + [x for x in decupagem.cortes(arquivo, .22) if 0.15 < x < dur - 0.1]
     limpos = []
     for c in cortes:                                   # junta cortes a menos de 0,3 s (flash, transicao)
         if not limpos or c - limpos[-1] >= 0.3:
@@ -140,15 +137,15 @@ def estudar(pasta, arquivo, maximo=40):
     imgs, rot = [], []
     for p in usar:
         for tag, t in (('a', p['inicio'] + min(0.25, p['dur'] * 0.3)), ('b', p['inicio'] + p['dur'] * 0.75)):
-            out = dest / 'planos' / f'p{p["n"]:02d}{tag}_{t:06.2f}.jpg'
+            out = planos_dir / f'p{p["n"]:02d}{tag}_{t:06.2f}.jpg'
             rodar(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', arquivo, '-frames:v', '1', '-vf', 'scale=720:-2', '-q:v', '3', out], verificar=False)
             if out.exists():
-                imgs.append(Image.open(out).convert('RGB').resize((1080, 1920)))
+                imgs.append(Image.open(out).convert('RGB'))
                 rot.append(f'p{p["n"]}{tag} {t:.1f}s')
     folhas = []
     for k in range(0, len(imgs), 12):
         folhas.append(str(render.folha(imgs[k:k + 12], dest / f'folha-{k // 12 + 1}.jpg', colunas=6, rotulos=rot[k:k + 12])))
-    pal = _paleta(sorted((dest / 'planos').glob('*.jpg'))[:60])
+    pal = _paleta(sorted(planos_dir.glob(QUADRO))[:60])
     durs = sorted(p['dur'] for p in planos)
     dados = {'arquivo': arquivo.name, 'duracao': round(dur, 2), 'largura': int(info[0]), 'altura': int(info[1]), 'fps': info[2],
              'planos': planos, 'n_planos': len(planos), 'plano_mediano': durs[len(durs) // 2], 'plano_mais_curto': durs[0], 'plano_mais_longo': durs[-1],
@@ -180,7 +177,8 @@ def estudar(pasta, arquivo, maximo=40):
                    '### 4. Componentes (um por linha: nome, o que e, tamanho e posicao aproximados)', '- ', '',
                    '### 5. Movimento', '- Como um elemento entra (direcao, distancia, duracao em quadros, tem ricochete?):', '- Como sai:', '- Transicao entre planos (corte seco, fade, deslize, zoom):', '- Movimento continuo (camera, fundo, particulas, personagem em loop):', '',
                    '### 6. Som', '- Voz (ritmo, tom):  · Trilha:  · Efeitos em quais eventos:', '',
-                   '### 7. O que NAO sera recriado', '- Logotipos, marcas, rostos, personagens e musica de terceiros: liste e diga o que entra no lugar.', '',
+                   '### 7. Materiais', '- Logos, telas, fotos, videos, memes, musica e efeitos que a referencia usa: de onde vem cada um (nex.py material) e em que cena entra.',
+                   '- O que faltou e o que entrou no lugar (uma linha por item):', '',
                    '### 8. Notas da comparacao lado a lado (0 a 10 por area, a cada rodada)', '| rodada | estrutura | cores | letras | componentes | movimento | o que corrigir |', '|---|---|---|---|---|---|---|']
         md.write_text('\n'.join(linhas) + '\n', encoding='utf-8')
     diga(f'\nEstudo da referencia: {dur:.1f}s, {len(planos)} planos (mediano {dados["plano_mediano"]}s), {info[0]}x{info[1]}')
@@ -194,9 +192,9 @@ def comparar(pasta, motor, ref_t, nosso_t=None):
     """monta a referencia e o nosso quadro lado a lado, para conferir a recriacao"""
     from . import anim
     pasta = Path(pasta)
-    ref = next(iter(sorted((pasta / 'referencia').glob('video.*'))), None)
+    ref = decupagem.referencia(pasta) or next(iter(sorted((pasta / 'referencia').glob('video.*'))), None)
     if not ref:
-        falhar('nao ha referencia estudada neste projeto. Rode antes:  nex.py estudar <projeto> <video>')
+        falhar('nao ha referencia neste projeto. Rode antes:  nex.py decupar <projeto> <video>  (ou estudar)')
     tr = [float(x) for x in str(ref_t).split(',')]
     tn = [float(x) for x in str(nosso_t).split(',')] if nosso_t else tr
     if len(tr) != len(tn):
@@ -209,7 +207,7 @@ def comparar(pasta, motor, ref_t, nosso_t=None):
     for i, t in enumerate(tr):
         f = tmp / f'ref_{i}.jpg'
         rodar(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', ref, '-frames:v', '1', '-q:v', '3', f])
-        pares.append((Image.open(f).convert('RGB').resize((540, 960)), Image.open(nossos[i]).convert('RGB').resize((540, 960)), t, tn[i]))
+        pares.append((ImageOps.pad(Image.open(f).convert('RGB'), (540, 960)), ImageOps.pad(Image.open(nossos[i]).convert('RGB'), (540, 960)), t, tn[i]))
     img = Image.new('RGB', (len(pares) * 1100 + 10, 960 + 70), (20, 20, 24))
     from PIL import ImageDraw
     from .desenho import fonte

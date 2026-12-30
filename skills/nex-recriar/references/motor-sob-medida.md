@@ -1,72 +1,54 @@
-# O motor sob medida: API, padrões e armadilhas
+# O motor sob medida
 
-## A API (web/base.js)
+Uma página em `<projeto>/estudio/sobmedida/web/`, no tamanho do `perfil.proporcao` do `brief.json`: 1080x1920 (padrão), 1920x1080 (`16:9`) ou 1080x1080 (`1:1`). Grave a proporção antes de desenhar: `estilo.css` (cores, fontes, classes), `cenas.js` (o filme), `base.js` (o motor, não edite), `vendor/` (GSAP e three.js), `img/` (seus arquivos). `ROTEIRO` e `WORDS` trazem o roteiro e o tempo de cada palavra.
+
+**Tudo é função do tempo.** Anime só pela linha do tempo `tl` ou por `quadro(tCena, tVideo)`: o render pula de instante em instante.
+
+## Um lugar, uma `NEX.cena`
+
+`NEX.cena` é um lugar, não uma frase nem um bloco. Um filme de 15 s num mundo só é uma `NEX.cena` do começo ao fim, e as passagens acontecem dentro dela.
 
 ```js
-NEX.opcoes({ legenda: true, porTrecho: 2, maxLetras: 14 });   // legenda: ligada?, palavras por vez, limite de letras
-NEX.textoLegenda = w => w.toUpperCase();                       // opcional: transforma cada palavra da legenda
-
-NEX.cena('id', inicio, fim, (raiz, tl, ctx) => {
-  // raiz: <section class="cena"> de 1080x1920, visível só durante a cena
-  // tl:   linha do tempo GSAP pausada; as posições são segundos DA CENA
-  // ctx:  { dur, inicio, rel(segundoDoVideo) → segundo da cena }
+NEX.cena('cozinha', 0, ROTEIRO.duracao, (raiz, tl, ctx) => {     // raiz: <section>; tl: GSAP pausada, em segundos da cena
+  const mundo = NEX.el('div', 'mundo', null, raiz);               // a câmera move isto: fundo, meio e frente dentro dele
+  const panela = NEX.el('div', 'panela', null, mundo);
+  const virada = ctx.rel(NEX.quando('vapor', 1, 3));              // segundo em que "vapor" é dito pela 1ª vez (3 se não achar)
+  tl.to(panela, { rotate: 2, duration: 0.09, yoyo: true, repeat: 11 }, virada - 1.1);           // a pressão cresce antes
+  tl.to(mundo, { scale: 2.6, duration: 1.3, ease: 'power3.inOut' }, virada - 0.2);               // entrar nela revela a causa
 });
-
-NEX.quando('palavra', n = 1, padrao = 0)   // segundo do VÍDEO em que a palavra é dita (n-ésima vez); ignora acento e pontuação
-NEX.el(tag, classe, html, pai)             // cria e anexa um elemento
-NEX.cenas.at(-1).quadro = (tCena, tVideo) => {...}   // chamado a cada quadro: contadores, canvas, three.js
+NEX.cenas.at(-1).quadro = (tCena, tVideo) => { /* canvas, three.js, contador: calcule tudo a partir do tempo */ };
 ```
 
-`window.WORDS` tem as palavras da voz: `[{w, s, e, line}]` (`line` = número do bloco do roteiro).
+Precisa mesmo de dois lugares? O que atravessa o corte (objeto, posição, estado) é desenhado por uma função comum às duas cenas, porque nenhuma enxerga a outra.
 
-## Padrões
+## API
 
-**Zona fixa repetida em todas as cenas.** Escreva uma função `moldura(raiz, dados)` e chame no começo de cada cena. Não ponha a moldura fora das cenas: cada cena é independente.
+| Chamada | O que faz |
+|---|---|
+| `NEX.quando(palavra, n, padrao)` | segundo do vídeo em que a palavra é dita; ignora acento e pontuação |
+| `ctx.rel(s)`, `ctx.dur`, `ctx.inicio` | segundo do vídeo em segundo da cena; duração e começo dela |
+| `NEX.el(tag, classe, html, pai)` | cria e anexa um elemento |
+| `NEX.W`, `NEX.H` | largura e altura do quadro: posicione por elas |
+| `NEX.opcoes({legenda: true, porTrecho, maxLetras})` | liga a legenda, que vem desligada (quando usar: **nex-video**, "Som e legenda"); palavras por vez, limite de letras. Letra, cor e lugar são os da cena, no `estilo.css` |
+| `NEX.textoLegenda = w => …` | transforma cada palavra da legenda |
 
-**Entrada amarrada à voz.**
-```js
-const t0 = Math.max(0.05, ctx.rel(NEX.quando('lembrete', 1, ctx.inicio)) - 0.1);   // 0,1 s antes da palavra
-tl.from(cartao, { y: 60, opacity: 0, duration: 0.4, ease: 'power3.out' }, t0);
-```
+Pessoa gravada: `nex.py pessoa cenario <projeto> --camadas --formato 9:16` antes de `nex.py estudio <projeto> sobmedida`, e o estúdio abre com ela na sala (`kit/LEIA.md`, "A pessoa na sala").
 
-**Escalonado.** `tl.from(itens, { y: 40, opacity: 0, duration: 0.35, stagger: 0.12 }, 0.2)`.
+Peças prontas (vídeo em camadas, pessoa recortada, texto, câmera, janela, cursor, grão): `motores/sob-medida/kit/LEIA.md`, na raiz do repositório. Abra quando for usar uma.
 
-**Contador / cronômetro / barra.** Na função `quadro`, calcule o valor a partir do tempo e escreva no elemento. Nunca incremente uma variável a cada quadro.
+## Técnica
 
-**Saída da cena.** `tl.to(raiz, { opacity: 0, duration: 0.2 }, ctx.dur - 0.2)` para fade; nada, para corte seco.
-
-**Movimento contínuo (flutuar, pulsar).** `tl.to(el, { y: -10, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil(ctx.dur / 0.9) }, 0)`.
-
-**Digitação.** Calcule em `quadro` quantas letras mostrar: `el.textContent = texto.slice(0, Math.floor(tCena * 28))`.
-
-**Linha que se desenha (SVG).** `stroke-dasharray` igual ao comprimento e `tl.fromTo(path, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.8 }, t0)`.
-
-**Diagrama de nós.** Caixas posicionadas em absoluto + um `<svg>` por baixo com as linhas; anime caixas com `from` e linhas com o padrão acima.
-
-**Ícones.** SVG embutido como texto. Emoji não renderiza de forma confiável.
-
-**Imagem do usuário.** Ponha em `web/img/` e use `<img src="img/…">`; ela é salva junto com o formato.
-
-**Cena 3D (three.js).** Crie um `<canvas>` na cena, monte `scene`/`camera`/`renderer` uma vez, e em `quadro(tCena)` posicione tudo em função de `tCena` e chame `renderer.render`. Importe com `import * as THREE from './vendor/three.module.js'` num `<script type="module">` que registra a cena antes de `NEX.pronto()` (mova a chamada de `pronto` para o fim desse módulo).
+- **Linha que se desenha:** `stroke-dasharray` igual ao comprimento e `tl.fromTo(path, {strokeDashoffset: L}, {strokeDashoffset: 0, duration: 0.8}, t)`.
+- **Movimento contínuo:** `yoyo: true, repeat: Math.ceil(ctx.dur / 0.9)`.
+- **Digitação e contador:** em `quadro`, a partir de `tCena`; nunca some a cada quadro.
+- **Cena 3D com lugar, luz e matéria:** `nex.py estudio <projeto> cena3d` e `motores/cena3d/LEIA.md`. Não monte three.js do zero.
+- **three.js, para um objeto simples:** num `<script type="module">`, `import * as THREE from './vendor/three.module.js'`; monte uma vez, posicione tudo em `quadro` e chame `renderer.render`. Leve `NEX.pronto()` do `index.html` para o fim desse módulo.
+- **Ícones:** SVG embutido; emoji falha.
 
 ## Armadilhas
 
-- `setTimeout`, `setInterval`, `requestAnimationFrame`, `transition`/`animation` do CSS e vídeo/GIF tocando sozinho: o render pula de instante em instante e não espera nada disso.
-- `Math.random()` solto: o quadro muda a cada render. Use valores fixos ou um gerador com semente.
-- Medir texto antes de a fonte carregar: o motor espera as fontes, mas declare todas no `estilo.css`.
-- Elemento importante fora da área segura (x 100-980, y 220-1500) ou atrás da legenda.
-- Conteúdo dentro do desenho: cada texto que muda de vídeo para vídeo vai nos dados do topo do arquivo.
-- Cena que depende de estado deixado por outra: cada cena monta tudo o que mostra.
-
-## Do estudo ao CSS (cola rápida)
-
-| Na ficha | No código |
-|---|---|
-| fundo, texto, destaque | `--fundo`, `--texto`, `--destaque` |
-| cartão: preenchimento, borda, raio | classe do componente (`background`, `border`, `border-radius`) |
-| título N px, peso, caixa | `font: 700 Npx/1 var(--fonte-titulo); text-transform: uppercase` |
-| posição da legenda | `--legenda-y`, `--legenda-tam`; palavras por vez em `NEX.opcoes` |
-| zona de y1 a y2 | `position: absolute; top: y1px; height: (y2-y1)px` |
-| entrada: sobe D px em T s | `tl.from(el, { y: D, opacity: 0, duration: T, ease: 'power3.out' }, t0)` |
-| ricochete | `ease: 'back.out(1.7)'` |
-| brilho | `box-shadow: 0 0 40px cor` ou `filter: drop-shadow(...)` |
+- `setTimeout`, `requestAnimationFrame`, `transition` ou `animation` do CSS e GIF não funcionam no render. `Math.random()` sem semente muda a cada quadro.
+- Declare as fontes no `estilo.css`, com arquivo em `fonts/`.
+- Em pé, texto e rosto importantes entre x 100 e 980, y 220 e 1500 (a classe `.area` traz a margem de cada proporção); a legenda fica em `--legenda-y`.
+- "As cenas foram desenhadas em…": o formato é de outra proporção. Troque a proporção ou reposicione as peças.
+- Para o formato virar reutilizável, o que muda por vídeo fica numa lista no topo do `cenas.js`.

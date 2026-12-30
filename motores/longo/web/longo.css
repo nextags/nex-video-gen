@@ -1,0 +1,18 @@
+/* Palco 16:9 do motor longo. Area segura: 96 px dos lados, 64 em cima, 120 embaixo. */
+@font-face { font-family: 'Poppins'; font-weight: 700; src: url('../../fonts/Poppins-Bold.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; src: url('../../fonts/Poppins-Medium.ttf'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; src: url('../../fonts/Poppins-Regular.ttf'); }
+@font-face { font-family: 'Anton'; src: url('../../fonts/Anton-Regular.ttf'); }
+@font-face { font-family: 'Archivo Black'; src: url('../../fonts/ArchivoBlack-Regular.ttf'); }
+@font-face { font-family: 'Lora'; font-weight: 400 700; src: url('../../fonts/Lora-Variable.ttf'); }
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 400 700; src: url('../../fonts/Lora-Italic-Variable.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; animation: none !important; transition: none !important; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: var(--cor-texto, #fff); font-family: var(--fonte-texto, 'Poppins'), sans-serif; }
+#palco, .cena { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
+.cena { visibility: hidden; color: var(--cor-texto, #fff); }
+.cena.ativa { visibility: visible; }
+.nx-camada { position: absolute; inset: 0; pointer-events: none; }
+.area { position: absolute; left: 96px; top: 64px; width: 1728px; height: 896px; }
+#legenda { display: none; }
+#continua { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.nx-obj { position: absolute; left: 0; top: 0; width: 0; height: 0; }

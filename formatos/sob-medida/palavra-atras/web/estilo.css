@@ -1,0 +1,27 @@
+/* Formato "palavra-atras": estudio escuro, virada em papel claro com azul eletrico, fechamento em azul profundo. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b10; color: #fff; font-family: 'Poppins'; }
+#palco, .cena, .camada { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#palco, .cena { overflow: hidden; }
+.cena { visibility: hidden; } .cena.ativa { visibility: visible; }
+.vinheta { position: absolute; inset: -40px; background: linear-gradient(180deg, rgba(8,6,6,.55) 0, rgba(8,6,6,0) 520px, rgba(8,6,6,0) 1300px, rgba(8,6,6,.45) 1920px); }
+.camada.claro { left: -60px; top: -60px; width: 1200px; height: 2040px; background: radial-gradient(circle at 50% 42%, #fff 0, #eef0f4 45%, #c9d0da 100%); }
+.cor { background: radial-gradient(circle at 50% 40%, #3d6bff 0, #1b2fb4 42%, #0b1048 100%); overflow: hidden; }
+.raios { position: absolute; left: -960px; top: -740px; width: 3000px; height: 3000px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.075) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 55%); }
+.sombra { filter: drop-shadow(0 18px 30px rgba(0,0,0,.5)); }
+.branco { color: #fff; }
+.ouro .nx-peca { padding-top: .2em; margin-top: -.2em; background: linear-gradient(180deg, #fff2bd 15%, #ffcc3f 55%, #ff9416); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.risco { position: absolute; left: 0; top: 505px; width: 760px; height: 7px; background: linear-gradient(90deg, transparent, #9fe6ff, #fff, transparent); box-shadow: 0 0 30px 6px rgba(120,210,255,.8); }
+.t2-peq { position: absolute; left: 0; width: 1080px; top: 181px; text-align: center; font: italic 600 74px/1.1 'Lora'; text-shadow: 0 4px 20px rgba(0,0,0,.8); }
+.luz { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; fill: none; }
+.luz path { stroke: #35c9ff; stroke-width: 16; opacity: .5; stroke-linecap: round; filter: blur(9px); }
+.luz path.fio { stroke: #e8fbff; stroke-width: 5; opacity: 1; filter: drop-shadow(0 0 8px #35c9ff); }
+.nx-icone.longe { box-shadow: 0 0 46px rgba(80,190,255,.55); }
+.nx-icone.perto { box-shadow: 0 30px 50px rgba(0,0,0,.6), 0 0 40px rgba(80,190,255,.35); }
+.v-peq { position: absolute; left: 0; width: 1080px; top: 196px; text-align: center; font: italic 500 92px/1.1 'Lora'; color: #101216; }
+.nx-titulo.serifa { font-family: 'Lora'; font-style: italic; font-weight: 700; color: #0d0f14; letter-spacing: -.02em; padding: 0 12px; }
+.f-peq { position: absolute; left: 0; width: 1080px; top: 222px; text-align: center; font: 700 86px/1.15 'Poppins'; letter-spacing: -.01em; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.nx-titulo.varre { color: #ffe36b; text-shadow: 0 0 34px #fff; }
+.nx-volume { --nx-lado: #07196e; }
+.selo { position: absolute; right: -14px; top: -22px; width: 76px; height: 76px; border-radius: 50%; background: #ff3b30; color: #fff; text-align: center; font: 700 42px/76px 'Poppins'; }
+.nx-notificacao { overflow: visible; }

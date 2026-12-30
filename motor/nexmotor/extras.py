@@ -1,11 +1,10 @@
 """Motores extras: bibliotecas de estilos de terceiros, baixadas sob demanda do repositorio de origem."""
 import shutil
-import subprocess
 from pathlib import Path
 
-from .util import MOTOR, RAIZ, diga, duracao, falhar, gravar, ler
+from .util import CASA, MOTOR, RAIZ, conferir_video, diga, duracao, falhar, gravar, ler, no_projeto, rodar_texto, trocando
 
-BASE = Path.home() / '.nex-video-gen' / 'motores'
+BASE = CASA / 'motores'
 
 
 def catalogo():
@@ -49,10 +48,10 @@ def comando(acao, nome=None):
     BASE.mkdir(parents=True, exist_ok=True)
     if onde(nome):
         diga(f'{m["nome"]} ja instalado; atualizando ...')
-        r = subprocess.run(['git', '-C', str(dest), 'pull', '--ff-only', '--depth', '1'], capture_output=True, text=True)
+        r = rodar_texto(['git', '-C', dest, 'pull', '--ff-only', '--depth', '1'])
     else:
         diga(f'baixando {m["nome"]} ({m["tamanho"]}) de {m["repo"]} ...')
-        r = subprocess.run(['git', 'clone', '--depth', '1', m['repo'], str(dest)], capture_output=True, text=True)
+        r = rodar_texto(['git', 'clone', '--depth', '1', m['repo'], dest])
     if r.returncode != 0:
         falhar(f'nao consegui baixar {m["repo"]} (sem internet ou sem acesso ao GitHub?):\n{r.stderr[-600:]}')
     diga(f'instalado em {dest}')
@@ -61,14 +60,15 @@ def comando(acao, nome=None):
     diga('ponte: exporte roteiro, voz e tempos com  nex.py exportar <projeto>  e, no fim, registre o filme com  nex.py importar-video <projeto> <mp4>')
 
 
-def importar_video(pasta, arquivo):
+def importar_video(pasta, arquivo, trocar=False):
     pasta, arquivo = Path(pasta), Path(arquivo)
     if not arquivo.exists():
         falhar(f'nao achei o video: {arquivo}')
-    out = pasta / 'saida' / 'video.mp4'
-    out.parent.mkdir(exist_ok=True)
+    conferir_video(arquivo)
+    out = no_projeto(pasta, 'saida/video.mp4', escrita=True)
     if arquivo.resolve() != out.resolve():
-        shutil.copy(arquivo, out)
+        with trocando(pasta, out, trocar) as temp:
+            shutil.copyfile(arquivo, temp)
     tp = ler(pasta / 'tempos.json', padrao={})
     gravar(pasta / 'saida' / 'video.render.json', {'video': str(out), 'duracao': round(duracao(out), 2), 'formato': 'motor-extra',
                                                   'com_voz': True, 'tempos': tp.get('qualidade', '?'), 'avisos': [], 'rascunho': False})
@@ -81,7 +81,7 @@ def _hms(t):
     return f'{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}'
 
 
-def srt(pasta):
+def srt(pasta, trocar=False):
     """legenda em .srt: trechos de ate ~5 palavras, cada um seguro na tela por pelo menos 1 s"""
     pasta = Path(pasta)
     tp = ler(pasta / 'tempos.json')
@@ -97,8 +97,8 @@ def srt(pasta):
                 atual = []
             if w is not None:
                 atual.append(w)
-    out = pasta / 'saida' / 'legenda_pt.srt'
-    out.parent.mkdir(exist_ok=True)
-    out.write_text('\n'.join(linhas), encoding='utf-8')
+    out = no_projeto(pasta, 'saida/legenda_pt.srt', escrita=True)
+    with trocando(pasta, out, trocar) as temp:
+        temp.write_text('\n'.join(linhas), encoding='utf-8')
     diga(f'legenda: {out} ({n} linhas)')
     return out

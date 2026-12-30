@@ -1,0 +1,7 @@
+[
+  {"id": "p1", "texto": "A", "de": 0.2, "ate": 0.3}, {"id": "p2", "texto": "água", "de": 0.3, "ate": 0.6},
+  {"id": "p3", "texto": "esquenta", "de": 0.6, "ate": 1.1}, {"id": "p4", "texto": "calada.", "de": 1.1, "ate": 1.6},
+  {"id": "p5", "texto": "Quando", "de": 1.9, "ate": 2.2}, {"id": "p6", "texto": "ferve,", "de": 2.2, "ate": 2.6},
+  {"id": "p7", "texto": "a", "de": 2.7, "ate": 2.8}, {"id": "p8", "texto": "tampa", "de": 2.8, "ate": 3.1},
+  {"id": "p9", "texto": "pula.", "de": 3.1, "ate": 3.5}
+]

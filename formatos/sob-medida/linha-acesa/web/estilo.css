@@ -1,0 +1,9 @@
+/* A pagina do estudio. As pecas do estilo estao em pecas.css, que tambem serve ao video longo. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0b0b0c; }
+#palco, .cena { position: absolute; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
+.cena { visibility: hidden; }
+.cena.ativa { visibility: visible; }
+/* legenda: so se o usuario pedir (NEX.opcoes({legenda: true})) */
+#legenda { position: absolute; left: 0; right: 0; top: 88vh; transform: translateY(-50%); text-align: center; z-index: 50; color: #b9b3a7; font: italic 380 46px/1.2 Newsreader; }
+@media (max-aspect-ratio: 9/10) { #legenda { top: 70vh; } }

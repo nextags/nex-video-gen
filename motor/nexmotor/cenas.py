@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 from .desenho import (Din, El, brilho, caixa, colar, compor_texto, disco, elastico, fonte, lim, palavra_img,
                       sai_rapido, suave, traco)
-from .util import L, cor, falhar, norm, sem_emoji
+from .util import L, cor, falhar, ler, no_projeto, norm, sem_emoji
 
 AX0, AX1 = 110, 970                 # area util na horizontal
 AY0 = 300                           # topo da area util
@@ -418,7 +418,7 @@ def cena_prova(b, t, av):
 
 def cena_imagem(b, t, av, pasta):
     t0, t1 = b['inicio'], b['fim']
-    arq = Path(pasta) / str(b['arquivo'])
+    arq = no_projeto(pasta, str(b['arquivo']))
     if not arq.exists():
         falhar(f'bloco {b["n"]}: a imagem "{b["arquivo"]}" nao esta na pasta do projeto ({pasta}). '
                f'Coloque o arquivo la (ex.: midia/produto.png) ou troque o tipo da cena.')
@@ -542,11 +542,11 @@ def cena_clipe(b, t, av, pasta):
     import hashlib
     import subprocess
     t0, t1 = b['inicio'], b['fim']
-    arq = Path(pasta) / str(b['arquivo'])
+    arq = no_projeto(pasta, str(b['arquivo']))
     if not arq.exists():
         falhar(f'bloco {b["n"]}: o clipe "{b["arquivo"]}" nao esta na pasta do projeto. Gere o clipe (nex.py rapido) ou corrija o caminho.')
     chave = hashlib.sha1(f'{arq}{arq.stat().st_mtime}{arq.stat().st_size}'.encode()).hexdigest()[:10]
-    dest = Path(pasta) / 'saida' / '.clipes' / chave
+    dest = no_projeto(pasta, f'saida/.clipes/{chave}', escrita=True)
     if not list(dest.glob('f_*.jpg')):
         dest.mkdir(parents=True, exist_ok=True)
         r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(arq), '-vf',
@@ -558,16 +558,24 @@ def cena_clipe(b, t, av, pasta):
     n = len(quadros)
     dur_clipe, dur_bloco = n / 30, max(t1 - t0, 0.1)
     modo = b.get('ajuste') or ('esticar' if 0.6 <= dur_clipe / dur_bloco <= 1.7 else 'parar')
-    if modo not in ('esticar', 'parar', 'repetir'):
-        falhar(f'bloco {b["n"]}: "ajuste" pode ser esticar, parar ou repetir')
+    if modo not in ('esticar', 'parar', 'repetir', 'fala'):
+        falhar(f'bloco {b["n"]}: "ajuste" pode ser esticar, parar, repetir ou fala')
+    ini = t0
+    if modo == 'fala':          # pessoa falando: velocidade original, contada do comeco do audio daquela parte
+        inicios = ler(Path(pasta) / 'audio' / 'partes.json', padrao={}).get('inicios', {})
+        parte = b.get('parte') if b.get('parte') in inicios or len(inicios) != 1 else next(iter(inicios))      # roteiro livre: uma parte so
+        if parte not in inicios:
+            falhar(f'bloco {b["n"]}: "ajuste": "fala" precisa do som do clipe importado como voz da parte: '
+                   f'nex.py audio <projeto> {b["arquivo"]} --parte {b.get("parte", "body")}')
+        ini = inicios[parte]
     if modo == 'parar' and dur_clipe > dur_bloco * 1.15:
         av.append(f'bloco {b["n"]}: o clipe tem {dur_clipe:.1f}s e a fala {dur_bloco:.1f}s; o fim do clipe nao aparece. '
                   f'Use "ajuste": "esticar" ou alongue a fala.')
     cache = {}
 
     def desenha(q, tt, a, dx, dy):
-        p = tt - t0
-        i = int(p / dur_bloco * (n - 1)) if modo == 'esticar' else int(p * 30) % n if modo == 'repetir' else min(int(p * 30), n - 1)
+        p = tt - ini
+        i = int(p / dur_bloco * (n - 1)) if modo == 'esticar' else int(p * 30) % n if modo == 'repetir' else min(int(p * 30 + 1e-6), n - 1)
         i = max(0, min(i, n - 1))
         if i not in cache:
             cache.clear()
@@ -577,9 +585,35 @@ def cena_clipe(b, t, av, pasta):
     return [Din(desenha, t0)]
 
 
+def sons_dos_clipes(pasta, blocos):
+    """o audio dos blocos de cena "clipe", com o mesmo corte e velocidade da imagem. Ficam de fora os com "som": false e os com
+    "ajuste": "fala", em que o som do clipe ja e a voz do projeto."""
+    from .decupagem import info
+    narracao = (Path(pasta) / 'audio' / 'voz.wav').exists()
+    out = []
+    for b in blocos:
+        if b.get('cena') != 'clipe' or b.get('som', True) is False or b.get('ajuste') == 'fala':
+            continue
+        arq = no_projeto(pasta, str(b.get('arquivo')))
+        if not arq.exists():
+            continue
+        inf = info(arq)
+        if not inf['audio']:
+            continue
+        dur_clipe, dur_bloco = inf['duracao'], max(b['fim'] - b['inicio'], 0.1)
+        modo = b.get('ajuste') or ('esticar' if 0.6 <= dur_clipe / dur_bloco <= 1.7 else 'parar')
+        if modo == 'parar' and not narracao and dur_clipe > dur_bloco + 1.0:
+            falhar(f'bloco {b["n"]}: o som do clipe tem {dur_clipe:.1f}s e a cena {dur_bloco:.1f}s; a fala seria cortada. '
+                   'Use "ajuste": "esticar", de um "dur" maior ao bloco ou descarte com "som": false.')
+        vel = dur_clipe / dur_bloco if modo == 'esticar' else 1.0
+        out.append({'arq': arq, 't': b['inicio'], 'vel': vel, 'dur': dur_bloco if modo != 'parar' else min(dur_clipe, dur_bloco),
+                    'rep': modo == 'repetir'})
+    return out
+
+
 def montar(b, t, av, pasta):
     """devolve os elementos da cena do bloco b"""
-    tipo = b.get('cena', 'frase')
+    tipo = b.setdefault('cena', 'frase')
     if tipo not in CAMPOS:
         falhar(f'bloco {b["n"]}: tipo de cena "{tipo}" nao existe. Tipos: {", ".join(CAMPOS)}')
     if tipo == 'titulo':

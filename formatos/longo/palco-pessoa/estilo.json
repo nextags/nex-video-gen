@@ -1,0 +1,18 @@
+{
+  "nome": "palco-pessoa",
+  "temas": {
+    "explica":  {"funcao": "explica",  "fundo": ["#ffffff", "#e3ecfd", "#a9c0f4"], "texto": "#0b1a4a", "destaque": "#2450e8", "cartao": "#ffffff", "sombra": "rgba(22,42,120,0.30)", "contorno": "#ffffff"},
+    "padrao":   {"funcao": "padrao",   "fundo": ["#4a74ff", "#1c34c4", "#081264"], "texto": "#ffffff", "destaque": "#7ff3ff", "cartao": "#ffffff", "sombra": "rgba(2,6,50,0.55)", "contorno": "#8fb0ff"},
+    "capitulo": {"funcao": "capitulo", "fundo": ["#8ffcef", "#17c3ea", "#0873cf"], "texto": "#06234f", "destaque": "#0b4fd6", "cartao": "#f5fbff", "sombra": "rgba(2,42,90,0.34)", "contorno": "#a8fff4"},
+    "atencao":  {"funcao": "atencao",  "fundo": ["#ffc56a", "#ff6d1f", "#bc2f0a"], "texto": "#ffffff", "destaque": "#ffe9a8", "cartao": "#fff8f0", "sombra": "rgba(90,18,0,0.45)", "contorno": "#ffd9a0"}
+  },
+  "tipografia": {"titulo": "PPTitulo", "texto": "PPTexto", "enfase": "PPTitulo", "codigo": "monospace"},
+  "cartao": {"raio": 46, "borda": 0},
+  "movimento": {"curva": "mola", "duracao": 0.55, "transicoes": ["onda", "circulo", "painel", "varre"], "borrao": true},
+  "som": {"trilha": 0, "permitidos": [], "nota": "so som real escolhido pelo editor, a partir de eventos.json; poucos"},
+  "pessoa": {
+    "lado": "direita", "escala": 1.0,
+    "sombra": {"x": -34, "y": 18, "desfoque": 60, "cor": "rgba(0,0,0,.34)"},
+    "contorno": {"largura": 9, "forca": 0.62}
+  }
+}

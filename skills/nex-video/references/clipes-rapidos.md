@@ -1,4 +1,10 @@
-# Clipes rápidos: os oito estilos
+# Clipes rápidos: os oito estilos (consulta)
+
+Um clipe mostra **um** momento, com a cena que já vem nele. Use quando a `CENA.md` pede exatamente aquilo, não para preencher uma fala. Se a sua cena é outra, edite o template ou desenhe no sob medida.
+
+```bash
+nex rapido <projeto> <estilo> [--spec anim/outro.json] [--fotos 1.5,3]     # clipe e folha; --fotos só tira as fotos
+```
 
 Cada estilo é uma animação pronta que você personaliza com um JSON em `<projeto>/anim/<estilo>.json`. O guia de cada um (`motores/animacao/estilos/<estilo>/GUIA.md`) tem a especificação completa e as regras de gosto: leia a seção "Spec" e "Taste" do estilo escolhido antes de escrever o JSON. Um JSON vazio (`{}`) renderiza a cena padrão do estilo, o que serve para ver como ele é.
 
@@ -21,18 +27,7 @@ Todos aceitam `"hold"` (segundos extras no fim) e `"template"` (um `template.htm
 - **Texto do clipe em português**, e curto. O `low-poly` usa uma fonte de pixel própria: só letras sem acento, dígitos, espaço, ponto e hífen na placa.
 - **Dentro de vídeo com voz**, deixe os textos internos do clipe vazios quando a legenda do vídeo estiver ligada.
 - **Confira a folha** (`<estilo>.sheet.jpg`): tudo dentro do retângulo vermelho; o último quadro mostra o estado final.
-- **Um clipe por ideia.** Dois ou três clipes num vídeo de 30 s é o teto; o resto são cenas de texto.
+- **Ligue o clipe ao que vem antes e depois:** mesma cor de fundo, ou um objeto do fim do clipe que continua na cena seguinte.
 - **Template próprio:** depois de cada mudança, confira com `--fotos` antes do render. Cada posição e escala depende só do tempo, para o vídeo poder ser renderizado a partir de qualquer quadro.
-
-## Onde os clipes rendem mais
-
-| Posição no vídeo | Estilo | Por quê |
-|---|---|---|
-| hook | `low-poly`, `map-route`, `breakdown` | imagem 3D inesperada para o dedo parar |
-| prova com número | `graph` | o número contando prende mais que o número parado |
-| "como funciona por dentro" | `breakdown` | mostra as partes |
-| "passo a passo, aos poucos" | `minecraft`, `minimalistic-graphics` | construção visível |
-| escala e comparação | `kurzgesagt` | tamanho relativo |
-| escolha, efeito composto | `dan-koe` | a árvore que se divide |
 
 No roteiro: `{"parte": "body", "fala": "...", "cena": "clipe", "arquivo": "anim/graph.mp4", "ajuste": "esticar"}`.

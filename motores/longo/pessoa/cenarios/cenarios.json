@@ -1,0 +1,18 @@
+{
+  "padrao": "sala-quente",
+  "cores": {"sombra": "#111d32", "luz": "#e8a35c"},
+  "cenarios": [
+    {"nome": "sala-quente", "arquivo": "sala-quente-16x9.jpg", "em_pe": "sala-quente-9x16.jpg", "luz": "direita", "pronta": true,
+     "abajur": [0.753, 0.394, 0.856, 0.539], "abajur_em_pe": [0.744, 0.447, 0.922, 0.528],
+     "descricao": "parede escura e neutra, um abajur quente à direita, azul-marinho só no canto da sombra",
+     "origem": "render próprio (Blender), veja LICENCAS.md", "licenca": "CC0 1.0"},
+    {"nome": "sala-quente-esquerda", "arquivo": "sala-quente-esquerda-16x9.jpg", "em_pe": "sala-quente-esquerda-9x16.jpg", "luz": "esquerda", "pronta": true,
+     "abajur": [0.163, 0.422, 0.266, 0.572], "abajur_em_pe": [0.094, 0.466, 0.272, 0.55],
+     "descricao": "a mesma sala com o abajur à esquerda",
+     "origem": "render próprio (Blender), veja LICENCAS.md", "licenca": "CC0 1.0"},
+    {"nome": "sala-quente-aberta", "arquivo": "sala-quente-aberta-16x9.jpg", "em_pe": "sala-quente-aberta-9x16.jpg", "luz": "direita", "pronta": true, "aberta": true,
+     "abajur": [0.71, 0.41, 0.81, 0.53], "abajur_em_pe": [0.70, 0.46, 0.84, 0.535],
+     "descricao": "a mesma sala vista de mais longe, para quando a pessoa aparece menor no quadro",
+     "origem": "render próprio (Blender), veja LICENCAS.md", "licenca": "CC0 1.0"}
+  ]
+}

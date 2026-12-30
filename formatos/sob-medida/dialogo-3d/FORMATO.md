@@ -36,16 +36,18 @@ No roteiro: `"formato": "sob-medida"`, `"formato_salvo": "dialogo-3d"`. Depois `
 - **Personagens vivos**: piscam, respiram, a boca abre na palavra dita, os olhos seguem a conversa, a emoção muda com mistura suave entre poses.
 - **Ritmo**: um corte por fala, empurrão lento de câmera dentro do plano, soco de zoom na entrada. Nenhum plano fica parado.
 - **Legenda**: frase por frase, com a etiqueta de quem fala, palavra-chave em amarelo, serifada para contrastar com os painéis.
-- **Som**: `window.SONS` é montado a partir do roteiro (whoosh nos cortes, pop nos selos, clique nos itens do painel, bolha quando a IA começa, baque na surpresa, acorde no CTA) e vira `sons.json` no render.
+- **Som**: `window.SONS` vira `eventos.json`; efeito real só com `--sfx` (regra do som na nex-direcao).
 
 ## Regras de roteiro para este formato
 
-1. Falas curtas: 6 a 16 palavras. Fala longa vira dois blocos de quem fala.
-2. Alterne quem fala; no máximo duas falas seguidas da mesma personagem.
-3. Um painel a cada 2 ou 3 falas, sempre na fala que **lista, compara ou mostra número**. Painel com mais de 4 itens não se lê.
+O assunto e a virada da conversa são os da `CENA.md` do projeto; a conversa do vídeo de exemplo não é para copiar.
+
+1. Cada fala é uma frase completa, de conversa. Fala longa demais para um plano vira dois blocos de quem fala, sem picar a frase.
+2. É conversa: nenhuma das duas faz monólogo.
+3. Painel só quando a fala tem algo que se vê melhor do que se ouve. Com mais de 4 itens não se lê.
 4. A pessoa abre com a dúvida real do público (hook) e fecha com a decisão (CTA). A IA explica, nunca vende.
 5. Emoção muda quando a informação muda: `desconfiado` na pergunta, `surpreso` na virada, `feliz` no resultado.
-6. Duas vozes diferentes, uma por personagem (veja a skill nex-audio, "vídeo com duas vozes").
+6. Duas vozes diferentes, uma por personagem (`skills/nex-audio/references/caminhos.md`, "Duas vozes").
 
 ## Cores
 Fundo #0d020d · neon rosa #ff2fa0 · neon verde-água #27f5c8 · amarelo #ffc94a · você #7b5cff · IA #ff7a3d.

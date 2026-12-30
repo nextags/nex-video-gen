@@ -6,25 +6,30 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-from . import voz
-from .util import RAIZ, diga, duracao, falhar, gravar, ler, palavras_de, precisa, rodar
+from . import decupagem, midia, som, voz
+from .util import (CASA, RAIZ, anotar, carga, conferir_video, cor_comum, diga, duracao, escrever, falhar, gravar, ler, memoria_livre, no_projeto, perfil,
+                   pode_gravar, precisa, rodar, rodar_texto, sha, teto_de_taxa, trocando)
 
 MOTORES = RAIZ / 'motores'
 ANIM = MOTORES / 'animacao'
-KIT = ANIM / 'kit'
+KIT = ANIM / 'kit'                                    # so leitura: vem com a skill
 ESTILOS = ANIM / 'estilos'
 DESENHO = MOTORES / 'desenho'
 SOB = MOTORES / 'sob-medida'
-SALVOS = RAIZ / 'formatos' / 'sob-medida'
+CENA3D = MOTORES / 'cena3d'                            # cena com camera, luz e materia: um sob medida que ja abre com o kit 3D
+RAPIER = '@dimforge/rapier3d-compat'
+DA_SKILL = RAIZ / 'formatos' / 'sob-medida'            # formatos que vem prontos
+SALVOS = CASA / 'formatos'                             # formatos que a pessoa salvou
 RAPIDOS = {'graph': 'graph', 'grafico-linha': 'graph', 'map-route': 'map-route', 'rota-mapa': 'map-route',
            'breakdown': 'breakdown', 'explodido': 'breakdown', 'minimalistic-graphics': 'minimalistic-graphics',
            'degraus': 'minimalistic-graphics', 'dan-koe': 'dan-koe', 'arvore': 'dan-koe', 'kurzgesagt': 'kurzgesagt',
            'espaco': 'kurzgesagt', 'low-poly': 'low-poly', 'minecraft': 'minecraft', 'blocos': 'minecraft'}
 ESTUDIOS = {'palito': 'palito', 'stick-figure': 'palito', 'cartoon-3d': 'cartoon3d', 'cartoon3d': 'cartoon3d',
             'zach-d-films': 'cartoon3d', 'desenho-2d': 'desenho', 'desenho-3d': 'desenho', 'desenho': 'desenho',
-            'sobmedida': 'sobmedida', 'sob-medida': 'sobmedida'}
+            'sobmedida': 'sobmedida', 'sob-medida': 'sobmedida', 'cena3d': 'sobmedida'}               # cena3d: o sob medida que ja abre com o kit 3D
 CHROMES = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
            'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe']
@@ -45,12 +50,47 @@ def chromium_do_playwright():
     return False
 
 
+def preparado():
+    """onde estao three.js, Playwright, GSAP e a escolha do navegador. Fica na casa do usuario: trocar a versao da skill nao desfaz.
+    Quem preparou numa versao antiga, dentro da skill, continua usando aquele ate rodar `preparar` de novo."""
+    novo = CASA / 'motores' / f'animacao-{sha(KIT / "package-lock.json")[:12]}'
+    return KIT if not (novo / 'ambiente.json').exists() and (KIT / 'ambiente.json').exists() else novo
+
+
+def modulos(*nomes):
+    """a pasta node_modules que tem todos estes pacotes: a do `preparar`, a da skill ou uma do NODE_PATH. None se nenhuma tem"""
+    lugares = [preparado() / 'node_modules', KIT / 'node_modules', *(Path(p) for p in os.environ.get('NODE_PATH', '').split(os.pathsep) if p)]
+    return next((p for p in lugares if all((p / n).is_dir() for n in nomes)), None)
+
+
+def gsap():
+    no_node = modulos('gsap')
+    lugares = [preparado() / 'vendor' / 'gsap.min.js', KIT / 'vendor' / 'gsap.min.js', *([no_node / 'gsap' / 'dist' / 'gsap.min.js'] if no_node else [])]
+    return next((p for p in lugares if p.exists()), None)
+
+
+def navegador():
+    """(tem navegador, caminho do Chrome quando nao e o Chromium do Playwright)"""
+    cfg = ler(preparado() / 'ambiente.json', padrao={})
+    ch = os.environ.get('NEX_CHROME') or cfg.get('chrome')
+    do_playwright = chromium_do_playwright()
+    if not ch and not do_playwright:
+        ch = chrome_do_sistema()
+    return bool(ch or do_playwright or cfg.get('navegador')), ch
+
+
 def ambiente():
     """variaveis para os motores acharem o navegador e os pacotes"""
-    env = dict(os.environ)
-    env['NODE_PATH'] = str(KIT / 'node_modules')
-    cfg = ler(KIT / 'ambiente.json', padrao={})
-    ch = env.get('NEX_CHROME') or cfg.get('chrome')
+    env, casa = dict(os.environ), preparado()
+    env['NEX_KIT'] = str(casa)
+    env['NODE_PATH'] = str(modulos('playwright', 'three') or modulos('playwright') or casa / 'node_modules')      # uma pasta so: os motores leem assim
+    tres, g = modulos('three'), gsap()
+    if tres:
+        env['NEX_THREE'] = str(tres / 'three')
+    if g:
+        env['NEX_GSAP'] = str(g)
+    cfg = ler(casa / 'ambiente.json', padrao={})
+    ch = navegador()[1]
     if ch:
         env.setdefault('HYPERFRAMES_BROWSER_PATH', ch)
         env.setdefault('CHROME', ch)
@@ -60,17 +100,36 @@ def ambiente():
     return env
 
 
-def pronto(tres=False):
-    falta = []
-    if not (KIT / 'vendor' / 'gsap.min.js').exists():
-        falta.append('GSAP')
-    if not (KIT / 'node_modules' / 'three').exists():
-        falta.append('three.js')
-    if not (KIT / 'node_modules' / 'playwright').exists():
-        falta.append('Playwright')
-    if not ler(KIT / 'ambiente.json', padrao={}).get('navegador'):
-        falta.append('navegador')
-    return falta
+def pronto():
+    return [nome for nome, tem in (('GSAP', gsap()), ('three.js', modulos('three')), ('Playwright', modulos('playwright')), ('navegador', navegador()[0])) if not tem]
+
+
+GB_POR_PAGINA = 2                                        # folga para uma cena 3D em 1080x1920
+CARGA_ALTA = 1.5                                         # tarefas por nucleo: daqui para cima, outra pagina so disputa lugar
+
+
+def paginas(pedido=None, teto=None):
+    """quantas paginas do navegador abrir juntas: o que a pessoa pediu (--paginas ou NEX_PAGINAS) ou o que cabe na memoria livre agora
+    (uma so, se o computador ja esta ocupado)"""
+    pedido = os.environ.get('NEX_PAGINAS') if pedido is None else pedido
+    if pedido not in (None, ''):
+        if not str(pedido).isdigit() or int(pedido) < 1:
+            falhar('--paginas precisa ser um numero inteiro, 1 ou mais.')
+        return int(pedido)
+    teto = teto or min(3, max(1, (os.cpu_count() or 3) // 3))
+    livre, ocupado = memoria_livre(), carga() > CARGA_ALTA
+    n = 1 if ocupado else teto if livre is None else max(1, min(teto, int(livre // GB_POR_PAGINA)))
+    if n < teto:
+        diga(f'{"computador ocupado com outros programas" if ocupado else f"pouca memoria livre ({livre:.1f} GB)"}: vou desenhar {n} pagina(s) por vez, mais devagar. Para escolher:  --paginas N')
+    return n
+
+
+def args_de_paginas(motor):
+    if motor == 'sobmedida':
+        return ['--paginas', str(paginas())]
+    if motor == 'desenho':                               # o Remotion abre metade dos nucleos, ate 8
+        return [f'--concurrency={paginas(teto=min(8, max(1, (os.cpu_count() or 2) // 2)))}']
+    return []
 
 
 def exigir():
@@ -81,27 +140,31 @@ def exigir():
 
 
 def preparar(gl=None):
-    """instala three.js, Playwright e GSAP no kit e acha um navegador. Seguro rodar de novo."""
+    """instala three.js, Playwright e GSAP na casa do usuario e acha um navegador. Seguro rodar de novo."""
     precisa('ffmpeg', 'node', 'npm')
     npm = shutil.which('npm')
-    diga('instalando three.js e Playwright em motores/animacao/kit ...')
-    r = subprocess.run([npm, 'install', '--silent', '--no-audit', '--no-fund'], cwd=KIT, capture_output=True, text=True)
+    casa = CASA / 'motores' / f'animacao-{sha(KIT / "package-lock.json")[:12]}'
+    casa.mkdir(parents=True, exist_ok=True)
+    for nome in ('package.json', 'package-lock.json'):
+        shutil.copy(KIT / nome, casa / nome)
+    diga(f'instalando three.js e Playwright em {casa} ...')
+    r = rodar_texto([npm, 'install', '--silent', '--no-audit', '--no-fund'], cwd=casa)
     if r.returncode != 0:
         falhar('o npm install falhou (sem internet ou sem acesso ao registro npm?):\n' + r.stderr[-800:])
-    (KIT / 'vendor').mkdir(exist_ok=True)
-    gsap = KIT / 'vendor' / 'gsap.min.js'
+    (casa / 'vendor').mkdir(exist_ok=True)
+    gsap = casa / 'vendor' / 'gsap.min.js'
     if not gsap.exists():
         diga('buscando o GSAP ...')
-        subprocess.run([npm, 'install', '--silent', '--no-audit', '--no-fund', '--no-save', 'gsap@3.12.5'], cwd=KIT, capture_output=True)
-        origem = KIT / 'node_modules' / 'gsap' / 'dist' / 'gsap.min.js'
+        subprocess.run([npm, 'install', '--silent', '--no-audit', '--no-fund', '--no-save', 'gsap@3.12.5'], cwd=casa, capture_output=True)
+        origem = casa / 'node_modules' / 'gsap' / 'dist' / 'gsap.min.js'
         if origem.exists():
             shutil.copy(origem, gsap)
         else:
-            falhar('nao consegui baixar o GSAP. Baixe gsap.min.js (versao 3.12) e ponha em motores/animacao/kit/vendor/')
+            falhar('nao consegui baixar o GSAP. Baixe gsap.min.js (versao 3.12) e ponha em ' + str(gsap.parent))
     cfg = {'navegador': None, 'chrome': None}
     if not chromium_do_playwright():
         diga('instalando o Chromium do Playwright (pode levar um minuto) ...')
-        subprocess.run([shutil.which('npx'), '--yes', 'playwright', 'install', 'chromium'], cwd=KIT, capture_output=True, timeout=900)
+        subprocess.run([shutil.which('npx'), '--yes', 'playwright', 'install', 'chromium'], cwd=casa, capture_output=True, timeout=900)
     if chromium_do_playwright():
         cfg['navegador'] = 'chromium do playwright'
     ch = os.environ.get('NEX_CHROME') or chrome_do_sistema()
@@ -114,17 +177,17 @@ def preparar(gl=None):
                'Instale o Google Chrome (ou defina NEX_CHROME com o caminho do executavel) e rode  nex.py preparar  de novo.')
     if gl:
         cfg['gl'] = gl
-    gravar(KIT / 'ambiente.json', cfg)
+    gravar(casa / 'ambiente.json', cfg)
     diga(f'navegador: {cfg["navegador"]}' + (f' ({cfg["chrome"]})' if cfg['chrome'] else ''))
     diga('aquecendo o HyperFrames (a primeira vez baixa o pacote) ...')
     subprocess.run([shutil.which('npx'), '--yes', 'hyperframes@0.8.34', '--version'], capture_output=True, env=ambiente(), timeout=600)
-    diga('motores de animacao prontos: estilos rapidos, palito e cartoon 3D.')
+    diga('motores de animacao prontos: estilos rapidos, palito, cartoon 3D, sob medida e cena 3D.')
     diga('o desenho animado (Remotion) instala os pacotes dele na primeira vez que voce abrir um estudio "desenho".')
 
 
 # ------------------------------------------------------------------ estilos rapidos
-def rapido(pasta, estilo, spec=None, fotos=None):
-    """roda o build.py de um estilo rapido. O spec e <projeto>/anim/<nome>.json; o mp4 sai ao lado."""
+def rapido(pasta, estilo, spec=None, fotos=None, trocar=False):
+    """roda o build.py de um estilo rapido. O spec e <projeto>/anim/<nome>.json; o mp4 sai ao lado, ou no "out" do spec."""
     if estilo not in RAPIDOS:
         falhar(f'estilo rapido "{estilo}" nao existe. Estilos: {", ".join(sorted(set(RAPIDOS.values())))}')
     exigir()
@@ -135,16 +198,26 @@ def rapido(pasta, estilo, spec=None, fotos=None):
         spec = pasta / spec
     if not spec.exists():
         falhar(f'falta a especificacao {spec}. Escreva o JSON conforme motores/animacao/estilos/{nome}/GUIA.md (secao "Spec").')
-    ler(spec)
-    cmd = [sys.executable, str(ESTILOS / nome / 'build.py'), str(spec)] + (['--snap', fotos] if fotos else [])
+    spec = no_projeto(pasta, spec.resolve())
+    saida = ler(spec).get('out') or spec.with_suffix('.mp4').name
+    if not str(saida).lower().endswith('.mp4'):
+        falhar(f'"out" em {spec.name} precisa ser um nome terminado em .mp4 (veio {saida!r}).')
+    mp4 = no_projeto(pasta, spec.resolve().parent / saida, escrita=True)
+    folha = no_projeto(pasta, mp4.with_suffix('.sheet.jpg'), escrita=True)
+    no_projeto(pasta, mp4.with_suffix('.snaps'), escrita=True)
+    if not fotos:
+        for f in (mp4, folha):
+            pode_gravar(pasta, f, trocar)
+    cmd = [sys.executable, str(ESTILOS / nome / 'build.py'), str(spec)] + (['--snap', fotos, *(['--trocar'] if trocar else [])] if fotos else [])
     diga(f'construindo {nome} ({"fotos" if fotos else "video"}) ...')
-    r = subprocess.run(cmd, env=ambiente(), capture_output=True, text=True)
+    r = rodar_texto(cmd, env=ambiente())
     saida = (r.stdout + r.stderr).strip()
     if r.returncode != 0:
         falhar(f'o construtor do estilo {nome} falhou:\n{saida[-1500:]}')
     diga(saida[-600:])
-    mp4 = spec.with_suffix('.mp4')
     if not fotos and mp4.exists():
+        for f in (mp4, folha):
+            anotar(pasta, f)
         diga(f'clipe: {mp4} ({duracao(mp4):.1f}s). Para usar dentro do video: cena "clipe" com "arquivo": "{mp4.relative_to(pasta)}"')
     return mp4
 
@@ -163,11 +236,16 @@ def pasta_estudio(pasta, motor):
     return Path(pasta) / 'estudio' / motor
 
 
+def para_abrir(formato):
+    """o nome que o comando `estudio` pede para este formato"""
+    return formato if formato == 'cena3d' else ESTUDIOS[formato]
+
+
 def _motor(nome):
     if nome not in ESTUDIOS:
         if str(nome).startswith('sob-medida:') or nome in formatos_salvos():
             return 'sobmedida'
-        falhar(f'motor "{nome}" nao existe. Motores de estudio: palito, cartoon3d, desenho, sobmedida')
+        falhar(f'motor "{nome}" nao existe. Motores de estudio: palito, cartoon3d, desenho, sobmedida, cena3d')
     return ESTUDIOS[nome]
 
 
@@ -175,13 +253,21 @@ def estudio_abrir(pasta, motor, formato=None):
     """copia o exemplo pronto do motor para <projeto>/estudio/<motor>/ e poe la roteiro, voz e tempos"""
     if motor in formatos_salvos():          # nex.py estudio <projeto> dialogo-3d  ==  sobmedida --formato dialogo-3d
         formato = formato or motor
+    em_3d = motor == 'cena3d'
     motor = _motor(motor)
     pasta = Path(pasta)
-    if motor == 'sobmedida' and not formato:
+    if motor == 'sobmedida' and not formato and not em_3d:
         formato = ler(pasta / 'roteiro.json', padrao={}).get('formato_salvo')
     est = pasta_estudio(pasta, motor)
+    no_projeto(pasta, f'estudio/{motor}/web', escrita=True)
     if motor != 'desenho':
         exigir()
+    if motor == 'sobmedida':
+        em_3d = em_3d or (est if est.exists() else pasta_formato(formato or '-')).joinpath('web', 'planos').is_dir()
+    if em_3d:
+        exigir_3d()
+    com_pessoa = motor == 'sobmedida' and not (formato or em_3d or est.exists()) and bool(ler(pasta / 'pessoa' / 'camadas' / 'meta.json', padrao={}).get('camadas'))
+    ja_aberto = est.exists() and not formato
     if est.exists():
         diga(f'o estudio ja existe ({est}); so atualizei roteiro, voz e tempos.')
     elif motor == 'palito':
@@ -191,27 +277,35 @@ def estudio_abrir(pasta, motor, formato=None):
     elif motor == 'cartoon3d':
         shutil.copytree(ESTILOS / 'zach-d-films' / 'engine', est)
         (est / 'audio').mkdir(exist_ok=True)
+        mods = modulos('three', 'playwright') or falhar('o cartoon 3D precisa do three.js e do Playwright na mesma pasta. Rode uma vez:  nex.py preparar')
         try:
-            os.symlink(KIT / 'node_modules', est / 'node_modules', target_is_directory=True)
+            os.symlink(mods, est / 'node_modules', target_is_directory=True)
         except OSError:
-            shutil.copytree(KIT / 'node_modules', est / 'node_modules')
+            shutil.copytree(mods, est / 'node_modules')
     elif motor == 'sobmedida':
         if formato:
-            origem = SALVOS / formato / 'web'
-            if not origem.exists():
-                tem = ', '.join(p.name for p in SALVOS.glob('*') if p.is_dir()) or 'nenhum ainda'
-                falhar(f'formato sob medida "{formato}" nao existe. Salvos: {tem}')
-            shutil.copytree(SALVOS / formato, est)
+            if formato not in formatos_salvos():
+                falhar(f'formato sob medida "{formato}" nao existe. Salvos: {", ".join(formatos_salvos())}')
+            shutil.copytree(pasta_formato(formato), est)
         else:
             shutil.copytree(SOB / 'modelo', est)
+            if com_pessoa:                                               # nex pessoa cenario --camadas: ja abre com ela na sala
+                shutil.copytree(SOB / 'pessoa', est / 'web', dirs_exist_ok=True)
+            if em_3d:
+                shutil.copy(CENA3D / 'estudio' / 'cenas.js', est / 'web' / 'cenas.js')
         (est / 'web' / 'vendor').mkdir(exist_ok=True)
         (est / 'web' / 'fonts').mkdir(exist_ok=True)
-        shutil.copy(KIT / 'vendor' / 'gsap.min.js', est / 'web' / 'vendor' / 'gsap.min.js')
+        shutil.copy(gsap(), est / 'web' / 'vendor' / 'gsap.min.js')
         for nome_tres in ('three.module.js', 'three.core.js'):
-            tres = KIT / 'node_modules' / 'three' / 'build' / nome_tres
+            tres = modulos('three') / 'three' / 'build' / nome_tres
             if tres.exists():
                 shutil.copy(tres, est / 'web' / 'vendor' / nome_tres)
         shutil.copy(SOB / 'modelo' / 'web' / 'base.js', est / 'web' / 'base.js')       # o motor e sempre o atual
+        shutil.copytree(SOB / 'kit', est / 'web' / 'kit', dirs_exist_ok=True,           # o kit de edicao tambem
+                        ignore=shutil.ignore_patterns('*.swift', '*.md'))
+        (est / 'web' / 'midia').mkdir(exist_ok=True)
+        if not (est / 'web' / 'midia' / 'midia.js').exists():
+            (est / 'web' / 'midia' / 'midia.js').write_text('window.MIDIA={};', encoding='utf-8')
         for f in (RAIZ / 'motor' / 'fontes').glob('*.ttf'):
             if not (est / 'web' / 'fonts' / f.name).exists():
                 shutil.copy(f, est / 'web' / 'fonts' / f.name)
@@ -220,21 +314,50 @@ def estudio_abrir(pasta, motor, formato=None):
         shutil.copytree(DESENHO / 'templates' / 'projeto', est)
         for v in ('pisa', 'bridge', 'dumont3d'):
             shutil.copytree(DESENHO / 'templates' / v, est / 'src' / 'videos' / v)
-        shutil.copytree(DESENHO / 'templates' / 'audio', est / 'audio_tools')
         for f in (DESENHO / 'templates' / 'scripts').glob('*'):
             if not (est / 'scripts' / f.name).exists():
                 shutil.copy(f, est / 'scripts' / f.name)
         (est / 'public').mkdir(exist_ok=True)
         diga('instalando Remotion e three.js do desenho animado (uns minutos, so na primeira vez) ...')
-        r = subprocess.run([shutil.which('npm'), 'install', '--silent', '--no-audit', '--no-fund'], cwd=est, capture_output=True, text=True)
+        r = rodar_texto([shutil.which('npm'), 'install', '--silent', '--no-audit', '--no-fund'], cwd=est)
         if r.returncode != 0:
             falhar('o npm install do desenho animado falhou:\n' + r.stderr[-800:])
+    if em_3d:
+        _por_kit_3d(est / 'web')
     estudio_sinc(pasta, motor)
+    if ja_aberto and motor == 'sobmedida' and ler(est / 'web' / 'midia' / 'pessoa' / 'meta.json', padrao={}).get('camadas'):
+        midia.dizer_o_que_falta(est / 'web')
+    if com_pessoa:
+        diga('a pessoa ja esta na sala, em web/cenas.js: acrescente na parede, atras dela ou na frente do corpo (kit: motores/sob-medida/kit/LEIA.md, "A pessoa na sala")')
     guia = {'palito': ESTILOS / 'stick-figure' / 'GUIA.md', 'cartoon3d': ESTILOS / 'zach-d-films' / 'GUIA.md', 'desenho': DESENHO / 'GUIA.md',
-            'sobmedida': 'a skill nex-recriar (e o FORMATO.md do estudio, se o formato ja foi salvo)'}[motor]
+            'sobmedida': est / 'FORMATO.md' if (est / 'FORMATO.md').exists() else CENA3D / 'LEIA.md' if em_3d else RAIZ / 'skills' / 'nex-recriar' / 'references' / 'motor-sob-medida.md'}[motor]
     diga(f'estudio pronto: {est}')
     diga(f'guia do motor (leia antes de escrever as cenas): {guia}')
     return est
+
+
+def exigir_3d():
+    """os pacotes que o kit de cena 3D usa, na pasta do `preparar`"""
+    if not (modulos('three') and modulos(RAPIER)):
+        falhar('o kit de cena 3D precisa do three.js e do Rapier. Rode uma vez:  nex.py preparar')
+    return modulos('three'), modulos(RAPIER)
+
+
+def _por_kit_3d(web):
+    """poe (ou atualiza) o kit 3D na pagina do sob medida. Os planos que ja existem ficam como estao"""
+    if not (web / 'planos').is_dir():                    # o ponto de partida: um plano que roda, no tempo da fala
+        shutil.copytree(CENA3D / 'estudio' / 'planos', web / 'planos')
+        if not (web / 'filme.js').exists():
+            shutil.copy(CENA3D / 'estudio' / 'filme.js', web / 'filme.js')
+    r = rodar_texto(['node', CENA3D / 'cena3d.mjs', 'abrir', web], env={**os.environ, 'NODE_PATH': os.pathsep.join(map(str, exigir_3d()))})
+    if r.returncode != 0:
+        falhar('nao consegui por o kit 3D no estudio:\n' + (r.stdout + r.stderr)[-800:])
+
+
+def avisos_3d(saida):
+    """repete na tela os avisos do kit 3D (peca cortada, estourada, preta, cena escura) e os da pessoa na sala (rosto coberto, vazio no pe)"""
+    for x in dict.fromkeys(l for l in saida.splitlines() if l.startswith(('[cena3d]', '[nex]'))):
+        diga('AVISO ' + x)
 
 
 def estudio_sinc(pasta, motor):
@@ -244,15 +367,18 @@ def estudio_sinc(pasta, motor):
     est = pasta_estudio(pasta, motor)
     if not est.exists():
         falhar(f'o estudio nao existe. Abra antes:  nex.py estudio <projeto> {motor}')
+    no_projeto(pasta, f'estudio/{motor}/web', escrita=True)
+    if motor == 'sobmedida':
+        midia.conferir_corte(pasta)
     rot = ler(pasta / 'roteiro.json')
     palavras, tp = palavras_do_projeto(pasta)
-    falas = [voz.limpo(b['fala']) for b in rot['blocos']]
+    falas = [voz.limpo(b.get('fala', '')) for b in rot['blocos']]
     vz = pasta / 'audio' / 'voz.wav'
     gravar(est / 'script.json', falas)
     linhas = [f'# {rot.get("titulo", pasta.name)}', '', f'Duracao da voz: {tp["duracao"]}s · sincronia: {tp.get("qualidade")}', '',
               '| # | parte | inicio | fim | fala | plano (o que se ve) |', '|---|---|---|---|---|---|']
     for i, (b, t) in enumerate(zip(rot['blocos'], tp['blocos'])):
-        linhas.append(f'| {i + 1} | {b["parte"]} | {t["inicio"]:.2f} | {t["fim"]:.2f} | {voz.limpo(b["fala"])} | {b.get("plano", "")} |')
+        linhas.append(f'| {i + 1} | {b.get("parte", "")} | {t["inicio"]:.2f} | {t["fim"]:.2f} | {voz.limpo(b.get("fala", ""))} | {b.get("plano", "")} |')
     linhas += ['', '## Tempo de cada palavra', '']
     for i, t in enumerate(tp['blocos']):
         linhas.append(f'{i + 1}. ' + '  '.join(f'{w["p"]}@{w["i"]:.2f}' for w in t['palavras']))
@@ -270,8 +396,10 @@ def estudio_sinc(pasta, motor):
             rodar(['ffmpeg', '-v', 'error', '-y', '-i', vz, '-ac', '1', '-ar', '44100', est / 'audio' / 'vo.wav'])
     elif motor == 'cartoon3d':
         gravar(est / 'audio' / 'vo.words.json', palavras)
-        r = subprocess.run([sys.executable, 'captions.py', 'audio/vo.words.json'], cwd=est, capture_output=True, text=True)
-        (est / 'CAPTIONS.txt').write_text(r.stdout, encoding='utf-8')
+        r = rodar_texto([sys.executable, 'captions.py', 'audio/vo.words.json'], cwd=est)
+        if r.returncode or 'CAPTIONS' not in r.stdout:
+            falhar('nao consegui montar as legendas; o CAPTIONS.txt anterior ficou como estava:\n' + r.stderr[-600:])
+        escrever(est / 'CAPTIONS.txt', r.stdout)
         if vz.exists():
             rodar(['ffmpeg', '-v', 'error', '-y', '-i', vz, '-ac', '1', '-ar', '44100', est / 'audio' / 'vo.wav'])
             rodar(['ffmpeg', '-v', 'error', '-y', '-i', vz, '-c:a', 'aac', '-b:a', '128k', est / 'audio.m4a'])
@@ -281,6 +409,10 @@ def estudio_sinc(pasta, motor):
         dados = {k: v for k, v in rot.items() if k != 'blocos'}
         dados.update(blocos=blocos, duracao=tp['duracao'], brief=ler(pasta / 'brief.json', padrao={}))
         (est / 'web' / 'roteiro.js').write_text('window.ROTEIRO=' + json.dumps(dados, ensure_ascii=False) + ';', encoding='utf-8')
+        if midia.por_camadas(pasta, est / 'web'):
+            m = ler(pasta / 'pessoa' / 'camadas' / 'meta.json')
+            if abs(m['n'] / m['fps'] - tp['duracao']) > .15:
+                diga(f'AVISO: a gravacao tem {m["n"] / m["fps"]:.1f} s e a voz do projeto {tp["duracao"]:.1f} s. Para a boca bater, a voz e a da gravacao:  nex.py audio <projeto> pessoa/base.wav')
     else:
         gravar(est / 'public' / 'words.json', palavras)
         if vz.exists():
@@ -290,6 +422,12 @@ def estudio_sinc(pasta, motor):
         diga(f'legendas prontas para colar em src/shots.js (CAPTIONS e DURATION): {est / "CAPTIONS.txt"}')
     if not vz.exists():
         diga('AVISO: ainda nao ha voz; os tempos sao estimados. Rode  estudio-sinc  de novo quando a voz existir.')
+
+
+def tamanho(pasta):
+    """o quadro em que o sob medida desenha: o da proporcao do projeto"""
+    p = perfil(pasta)
+    return ['--tamanho', f'{p["largura"]}x{p["altura"]}']
 
 
 def expandir_tempos(tempos):
@@ -320,10 +458,11 @@ def estudio_fotos(pasta, motor, tempos, comp=None):
         cmd = ['node', 'render.mjs', 'stills', tempos, 'stills']
         out = est / 'stills'
     elif motor == 'sobmedida':
-        env.setdefault('CHROME', chrome_do_sistema() or '') if not chromium_do_playwright() else None
-        shutil.rmtree(est / 'stills', ignore_errors=True)
-        cmd = ['node', str(SOB / 'render.mjs'), 'stills', tempos, 'stills']
-        out = est / 'stills'
+        midia.conferir_corte(pasta, est / 'web')
+        out = no_projeto(pasta, f'estudio/{motor}/stills', escrita=True)
+        for velha in out.glob('s_*.jpg'):                    # so as fotos do motor; o que mais houver na pasta e da pessoa
+            velha.unlink()
+        cmd = ['node', str(SOB / 'render.mjs'), 'stills', tempos, 'stills', *tamanho(pasta)]
     else:
         if comp:
             env['COMP'] = comp
@@ -335,16 +474,18 @@ def estudio_fotos(pasta, motor, tempos, comp=None):
         (est / 'out' / 'fotos').mkdir(parents=True, exist_ok=True)
         cmd = ['node', 'scripts/bridge-stills.mjs', 'out/fotos/x_', quadros, '0.5']
         out = est / 'out' / 'fotos'
-    r = subprocess.run(cmd, cwd=est, env=env, capture_output=True, text=True)
+    r = rodar_texto(cmd, cwd=est, env=env)
     saida = (r.stdout + r.stderr).strip()
     erros = [l for l in saida.splitlines() if '[err]' in l or 'Error' in l]
     if r.returncode != 0 or erros or not list(out.glob('*.*')):
         falhar('as fotos falharam; o erro do codigo das cenas esta abaixo:\n' + ('\n'.join(erros) or saida)[-1500:])
+    avisos_3d(saida)
     arqs = sorted(out.glob('*.*'), key=lambda p: p.stat().st_mtime)[-len(tempos.split(',')):]
     try:
         from PIL import Image
         from .render import folha
-        imgs = [Image.open(a).convert('RGB').resize((1080, 1920)) for a in arqs]
+        q = perfil(pasta)
+        imgs = [Image.open(a).convert('RGB').resize((q['largura'], q['altura'])) for a in arqs]
         fl = folha(imgs, Path(pasta) / 'saida' / f'folha-estudio-{motor}.jpg', rotulos=[a.stem for a in arqs])
         diga(f'folha das fotos (olhe esta imagem): {fl}')
     except Exception as e:
@@ -352,23 +493,28 @@ def estudio_fotos(pasta, motor, tempos, comp=None):
     return out
 
 
-def estudio_render(pasta, motor, comp=None, trilha=None):
-    """renderiza o filme do estudio e junta com a voz do projeto -> saida/video.mp4"""
+def estudio_render(pasta, motor, comp=None, trilha=None, sfx=None, trocar=False, rascunho=False):
+    """renderiza o filme do estudio e junta com a voz do projeto -> saida/video.mp4
+    rascunho: previa pequena em movimento, com o som -> saida/rascunho.mp4 (nao conta como video final)"""
+    from .render import assinaturas
     motor = _motor(motor)
     pasta = Path(pasta)
     est = pasta_estudio(pasta, motor)
     if not est.exists():
         falhar(f'abra o estudio antes:  nex.py estudio <projeto> {motor}')
     env = ambiente()
-    mudo = est / 'silent.mp4'
+    clipes = preparar_render(pasta, motor, est, env)
+    final = no_projeto(pasta, 'saida/rascunho.mp4' if rascunho else 'saida/video.mp4', escrita=True)
+    pode_gravar(pasta, final, trocar)
+    mudo = no_projeto(pasta, f'estudio/{motor}/silent.mp4', escrita=True)
+    mudo.unlink(missing_ok=True)                 # um render antigo nunca passa por novo
     diga(f'renderizando o filme ({motor}); pode levar alguns minutos ...')
     if motor == 'palito':
         cmd = ['node', str(ESTILOS / 'stick-figure' / 'engine' / 'tools' / 'render.js'), 'video', 'silent.mp4']
     elif motor == 'cartoon3d':
         cmd = ['node', 'render.mjs', 'video', 'silent.mp4', '30']
     elif motor == 'sobmedida':
-        env.setdefault('CHROME', chrome_do_sistema() or '') if not chromium_do_playwright() else None
-        cmd = ['node', str(SOB / 'render.mjs'), 'video', 'silent.mp4', '30']
+        cmd = ['node', str(SOB / 'render.mjs'), 'video', 'silent.mp4', '15' if rascunho else '30', *tamanho(pasta)]
     else:
         if not comp:
             falhar('diga a composicao do Remotion:  --comp <NomeDaComposicao>  (a que voce registrou em src/Root.tsx)')
@@ -376,121 +522,179 @@ def estudio_render(pasta, motor, comp=None, trilha=None):
         env.setdefault('CHROME', chrome_do_sistema() or '')
         if env.get('CHROME'):
             cmd += ['--browser-executable', env['CHROME']]
+    if rascunho and motor == 'sobmedida':                    # menos pixels, menos quadros, sem borrao
+        cmd += ['--largura', str(perfil(pasta)['largura'] // 3), '--borrao', '0']
+    elif rascunho and motor == 'desenho':
+        cmd += ['--scale', '0.3333']
+    cmd += args_de_paginas(motor)
     if motor == 'palito':
         # como o make.sh original: os planos sao renderizados em paralelo e depois colados
         import re
         n = len(re.findall(r'SHOTS\.push', (est / 'web' / 'shots.js').read_text(encoding='utf-8')))
-        trab = max(1, min(int(os.environ.get('WORKERS', os.cpu_count() or 2)), 6, n))
-        shutil.rmtree(est / 'seg', ignore_errors=True)
-        (est / 'seg').mkdir()
+        trab = min(n, paginas(os.environ.get('WORKERS'), min(6, os.cpu_count() or 2)))      # um navegador por grupo de planos
+        no_projeto(pasta, f'estudio/{motor}/seg', escrita=True).mkdir(exist_ok=True)
+        for velho in (est / 'seg').glob('shot_*.mp4'):       # um plano antigo nunca passa por novo
+            velho.unlink()
         procs = []
         for w in range(trab):
             ids = ','.join(str(i) for i in range(w, n, trab))
-            log = open(est / 'seg' / f'log{w}.txt', 'w')
+            log = open(est / 'seg' / f'log{w}.txt', 'wb')
             procs.append(subprocess.Popen(['node', cmd[1], 'segments', ids], cwd=est, env=env, stdout=log, stderr=subprocess.STDOUT))
         for pr in procs:
             pr.wait()
         segs = sorted((est / 'seg').glob('shot_??.mp4'))
         if len(segs) != n:
-            logs = '\n'.join(f.read_text(errors='replace')[-400:] for f in (est / 'seg').glob('log*.txt'))
+            logs = '\n'.join(f.read_text(encoding='utf-8', errors='replace')[-400:] for f in (est / 'seg').glob('log*.txt'))
             falhar(f'{n - len(segs)} plano(s) nao renderizaram. Erros:\n{logs[-1500:]}')
         (est / 'seg' / 'list.txt').write_text(''.join(f"file '{s_.resolve()}'\n" for s_ in segs), encoding='utf-8')
         rodar(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', est / 'seg' / 'list.txt', '-c', 'copy', mudo])
     else:
-        r = subprocess.run(cmd, cwd=est, env=env, capture_output=True, text=True)
+        r = rodar_texto(cmd, cwd=est, env=env)
         if r.returncode != 0 or not mudo.exists():
             falhar('o render falhou:\n' + (r.stdout + r.stderr)[-1500:])
-    vz = pasta / 'audio' / 'voz.wav'
-    som = None
-    if motor == 'sobmedida':
-        _sons_do_formato(pasta, est, env)
-    pronto_mix = pasta / 'saida' / 'mix.wav'
-    if pronto_mix.exists() and (pasta / 'sons.json').exists() and pronto_mix.stat().st_mtime >= (pasta / 'sons.json').stat().st_mtime:
-        som = pronto_mix                                  # mix feito por  nex.py som  (voz + efeitos + trilha)
-    if som is None and motor == 'palito' and vz.exists():           # trilha e efeitos do proprio motor, se as bibliotecas existirem
-        r = subprocess.run([sys.executable, 'audio.py'], cwd=est, capture_output=True, text=True)
-        if r.returncode == 0 and (est / 'audio' / 'mix.wav').exists():
-            som = est / 'audio' / 'mix.wav'
-        else:
-            diga('AVISO: a trilha e os efeitos do motor palito precisam de numpy, scipy e soundfile '
-                 '(pip install numpy scipy soundfile). Sem eles, o video sai so com a voz.')
-    out = pasta / 'saida' / 'video.mp4'
-    out.parent.mkdir(exist_ok=True)
-    if not vz.exists() and som is None:
-        shutil.copy(mudo, out)
-        diga('AVISO: sem voz no projeto; o video saiu mudo.')
-    else:
-        ent = ['-i', mudo, '-i', som or vz]
-        fc = '[1:a]loudnorm=I=-14:TP=-1.5:LRA=9,apad[a]'
-        if trilha:
-            ent += ['-stream_loop', '-1', '-i', trilha]
-            fc = '[1:a]loudnorm=I=-14:TP=-1.5:LRA=9,apad[v];[2:a]volume=0.10[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]'
-        rodar(['ffmpeg', '-v', 'error', '-y', *ent, '-filter_complex', fc, '-map', '0:v', '-map', '[a]',
-               '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p',
-               '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out])
+        avisos_3d(r.stdout)
+    dur = conferir_video(mudo)
+    conferir_duracao(pasta, dur)
+    voz_sha = voz.a_sincronizada(pasta)                                       # de novo: o desenho demora, e e esta voz que entra no video
+    audio, info = som.faixa(pasta, dur, trilha, sfx, clipes=clipes)          # a mesma mixagem da amostra
+    p = perfil(pasta)
+    if rascunho:
+        p = dict(p, largura=p['largura'] // 3, altura=p['altura'] // 3)
+    m = decupagem.info(mudo)
+    if abs(m['largura'] / m['altura'] - p['largura'] / p['altura']) > 0.02:
+        falhar(f'o filme saiu {m["largura"]}x{m["altura"]} e o perfil pede {p["proporcao"]}: ajuste a composicao.')
+    w, h = p['largura'], p['altura']
+    with trocando(pasta, final, trocar) as out:
+        rodar(['ffmpeg', '-v', 'error', '-y', '-i', mudo, '-i', audio, '-map', '0:v:0', '-map', '1:a:0',
+               *cor_comum(f'scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1'),
+               '-c:v', 'libx264', '-crf', '17', *teto_de_taxa(w, h), '-c:a', 'aac', '-b:a', '256k', '-t', f'{dur:.3f}',
+               '-movflags', '+faststart', out])
+        conferir_video(out)
+        lufs, pico = som.medir(out)
+    if not info['voz']:
+        diga('AVISO: sem voz no projeto.')
+    out = final
+    if rascunho:
+        diga(f'previa (rascunho, nao e o video final): {out}')
+        return out
     tp = ler(pasta / 'tempos.json', padrao={})
     gravar(pasta / 'saida' / 'video.render.json', {'video': str(out), 'duracao': round(duracao(out), 2), 'formato': motor,
-                                                  'com_voz': vz.exists(), 'tempos': tp.get('qualidade', '?'), 'avisos': [], 'rascunho': False})
-    diga(f'pronto: {out} ({duracao(out):.1f}s)')
+                                                  'com_voz': bool(voz_sha), 'voz_sha': voz_sha, 'tempos': tp.get('qualidade', '?'), 'avisos': [],
+                                                  'rascunho': False, 'lufs': lufs, 'pico_db': pico, 'vozes': info['vozes'], 'trocas': trocas_da_imagem(pasta, out, tp), **assinaturas(pasta, out)})
+    diga(f'pronto: {out} ({duracao(out):.1f}s, {out.stat().st_size / 1e6:.0f} MB, som em {lufs:.1f} LUFS com pico de {pico:.1f} dB)')
     return out
 
 
-def _sons_do_formato(pasta, est, env):
-    """se o formato declara os efeitos (window.SONS), grava sons.json e faz a mixagem. Um sons.json editado a mao nao e tocado."""
-    from . import som
-    arq = pasta / 'sons.json'
-    marca = pasta / 'saida' / '.sons-auto'
-    if arq.exists() and not marca.exists():
-        if not (pasta / 'saida' / 'mix.wav').exists() or (pasta / 'saida' / 'mix.wav').stat().st_mtime < arq.stat().st_mtime:
-            som.mixar(pasta)
-        return
-    r = subprocess.run(['node', str(SOB / 'render.mjs'), 'sons'], cwd=est, env=env, capture_output=True, text=True)
-    linha = next((l for l in r.stdout.splitlines() if l.startswith('SONS=')), None)
-    if not linha:
-        return
-    ev = json.loads(linha[5:])
-    if not ev:
-        return
-    gravar(arq, ev)
-    marca.parent.mkdir(exist_ok=True)
-    marca.write_text('gerado pelo formato; apague este arquivo para editar o sons.json a mao', encoding='utf-8')
-    try:
-        som.mixar(pasta)
-    except Exception as e:
-        diga(f'AVISO: nao consegui gerar os efeitos sonoros ({e}); o video sai so com a voz.')
+def trocas_da_imagem(pasta, video, tp):
+    """em que instante a imagem ja e a de cada parte, para o `campanha --cortar`: a troca de cena mais perto da primeira fala da
+    parte. Sem troca seca por ali (a cena e continua), a propria fala."""
+    inicio, cortes = {}, decupagem.cortes(video, .2)
+    for b, t in zip(ler(Path(pasta) / 'roteiro.json')['blocos'], tp.get('blocos', [])):
+        inicio.setdefault(b.get('parte'), t['inicio'])
+    antes, out = 0.0, {}
+    for parte, fala in inicio.items():
+        perto = [c for c in cortes if antes < c and fala - 1 <= c <= fala + .6]
+        antes = out[parte] = 0.0 if not out else round(min(perto, key=lambda c: abs(c - fala), default=fala), 3)
+    return out
 
 
-def salvar_formato(pasta, nome):
-    """guarda o estudio sob medida como um formato reutilizavel em formatos/sob-medida/<nome>/"""
+def preparar_render(pasta, motor, est, env):
+    """antes de desenhar: recusa o que o motor nao faz e, no sob medida, confere a duracao. Devolve o som dos clipes."""
+    if motor not in ('desenho', 'sobmedida'):
+        from .render import exigir_vertical
+        exigir_vertical(pasta)
+    voz.a_sincronizada(pasta)
+    if motor != 'sobmedida':
+        return []
+    midia.conferir_corte(pasta, est / 'web')
+    visual, clipes = _eventos_do_formato(pasta, est, env) or (None, [])
+    if visual:
+        conferir_duracao(pasta, visual)
+    return clipes
+
+
+def conferir_duracao(pasta, visual):
+    """imagem e narracao precisam terminar juntas: nada e cortado sem querer"""
+    vz = Path(pasta) / 'audio' / 'voz.wav'
+    if vz.exists() and abs(visual - duracao(vz)) > 1.5:
+        falhar(f'a imagem tem {visual:.1f}s e a narracao {duracao(vz):.1f}s. Ajuste os tempos das cenas (ou rode  estudio-sinc) antes de renderizar.')
+
+
+def _eventos_do_formato(pasta, est, env):
+    """le da pagina a duracao, os clipes com som e o que o formato declara (window.SONS), que vira momentos em
+    eventos.json. Um eventos.json escrito ou editado a mao nao e tocado."""
+    r = rodar_texto(['node', SOB / 'render.mjs', 'sons', *tamanho(pasta)], cwd=est, env=env)
+    if r.returncode != 0:
+        falhar('nao consegui ler as cenas:\n' + (r.stdout + r.stderr)[-800:])
+    lido = dict(l.split('=', 1) for l in r.stdout.splitlines() if l.startswith(('DUR=', 'SONS=', 'CLIPES=')))
+    clipes = [{'arq': no_projeto(pasta, f'estudio/sobmedida/web/midia/{c["id"]}/audio.wav'), 't': c['t'], 'dur': c['dur'], 'ini': c['ini'], 'vel': c['vel']}
+              for c in json.loads(lido.get('CLIPES', '[]'))]
+    arq, marca = pasta / 'eventos.json', pasta / 'saida' / '.eventos-auto'
+    ev = json.loads(lido.get('SONS', '[]'))
+    antigo = ler(pasta / 'sons.json', padrao=[]) and not (pasta / 'saida' / '.sons-auto').exists()
+    nosso = not arq.exists() or (marca.exists() and marca.read_text(encoding='utf-8').strip() == sha(arq))
+    if nosso and not antigo and (ev or arq.exists()):       # lista vazia tambem atualiza o que o motor gerou
+        gravar(arq, [{'t': e['t'], 'o_que_acontece': f'momento declarado pelo formato ({e.get("som", "")})', 'som_sugerido': e.get('som', ''),
+                      'forca': e.get('ganho', 0.5), 'pan': e.get('pan', 0)} for e in sorted(ev, key=lambda e: e['t'])])
+        marca.parent.mkdir(exist_ok=True)
+        marca.write_text(sha(arq), encoding='utf-8')
+    return float(lido['DUR']) if 'DUR' in lido else None, clipes
+
+
+def salvar_formato(pasta, nome, trocar=False):
+    """guarda o estudio sob medida como um formato reutilizavel, na casa do usuario"""
     from .util import slug
     pasta = Path(pasta)
     est = pasta_estudio(pasta, 'sobmedida')
     if not (est / 'web' / 'cenas.js').exists():
         falhar('nao ha estudio sob medida neste projeto. Abra com  nex.py estudio <projeto> sobmedida')
     nome = slug(nome)
-    dest = SALVOS / nome
-    if dest.exists():
-        shutil.rmtree(dest)
-    (dest / 'web').mkdir(parents=True)
-    for f in (est / 'web').glob('*'):
-        if f.is_file() and f.name not in ('words.js', 'roteiro.js'):
-            shutil.copy(f, dest / 'web' / f.name)
-    for sub in ('fonts', 'img'):
-        if (est / 'web' / sub).exists():
-            shutil.copytree(est / 'web' / sub, dest / 'web' / sub)
-    for f in (dest / 'web' / 'fonts').glob('*') if (dest / 'web' / 'fonts').exists() else []:
-        if (RAIZ / 'motor' / 'fontes' / f.name).exists():      # as fontes do motor voltam sozinhas ao abrir o estudio
-            f.unlink()
-    for doc in (pasta / 'referencia' / 'estudo' / 'ESTUDO.md', est / 'FORMATO.md'):
-        if doc.exists():
-            shutil.copy(doc, dest / doc.name)
-    fl = pasta / 'saida' / 'folha-estudio-sobmedida.jpg'
-    if fl.exists():
-        shutil.copy(fl, dest / 'amostra.jpg')
+    final = SALVOS / nome
+    if (DA_SKILL / nome).exists():
+        falhar(f'"{nome}" e o nome de um formato que ja vem pronto. Escolha outro.')
+    if final.exists() and not trocar:
+        falhar(f'o formato "{nome}" ja existe. Use outro nome, ou --trocar para substituir ({final}).')
+    SALVOS.mkdir(parents=True, exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix=f'.{nome}-', dir=SALVOS))     # monta ao lado e so entao troca
+    try:
+        (dest / 'web').mkdir()
+        for f in (est / 'web').glob('*'):
+            if f.is_file() and f.name not in ('words.js', 'roteiro.js', 'base.js'):      # o base.js e sempre o do motor
+                shutil.copy(f, dest / 'web' / f.name)
+        for sub in ('fonts', 'img', 'planos', 'materiais'):
+            if (est / 'web' / sub).exists():
+                shutil.copytree(est / 'web' / sub, dest / 'web' / sub)
+        for f in (dest / 'web' / 'fonts').glob('*') if (dest / 'web' / 'fonts').exists() else []:
+            if (RAIZ / 'motor' / 'fontes' / f.name).exists():      # as fontes do motor voltam sozinhas ao abrir o estudio
+                f.unlink()
+        if not (est / 'ESPECIALISTA.md').exists():
+            diga('AVISO: falta estudio/sobmedida/ESPECIALISTA.md (a ficha do especialista deste estilo, skill nex-edicao).')
+        for doc in (pasta / 'referencia' / 'estudo' / 'ESTUDO.md', est / 'FORMATO.md', est / 'ESPECIALISTA.md'):
+            if doc.exists():
+                shutil.copy(doc, dest / doc.name)
+        fl = pasta / 'saida' / 'folha-estudio-sobmedida.jpg'
+        if fl.exists():
+            shutil.copy(fl, dest / 'amostra.jpg')
+        dest.chmod(0o755)
+        antigo = None
+        if final.exists():
+            antigo = Path(tempfile.mkdtemp(prefix=f'.{nome}-antigo-', dir=SALVOS))
+            final.replace(antigo)
+        dest.replace(final)
+        if antigo:
+            shutil.rmtree(antigo)
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)                # so sobra algo se falhou no meio
+    dest = final
     diga(f'formato salvo: {dest}')
     diga(f'para usar em outro video:  nex.py estudio <projeto> sobmedida --formato {nome}   (as cenas vem como modelo; reescreva o conteudo)')
     return dest
 
 
+def pasta_formato(nome):
+    return SALVOS / nome if (SALVOS / nome / 'web' / 'cenas.js').exists() else DA_SKILL / nome
+
+
 def formatos_salvos():
-    return sorted(p.name for p in SALVOS.glob('*') if (p / 'web' / 'cenas.js').exists()) if SALVOS.exists() else []
+    """os que vem prontos e os que a pessoa salvou"""
+    return sorted({p.name for d in (DA_SKILL, SALVOS) if d.exists() for p in d.glob('*') if (p / 'web' / 'cenas.js').exists() and not p.name.startswith('.')})

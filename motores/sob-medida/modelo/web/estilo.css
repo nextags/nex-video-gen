@@ -9,19 +9,20 @@
   --raio: 28px;
   --fonte-titulo: 'Poppins', system-ui, sans-serif;
   --fonte-texto: 'Poppins', system-ui, sans-serif;
-  --legenda-y: 1345px;          /* centro vertical da legenda */
+  --legenda-y: 70vh;            /* centro vertical da legenda */
   --legenda-tam: 58px;
 }
 @font-face { font-family: 'Poppins'; font-weight: 700; src: url('fonts/Poppins-Bold.ttf'); }
 @font-face { font-family: 'Poppins'; font-weight: 500; src: url('fonts/Poppins-Medium.ttf'); }
 @font-face { font-family: 'Poppins'; font-weight: 400; src: url('fonts/Poppins-Regular.ttf'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--fonte-texto); }
-#palco, .cena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--fonte-texto); }
+#palco, .cena { position: absolute; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
 .cena { visibility: hidden; }
 .cena.ativa { visibility: visible; }
-/* area segura das redes: x 100-980, y 220-1500 */
+/* area segura das redes no 9:16: x 100-980, y 220-1500; nos outros quadros, margem de 6% */
 .area { position: absolute; left: 100px; top: 220px; width: 880px; height: 1280px; }
+@media (min-aspect-ratio: 1/1) { :root { --legenda-y: 88vh; } .area { left: 6vw; top: 6vh; width: 88vw; height: 88vh; } }
 #legenda { position: absolute; left: 0; right: 0; top: var(--legenda-y); transform: translateY(-50%); text-align: center;
   font: 700 var(--legenda-tam)/1.2 var(--fonte-texto); z-index: 50; pointer-events: none; }
 #legenda span { opacity: .55; margin: 0 .14em; }

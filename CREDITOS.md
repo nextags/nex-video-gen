@@ -21,12 +21,16 @@ O nex-video-gen junta, dentro de um processo único, o trabalho de quatro reposi
 | vox-director | https://github.com/Alisa0808/vox-director (Alisa Qian) | MIT | cadência: um corte a cada 4-6 s, dois planos por fala longa |
 | Manim | https://github.com/3b1b/manim (3Blue1Brown LLC) | MIT | animação matemática |
 
-Escrito para este repositório: as onze skills em `skills/` (em português, resumindo e adaptando os métodos acima ao fluxo do /novo-video), o comando `motor/nex.py`, a ponte para os motores (`motor/nexmotor/anim.py`), o motor de texto animado, a cena `clipe`, o motor sob medida (`motores/sob-medida/`), os efeitos sonoros e a mixagem (`motor/nexmotor/som.py`), e os formatos `dialogo-3d` e `nanquim` (`formatos/sob-medida/`): código, personagens, ícones e ilustrações desenhados para este repositório. A estrutura e o ritmo dos dois foram estudados em vídeos de referência; nenhum personagem, mascote, logotipo, texto ou quadro desses vídeos foi copiado.
+Escrito para este repositório: as skills em `skills/` (em português, resumindo e adaptando os métodos acima ao fluxo do /novo-video), o comando `motor/nex.py`, a ponte para os motores (`motor/nexmotor/anim.py`), o motor de texto animado, a cena `clipe`, o motor sob medida (`motores/sob-medida/`), os efeitos sonoros e a mixagem (`motor/nexmotor/som.py`), e os formatos `dialogo-3d` e `nanquim` (`formatos/sob-medida/`): código, personagens, ícones e ilustrações desenhados para este repositório. A estrutura e o ritmo dos dois foram estudados em vídeos de referência; nenhum personagem, mascote, logotipo, texto ou quadro desses vídeos foi copiado.
 
 ## Fontes (em `motor/fontes/`, todas sob SIL Open Font License 1.1)
 
 Anton, Archivo Black, Poppins, Lora e Comic Relief. As licenças estão nos arquivos `OFL-*.txt` da mesma pasta.
 
+Nos estilos sob medida, também sob OFL 1.1, com a licença ao lado de cada fonte: Young Serif e Hanken Grotesk (`formatos/sob-medida/mesa-de-papel/web/fonts/`) e Newsreader (`formatos/sob-medida/linha-acesa/web/fonts/`). As texturas de papel foram geradas por código para este repositório.
+
+Nos estilos de vídeo longo, sob OFL 1.1, com a licença ao lado: Instrument Serif, Inter, Lora e Poppins (`formatos/longo/estudio-claro/fontes/`) e Inter Tight (`formatos/longo/palco-pessoa/web/fontes/`).
+
 ## Ferramentas
 
-Pillow e ffmpeg (texto animado); three.js, GSAP, HyperFrames (HeyGen), Playwright e Remotion (animação), instalados pelo `preparar` e não incluídos aqui. Opcionais: API da ElevenLabs ou da OpenAI para a voz, Kokoro para voz local, faster-whisper para sincronia exata de áudio importado. Nenhuma delas vem neste repositório.
+Pillow e ffmpeg (texto animado); three.js, Rapier (física, Apache-2.0), GSAP, HyperFrames (HeyGen), Playwright e Remotion (animação), instalados pelo `preparar` e não incluídos aqui. A exceção é o estilo `palco-pessoa`, que traz three.js 0.169 e opentype.js 1.3.4 (os dois MIT) em `web/vendor/`, com as licenças. As salas de fundo em `motores/longo/pessoa/cenarios/` são renders próprios; as texturas delas são CC0, do Poly Haven. Opcionais: API da ElevenLabs ou da OpenAI para a voz, Kokoro para voz local, faster-whisper para sincronia exata de áudio importado, Depth Anything V2 Small (Apache-2.0) para a profundidade das fotos e OpenCV para o acabamento da pessoa gravada. Nenhuma delas vem neste repositório.

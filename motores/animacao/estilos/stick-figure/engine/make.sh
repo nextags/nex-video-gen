@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build a stick-figure reel end to end: voice -> word timings -> music + SFX -> picture -> <reel>/<name>.mp4
+# Build a stick-figure reel end to end: voice -> word timings -> picture -> <reel>/<name>.mp4
 #   make.sh <reel-folder> [kokoro | elevenlabs | path/to/voiceover.mp3]
 # Examples:
 #   make.sh ~/reels/pirate                 # reuse the voice already in audio/ (or the free Kokoro take)
 #   make.sh ~/reels/pirate kokoro          # new take in the free built-in voice
 #   make.sh ~/reels/pirate elevenlabs      # new ElevenLabs take (needs ELEVENLABS_API_KEY)
 #   make.sh ~/reels/pirate ~/take.mp3      # your own recording
-#   AUDIO_ONLY=1 make.sh ~/reels/pirate    # remix the sound only (reuses the last picture)
+#   AUDIO_ONLY=1 make.sh ~/reels/pirate    # swap the voice only (reuses the last picture)
 set -euo pipefail
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT="$(cd "$ENGINE/../../../kit" && pwd)"
@@ -33,12 +33,9 @@ ffmpeg -v error -y -i audio/vo.wav -af "silenceremove=start_periods=1:start_thre
 echo "== aligning words to the voice"
 "$PY" "$ENGINE/tools/align.py" audio/vo.wav
 
-echo "== music + sfx mix"
-"$PY" audio.py
-
 if [ "${AUDIO_ONLY:-0}" != "1" ] || [ ! -f silent.mp4 ]; then
   echo "== rendering shots with $WORKERS workers"
-  rm -rf seg; mkdir -p seg
+  mkdir -p seg; rm -f seg/shot_??.mp4 seg/shot_??.part.mp4      # only our own shots: anything else in seg/ is the person's
   N=$(grep -c "SHOTS.push" web/shots.js)
   pids=()
   for ((w = 0; w < WORKERS; w++)); do
@@ -52,7 +49,7 @@ if [ "${AUDIO_ONLY:-0}" != "1" ] || [ ! -f silent.mp4 ]; then
 fi
 
 echo "== final mux"
-ffmpeg -v error -y -i silent.mp4 -i audio/mix.wav -map 0:v -map 1:a -c:v copy \
+ffmpeg -v error -y -i silent.mp4 -i audio/vo.wav -map 0:v -map 1:a -c:v copy \
   -af "alimiter=limit=0.8:attack=2:release=60,loudnorm=I=-14:TP=-1.5:LRA=9" \
   -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "$NAME.part.mp4"
 mv "$NAME.part.mp4" "$NAME.mp4"

@@ -5,7 +5,7 @@ const NEX = (() => {
   const cenas = [];
   const palco = () => document.getElementById('palco');
   const W = window.WORDS || [];
-  let opcoes = { legenda: true, porTrecho: 3, maxLetras: 16 };
+  let opcoes = { legenda: false, porTrecho: 3, maxLetras: 16 };
 
   // registra uma cena: monta(raiz, tl, ctx) cria os elementos em `raiz` e as animacoes em `tl` (segundos da cena)
   function cena(id, inicio, fim, monta) { cenas.push({ id, inicio, fim, monta }); }
@@ -31,12 +31,14 @@ const NEX = (() => {
     return out;
   }
   let TR = [];
+  const porQuadro = [];                                   // kit: funcoes chamadas a cada quadro, depois das cenas
+  const aoQuadro = f => porQuadro.push(f);
 
   function legenda(t) {
     const box = document.getElementById('legenda');
     if (!opcoes.legenda) { box.innerHTML = ''; return; }
-    const tr = TR.find(x => x[0].s - 0.05 <= t && t < x[x.length - 1].e + 0.22);
-    if (!tr) { box.innerHTML = ''; return; }
+    const tr = [...TR].reverse().find(x => x[0].s - 0.05 <= t);      // o grupo mais novo ja comecado
+    if (!tr || t >= tr[tr.length - 1].e + 0.22) { box.innerHTML = ''; return; }
     box.innerHTML = tr.map(w => `<span class="${t >= w.s - 0.03 ? (t < w.e + 0.05 ? 'agora' : 'dita') : ''}">${NEX.textoLegenda(w.w)}</span>`).join('');
   }
 
@@ -45,6 +47,7 @@ const NEX = (() => {
     for (const c of cenas) {
       c.raiz = el('section', 'cena', null, palco()); c.raiz.id = 'cena-' + c.id;
       c.tl = gsap.timeline({ paused: true });
+      c.raiz.dataset.inicio = c.inicio; c.raiz.dataset.fim = c.fim;
       c.monta(c.raiz, c.tl, { dur: c.fim - c.inicio, inicio: c.inicio, rel: s => Math.max(0, s - c.inicio) });
     }
     TR = trechos();
@@ -56,10 +59,12 @@ const NEX = (() => {
         c.raiz.classList.toggle('ativa', ativa);
         if (ativa) { c.tl.time(Math.max(0, t - c.inicio), false); if (c.quadro) c.quadro(t - c.inicio, t); }
       }
+      for (const f of porQuadro) f(t);
       legenda(t);
     };
     window.renderAt(0);
   }
 
-  return { cena, quando, el, pronto, opcoes: o => Object.assign(opcoes, o), textoLegenda: w => w, cenas };
+  // o quadro do projeto: 1080x1920, 1920x1080 ou 1080x1080
+  return { W: window.innerWidth, H: window.innerHeight, cena, quando, el, pronto, aoQuadro, opcoes: o => Object.assign(opcoes, o), textoLegenda: w => w, cenas };
 })();

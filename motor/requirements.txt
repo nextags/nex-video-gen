@@ -1,6 +1,10 @@
 # obrigatorio
 pillow>=9.2
 # opcionais (descomente o que for usar)
-# faster-whisper     # sincronia exata de audio importado
+# numpy              # pessoa gravada, video longo, efeitos sonoros e musica
+# faster-whisper     # tempo exato de cada palavra de um audio gravado e conferencia do que a voz disse
 # kokoro-onnx        # voz local gratuita (veja docs/voz-local.md)
-# soundfile
+# soundfile          # voz local e musica
+# scipy librosa      # edicao no tempo da musica (nex-musica), junto com numpy e soundfile
+# onnxruntime        # recortar a pessoa do fundo fora do Mac
+# opencv-python-headless  # pessoa na sala: borda limpa, luz de contorno e mao da cor do rosto

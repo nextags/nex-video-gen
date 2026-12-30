@@ -1,0 +1,4 @@
+{
+  "temas": {"explica": {"fundo": "#1c1713", "texto": "#ffffff", "destaque": "#ffb454", "funcao": "explica"}},
+  "movimento": {"parado_max": 6}
+}

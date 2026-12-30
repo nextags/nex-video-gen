@@ -32,7 +32,6 @@ Você precisa de: um computador, o **Claude Code**, o **Node** e o **ffmpeg**.
 | `templates/dumont3d/` | O desenho 3D do Santos Dumont: bonecos 3D com cotovelo e joelho, aeroporto, Paris 1906, 14-Bis, câmera |
 | `references/3d/` | Fotos do 3D: o erro de manequim, o resultado consertado, o aeroporto e o 14-Bis |
 | `templates/projeto/` | Um projeto Remotion pronto pra rodar (`package.json`, `src/index.ts`, `src/Root.tsx`, script de fotos) |
-| `templates/audio/` | Os sons e a música feitos por código, com a mixagem |
 | `templates/scripts/` | Ajudantes: fotos de conferência, comparação lado a lado, conferência quadro a quadro |
 | `references/STYLE_BIBLE.md` | O livro de regras do estilo: a fórmula da história e do visual, medida em 20 shorts |
 | `references/reports/` | Os 7 relatórios de medição: movimento, profundidade, textura, bonecos, luz, contorno e cor |

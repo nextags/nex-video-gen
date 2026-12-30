@@ -23,17 +23,14 @@ Exemplos prontos:
   Paris 1906 → de volta ao balcão. Fotos em `references/3d/`.
 - Estudo do estilo: `references/` (STYLE_BIBLE.md, reports/*.md, frames/, sheets/).
 
-As referências são material de estudo.
-- Nunca publique nem envie os vídeos de referência.
-- Nunca copie roteiro, bonecos ou cenas deles. História, bonecos e voz são sempre do usuário.
-- Nunca diga o nome do canal de referência na narração ou na descrição.
+Os vídeos de estudo daqui servem de régua. Materiais: `skills/nex-referencia/references/materiais.md`.
 
 Regras padrão (o usuário pode mudar):
 - Sem legenda nem etiqueta dentro do desenho.
 - Português do Brasil.
 - Voz num tom só, firme e rápida.
 - Piadas são fatos reais pesquisados.
-- Mixagem: música +3 dB, efeitos -6 dB, voz intocada.
+- Mixagem: feita pelo motor, com a voz na frente.
 - Final vertical 2K: 1440x2560 (`--scale 1.3333`).
 - Salvar depois de cada etapa.
 
@@ -86,10 +83,9 @@ Regras padrão (o usuário pode mudar):
    - Todo parâmetro em pixel escala com a altura de saída / 1920.
    - Use o `EffectComposer` do próprio `postprocessing` montado à mão (veja "Consertos"), nunca o `<EffectComposer>` do
      `@react-three/postprocessing`.
-8. **Som** (`templates/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py).
-   - Tabela de eventos → efeitos sintetizados + trilha original abaixando sob a voz.
-   - Saída: mix.wav (48 kHz, duração exata), stems e cues.md.
-   - Trave os tempos da imagem antes de fazer o som. Mudou o tempo depois, refaça o som.
+8. **Som**: nenhum som é gerado por código. O filme sai com a voz e, se houver, uma trilha de arquivo licenciada
+   (`nex.py estudio-render <projeto> desenho --trilha musica.mp3`). Os momentos que pedem efeito vão para o
+   `eventos.json` do projeto; efeito só de arquivo da biblioteca de sons e só com `--sfx`.
 9. **Conferência do visual.** `node scripts/bridge-stills.mjs out/<nome>/x_ 100,400 0.5` (use `COMP=<Composição>`).
    - Compare lado a lado com os quadros de referência: `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
    - Confira foto por foto: câmera dentro de parede, boneco cortado na borda, boneco sumido, cor errada.

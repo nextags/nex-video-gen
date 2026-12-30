@@ -1,0 +1,10 @@
+{
+  "fps": 30, "largura": 1920, "altura": 1080,
+  "cenas": [
+    {"id": "abertura", "tipo": "titulo", "de": 0, "ate": 120, "tema": "explica", "capitulo": "Abertura",
+     "dados": {"titulo": "Cena da biblioteca", "linha": "vinda de TIPOS['titulo']"},
+     "fica": ["medidor"], "transicao": {"tipo": "dissolve", "quadros": 12}},
+    {"id": "demo", "tipo": "demo", "de": 120, "ate": 270, "tema": "capitulo", "capitulo": "Continuação",
+     "dados": {"titulo": "Cena só deste vídeo"}}
+  ]
+}

@@ -1,6 +1,6 @@
 # Referências de vídeo
 
-Onde ver, em movimento, o que cada motor faz. Use para escolher o formato e como régua de qualidade (a skill nex-direcao pede uma obra de referência antes de qualquer cena).
+Onde ver, em movimento, o que cada motor faz. Use para escolher o formato e como régua de qualidade.
 
 ## Motores incluídos
 
@@ -11,7 +11,7 @@ Onde ver, em movimento, o que cada motor faz. Use para escolher o formato e como
 | Texto animado (nex) | impacto, limpo, editorial, neon, caderno, pop | `formatos/galeria.jpg` e `docs/img/demo-texto.mp4` |
 | Diálogo 3D (nex) | `dialogo-3d`: a pessoa pergunta, a IA responde | `docs/img/dialogo-3d.jpg` e `docs/img/demo-dialogo.mp4` |
 | Nanquim (nex) | `nanquim`: história em tinta com letras animadas | `docs/img/nanquim.jpg` e `docs/img/demo-nanquim.mp4` |
-| Sob medida (nex) | painel-escuro e os que você recriar | `docs/img/sob-medida-amostra.jpg` e `docs/img/demo-sob-medida.mp4` |
+| Sob medida (nex) | mesa-de-papel, linha-acesa, painel-escuro e os que você recriar | `docs/img/sob-medida-amostra.jpg` e `docs/img/demo-sob-medida.mp4` |
 
 ## Motores extras (instalados sob demanda)
 
@@ -30,4 +30,4 @@ Onde ver, em movimento, o que cada motor faz. Use para escolher o formato e como
 - **Para copiar só as cores e o clima** num formato de texto: anexe na pergunta do formato.
 - **Para recriar o formato inteiro** (layout, componentes, ritmo): anexe na pergunta do formato; se nada do catálogo servir, a skill nex-recriar estuda, constrói, compara lado a lado e salva o formato.
 
-Em todos os casos: aproveita-se estrutura, estilo e ritmo. Personagens, marcas, rostos, músicas e textos de outra pessoa não são copiados.
+A referência é seguida de perto, com os materiais de [materiais.md](../skills/nex-referencia/references/materiais.md).

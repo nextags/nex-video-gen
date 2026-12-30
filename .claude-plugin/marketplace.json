@@ -4,12 +4,12 @@
     "name": "NexTags",
     "url": "https://github.com/nextags"
   },
-  "description": "Skills para gerar vídeos verticais completos com o Claude.",
+  "description": "Skills para fazer vídeos completos com o Claude, do pedido ao MP4.",
   "plugins": [
     {
       "name": "nex-video-gen",
       "source": "./",
-      "description": "Skills e motores de animação: /novo-video leva do briefing ao MP4 e às variações."
+      "description": "Digite /novo-video e escreva o que quer: vídeo curto, vídeo longo de YouTube, muitos anúncios, pessoa gravada ou edit com música."
     }
   ]
 }

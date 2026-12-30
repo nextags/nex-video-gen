@@ -1,0 +1,4 @@
+{
+  "fps": 30, "largura": 1920, "altura": 1080,
+  "cenas": [{"id": "panela", "tipo": "panela", "de": 0, "ate": 120, "tema": "explica", "capitulo": "Abertura"}]
+}

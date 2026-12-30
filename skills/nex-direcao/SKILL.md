@@ -1,131 +1,68 @@
 ---
 name: nex-direcao
-description: Dirige um vídeo de animação antes de qualquer cena ser escrita, produzindo o tratamento (obra de referência, três estruturas candidatas, lista de planos com enquadramento e movimento de câmera, mapa de deixas, tabela de som, desenho da legenda), a prova do visual em um quadro, e a revisão final por um crítico que não viu a produção. Use entre o roteiro e o vídeo nos formatos de estúdio, sob medida e motores extras do nex-video-gen, e quando o usuário pedir "dirige esse vídeo", "tratamento", "storyboard", "lista de planos", "desenho de som", "deixa o vídeo com cara de profissional" ou reclamar que o vídeo está "parado", "sem ritmo" ou "com cara de slide".
+description: Dirige um vídeo antes de qualquer cena ser escrita, decidindo o que acontece, onde e como uma imagem vira a outra; depois da voz, conduz o mapa, o rascunho em movimento, a amostra de 5 a 7 s para aprovar e a revisão por um crítico que não viu a produção. Use antes do formato e do roteiro e entre a voz e o vídeo do nex-video-gen, e quando o usuário pedir "dirige esse vídeo", "tratamento", "storyboard", "lista de planos", "desenho de som", "deixa o vídeo com cara de profissional" ou reclamar que o vídeo está "parado", "sem ritmo" ou "com cara de slide".
 ---
 
 # nex-direcao
 
 ```
- roteiro aprovado
-      │
-      ▼
- 1. OBRA DE REFERÊNCIA ── o que aprender · o que NÃO levar
- 2. TRÊS ESTRUTURAS ───── escolhe uma e diz por quê
- 3. LISTA DE PLANOS ───── enquadramento · ângulo · movimento · duração · POR QUÊ
- 4. MAPA DE DEIXAS ────── em que palavra cai cada corte, ação, som e legenda
- 5. TABELA DE SOM ─────── ambiente · efeitos por ação · estado da música · 2 silêncios
- 6. LEGENDA E TÍTULOS ─── a letra faz parte do estilo
-      │
-      ▼  TRATAMENTO.md
- 7. PROVA DO VISUAL ───── UM quadro, o mais difícil, com o código de verdade ─► usuário aprova
-      │
-      ▼  (produção: skill nex-video)
- 8. REVISÃO ───────────── folhas de contato · tiras de 0,2 s · crítico novo · UMA rodada de consertos
+pedido e referência → ângulo → CENA → formato e motor → roteiro escrito com a imagem → voz
+→ rascunho em movimento → amostra aprovada → produção → revisão
 ```
 
-Você é o diretor, não uma demonstração de tecnologia. Um filme é julgado nesta ordem: **som, ritmo, câmera, direção** (atuação, encenação, arco). Quadro bonito é só o ponto de partida. Esta skill existe porque um roteiro bom animado sem direção vira slide com movimento.
+A seção 1 vem antes do formato e do roteiro; as outras, depois da voz. `nex` é `python3 "<pasta base desta skill>/scripts/nex.py"`.
 
-## Primeiro uso
+## 1. A cena (trabalho seu, sem pergunta ao usuário)
+
+Leia inteira **`references/cena.md`**, a única página de princípios de imagem, e grave as oito decisões em `<projeto>/CENA.md`, em até uma página.
+
+- **Assunto de fato:** confira numa fonte antes de inventar a imagem.
+- **Com referência:** parta da lógica dela (o que acontece, o que carrega, como uma imagem vira a outra) e mantenha o estilo pedido.
+- **Orientação:** cores, letras e estilo são os de `orientacao`, no `brief.json`; está vazia, volte à **nex-briefing**, item 6. Conflito com a sua ideia? Muda a ideia.
+- **Formato pronto já escolhido:** leia o `FORMATO.md` dele, adapte a cena e diga em uma linha o que se perde.
+- **Exemplo de motor ou formato ensina técnica.** O enredo, os objetos e a cena dele ficam lá.
+
+Depois escolha o formato que serve à cena (**nex-briefing**, item 7). O rascunho confirma: se não couber, troque o formato, não a cena.
+
+O usuário vê a cena em três linhas simples, junto dos hooks: o que acontece, onde, como termina. Uma quarta diz a cara: cores, letra, estilo e de onde vieram.
+
+**A cena pede lugar, luz e matéria de verdade?** Use o kit de cena 3D (`nex estudio <projeto> cena3d`) e leia só `motores/cena3d/LEIA.md`, na raiz do repositório. Abra os exemplos dele antes de escrever o primeiro plano.
+
+## 2. O mapa (`<projeto>/EDICAO.md`)
+
+Uma linha por **passagem**, que pode atravessar várias frases: tempo · **o que muda, por causa de quê, e o que fica** · onde está o olho no fim · como vira a próxima · arquivos e som. Prenda à palavra falada só a virada; o resto da ação começa antes e termina depois. Exemplo preenchido: `../nex-edicao/references/mapa-exemplo.md` (consulta).
+
+**Som:** só arquivo real, pouco, com motivo; a maioria das ações fica muda. Momentos em `<projeto>/eventos.json`: `[{"t": 3.1, "o_que_acontece": "a porta bate", "som_sugerido": "madeira seca", "forca": "media"}]`. O lugar também soa: chuva, rua, sala. Onde achar gravação livre e como ela entra: `../nex-edicao/SKILL.md`, "Som".
+
+## 3. Rascunho em movimento (interno)
+
+O filme inteiro com a voz e formas simples, nos lugares e tempos de verdade, para acertar cortes e revelações antes do acabamento.
 
 ```bash
-NEX="python3 <pasta base desta skill>/scripts/nex.py"
-$NEX status <projeto>          # roteiro aprovado; idealmente voz e tempos prontos
-$NEX sons                      # os efeitos sonoros disponíveis
+nex estudio-render <projeto> <motor> --rascunho    # estúdio e sob medida, o filme inteiro
+nex render <projeto> --rascunho                    # texto animado
+node <raiz do repositório>/motores/cena3d/cena3d.mjs conferir <projeto>/estudio/sobmedida/web    # cena 3D, antes do rascunho: peça cortada, estourada ou no escuro
+ffmpeg -i <mp4> -vf "fps=8,scale=216:-1,tile=8x5" <projeto>/saida/tira-%02d.jpg    # tiras, 5 s por folha
 ```
 
-O tratamento vai em `<projeto>/TRATAMENTO.md`. Modelo comentado e exemplo preenchido: `references/tratamento.md`. Regras de ofício com números: `references/oficio.md`. Barra de qualidade para conferir as fotos (personagens, ritmo, câmera, transições, b-roll, lettering, efeitos, som): `../nex-video/references/qualidade.md`. Nos formatos prontos `dialogo-3d` e `nanquim` o tratamento é curto: a direção já está no formato, e o seu trabalho é conferir o roteiro contra essa barra.
+Passe nas tiras a lista "Reprove você mesmo" de `cena.md` e refaça até passar. O rascunho não vai para o usuário.
 
-## 1. Obra de referência
+## 4. Amostra de 5 a 7 segundos (o usuário aprova)
 
-Antes de escrever, escolha uma ou duas obras (filme, abertura, jogo, anúncio) que sejam a régua para ESTE estilo e ESTE assunto. Se o usuário mandou um vídeo de referência, ele é a régua. Escreva:
+O trecho que mais prova o resultado, com acabamento final: voz e, havendo arquivo real, música e sons. Tiras e lista de novo antes de mostrar.
 
-- **O que aprender:** composição, ritmo de corte, gramática de câmera, lógica de cor, estrutura da trilha.
-- **O que não levar:** personagens, desenhos, melodias, planos específicos, logotipos, fontes.
+```bash
+nex amostra <projeto> [motor] --de 0 --ate 6 [--trilha musica.mp3] [--sfx]    # filme de fora do motor, já com o som: --arquivo filme.mp4
+nex aprovar <projeto> amostra                       # só depois do "avançar"
+nex aprovar <projeto> amostra --nao "o que pediu"
+```
 
-A referência levanta a qualidade mais do que qualquer regra abaixo.
+Envie o MP4 e pergunte: **avançar, ajustar ou ver outro caminho visual**. Sem amostra aprovada o motor não renderiza o vídeo inteiro. Vídeo longo: liste `tipos_de_cena` no `perfil` do `brief.json` e aprove uma de cada (`--tipo`).
 
-## 2. Três estruturas
+## 5. Produção e revisão, até 3 rodadas
 
-Escreva três formas possíveis em poucas linhas cada (uma jornada só; antes e depois; contagem regressiva; lista que vira; pergunta e resposta; um dia na vida) e escolha uma dizendo por quê. A primeira ideia que vem para um estilo costuma ser o clichê dele.
+Produza com a **nex-video**, uma passagem de cada vez, sem cair abaixo da amostra. No vídeo pronto: `nex qa <projeto>`, tiras do filme inteiro e a mesma lista. Ponha três quadros ao lado da `orientacao`: cor, letra ou estilo que não está nela sai.
 
-Toda estrutura respeita: **um assunto, um objetivo, uma virada**; gancho nos 3 primeiros segundos; **um final que ecoa o começo**; e **um movimento que só este meio faz** (a dobra que vira transição, o cartão que vira tela, a peça que encaixa), posto no pico emocional.
+Quem produziu não julga. Com subagente (se o usuário aceitar), entregue as tiras a quem não viu a produção; com referência, a `saida/amostra-N-cego.jpg`, sem dizer qual é a nossa. Sem subagente, avalie como filme de outra pessoa. Cada problema: **segundo · o que se vê · o prejuízo · a correção**.
 
-## 3. Lista de planos
-
-Para cada plano: **enquadramento** (aberto, inteiro, médio, close, detalhe), **ângulo**, **movimento de câmera** (aproximar, afastar, panorâmica, travelling, grua, zoom, foco que troca), **duração** e o **porquê**. Metas:
-
-- Pelo menos **quatro movimentos de câmera diferentes** no filme e mudança real de enquadramento entre planos vizinhos.
-- **Um plano-assinatura** que a pessoa lembra (um plano contínuo, uma revelação de escala, uma transição feita do próprio meio).
-- **Transições dentro do meio**, numa gramática só. Fade e corte seco por padrão são preguiça.
-- No momento-chave o assunto ocupa **pelo menos um terço da altura** do quadro, com silhueta legível.
-- Planos de 2 a 6 s; nenhum acima de ~7 s. Fala longa = dois planos (um aberto, um detalhe), com a voz contínua por cima do corte.
-
-## 4. Mapa de deixas
-
-Uma tabela com o segundo exato (tirado dos tempos da voz, no `PLANO.md`) de cada corte, ação-chave, efeito sonoro e entrada de texto. A imagem obedece a essa grade; nada é "mais ou menos ali".
-
-- **Varie o passo:** alterne rápido e lento, tenha UMA aceleração ou desaceleração clara e UM respiro (plano longo ou pausa). Filme de velocidade uniforme fracassou.
-- Uma ação, um som, um corte; mas não corte em toda batida. Deixe tempo para ver.
-- **Tempo de leitura:** texto fica parado na tela, depois de entrar, por pelo menos (letras ÷ 15 + 1,5) s; legenda nunca menos que a fala + 0,6 s; cartela de título, 4 s. Rápido se faz com menos palavras por tela, não cortando antes de a pessoa ler.
-- Falha e piada precisam de tempo para serem entendidas.
-
-## 5. Tabela de som
-
-Para cada seção: o **ambiente** (sala, rua, vento), os **efeitos** amarrados às ações e o **estado da música**. Regras:
-
-- **Toda ação visível tem som**, do material certo (papel, madeira, metal e vidro soam diferente).
-- **Três camadas:** ambiente, efeitos, música. A música abaixa sob a voz e sob os efeitos-chave.
-- **Pelo menos dois silêncios de verdade**, antes da virada ou do pico. O primeiro som depois do silêncio é um dos mais importantes do filme.
-- **Som como transição** ao menos duas vezes: o som da cena seguinte entra antes do corte, ou o da anterior atravessa o corte.
-- Nada de "piano e cordas" genérico: a trilha usa os timbres do estilo.
-
-Na prática: a tabela vira `<projeto>/sons.json` (`[{"t": 3.72, "som": "pop", "ganho": 0.5, "pan": -0.3}]`), e `$NEX som <projeto> [--trilha arquivo]` gera a mixagem com voz, efeitos e trilha em −14 LUFS. Trilha só de arquivo que o usuário tenha direito de usar.
-
-## 6. Legenda e títulos
-
-A letra faz parte do estilo: família, peso, caixa, onde fica, quantas palavras por vez, como marca a palavra dita, como entra. Nunca cobre o assunto. Se o vídeo tem legenda, exporte também o `.srt` (`$NEX srt <projeto>`).
-
-## 7. Prova do visual: um quadro
-
-Antes de produzir o filme, renderize **UM quadro, o mais difícil**, com o código de verdade (não um esboço). Com personagem: uma folha de modelo (frente, lado, 3-4 expressões, 2-3 poses). Critique por escrito contra a referência e mostre ao usuário. **Uma aprovação aqui** vale mais do que dez ajustes depois. Depois dela, construa o filme inteiro sem parar para perguntar.
-
-## 8. Revisão antes de entregar
-
-1. **Folhas de contato:** um quadro a cada 1-2 s, duas passadas completas.
-2. **Tiras de 0,2 s** nas ações-chave (mão que entrega, queda, impacto): `$NEX estudio-fotos <projeto> <motor> 3.0-4.0`.
-3. **No arquivo final:** `$NEX qa <projeto>` (volume, tela preta, tela parada).
-4. **Um crítico novo.** Se a sessão tiver subagentes e o usuário concordar em usá-los, peça a um agente que NÃO viu a produção para assistir às folhas e devolver problemas em ordem de gravidade, com o segundo de cada um. Sem subagente, faça você a crítica por escrito seguindo `references/oficio.md`, item por item, como se o filme fosse de outra pessoa.
-5. **Uma rodada de consertos.** Conserte tudo o que a revisão achou de uma vez, confira de novo, entregue. O que sobrar de grande, diga ao usuário em uma linha.
-
-Diga na entrega o que você conferiu e o que não tem como conferir (você não ouve o áudio: peça ao usuário para ouvir uma vez com som).
-
-## As falhas mais comuns
-
-| Falha | Conserto |
-|---|---|
-| assunto pequeno, longe ou colado na borda | aproxime; um terço da altura no momento-chave |
-| escuro demais ou cor sobre a mesma cor | contraste; confira no tamanho de celular |
-| legenda cobrindo o assunto | suba o assunto ou mova a legenda |
-| piada ou falha rápida demais | segure meio segundo a mais |
-| quadro vazio na transição | a transição é desenhada, não um buraco |
-| personagem que desliza em vez de atuar | antecipação, ação, acompanhamento em todo gesto |
-| pose que troca de uma vez | interpole com curva; nunca troque pose dentro de um `if` |
-| "ar morto" | algo muda visivelmente a cada segundo |
-| elementos que só aparecem em fade | faça entrar do jeito do meio: encaixar, cair, desenhar-se |
-| o mesmo personagem diferente de plano para plano | uma função só desenha o personagem |
-| filme igual à demonstração do motor | pelo menos 4 de 6 diferentes: estrutura, abertura, plano-assinatura, caminho da câmera, forma da trilha, final |
-
-## Linhas vermelhas
-
-- Referência ensina gramática. Não se copiam personagens, desenhos, melodias, planos, logotipos ou fontes.
-- Obras, jogos, marcas, mascotes e pessoas reais não entram no filme, a não ser que sejam do usuário ou ele tenha o direito de usar. Senão, desenhe um equivalente fictício.
-- Material do usuário (logo, foto, filmagem) entra quando ele diz que tem o direito.
-- Mapas: sem fronteiras, a menos que o filme seja sobre elas.
-
-## Checklist
-
-- [ ] `TRATAMENTO.md` com as seis partes.
-- [ ] Quatro movimentos de câmera, um plano-assinatura, uma virada, um final que ecoa.
-- [ ] Toda ação com som; dois silêncios; `sons.json` escrito.
-- [ ] Um quadro de prova aprovado pelo usuário antes da produção.
-- [ ] Folhas, tiras e QA conferidos; uma rodada de consertos feita.
+Na entrega, diga o que não pôde conferir. Você não ouve: peça ao usuário para assistir uma vez com som. Pessoa real aparece como ela é, sem fala ou ato alterado.

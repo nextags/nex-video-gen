@@ -1,0 +1,8 @@
+[
+  {"id": "p1", "texto": "Esta", "de": 0.3, "ate": 0.6}, {"id": "p2", "texto": "é", "de": 0.6, "ate": 0.75},
+  {"id": "p3", "texto": "a", "de": 0.75, "ate": 0.85}, {"id": "p4", "texto": "abertura,", "de": 0.85, "ate": 1.5},
+  {"id": "p5", "texto": "com", "de": 1.6, "ate": 1.8}, {"id": "p6", "texto": "um", "de": 1.8, "ate": 1.95},
+  {"id": "p7", "texto": "medidor.", "de": 1.95, "ate": 2.6},
+  {"id": "p8", "texto": "Agora", "de": 4.6, "ate": 5.0}, {"id": "p9", "texto": "ele", "de": 5.0, "ate": 5.4},
+  {"id": "p10", "texto": "enche.", "de": 5.4, "ate": 6.1}
+]

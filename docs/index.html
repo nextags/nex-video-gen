@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nex-video-gen: vídeos completos com o Claude</title>
-<meta name="description" content="Skills para o Claude que levam um vídeo vertical do briefing ao MP4: roteiro em hook, body e CTA, voz com custo à vista, animação em three.js e variações.">
+<meta name="description" content="Skills para o Claude que fazem vídeo do pedido ao MP4: curto, longo para YouTube, muitos anúncios, pessoa gravada e edit com música.">
 <style>
 :root { --tinta:#14110f; --papel:#f6f1e7; --creme:#ebe3d3; --laranja:#e8612c; --verde:#1f7a55; --cinza:#6d665c; --linha:#d6ccb9; --escuro:#191512; }
 * { box-sizing:border-box; margin:0; padding:0; }
@@ -65,14 +65,14 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
 <body>
 <header><div class="faixa">
   <a class="marca" href="#">nex<b>-video-</b>gen</a>
-  <nav><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
+  <nav><a href="#pedidos">O que pedir</a><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
 </div></header>
 
 <div class="faixa heroi">
   <div>
     <span class="selo">Skills para o Claude · gratuito</span>
     <h1>Digite <em>/novo-video</em>.<br>Saia com o MP4.</h1>
-    <p class="sub">Onze skills e um conjunto de motores de animação que levam um vídeo vertical do briefing ao arquivo final: roteiro em hook, body e CTA, voz com o custo à vista, animação em código e variações que só refazem o que mudou.</p>
+    <p class="sub">Escreva o vídeo que você quer em uma frase. O Claude pensa a cena, escreve o texto, cuida da voz, mostra uma amostra de poucos segundos e, com o seu ok, faz o vídeo inteiro.</p>
     <div class="botoes">
       <a class="botao cheio" href="#instalar">Instalar</a>
       <a class="botao" href="https://github.com/nextags/nex-video-gen">Ver no GitHub</a>
@@ -85,29 +85,46 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
   </div>
 </div>
 
+<section id="pedidos"><div class="faixa">
+  <h2>O que dá para pedir</h2>
+  <p class="lide">Fale do seu jeito. O caminho certo é escolhido pelo pedido.</p>
+  <table>
+    <tr><th>Você diz</th><th>Sai</th></tr>
+    <tr><td>"faz um vídeo sobre..."</td><td>Vídeo vertical curto, animado ou com texto, para Reels, TikTok e Shorts.</td></tr>
+    <tr><td>"edita essa gravação"</td><td>A pessoa falando, com cortes, voz e cor corrigidas e, se for o caso, um fundo novo.</td></tr>
+    <tr><td>"um vídeo de 10 minutos"</td><td>Vídeo longo para YouTube, com legenda, capítulos, título, descrição e cortes.</td></tr>
+    <tr><td>"no estilo desse canal"</td><td>Cores, letras e ritmo guardados, para todo vídeo novo sair com a mesma cara.</td></tr>
+    <tr><td>"não gravei a tela"</td><td>A tela do aplicativo recriada, com cursor, digitação e zoom.</td></tr>
+    <tr><td>"50 aberturas para testar"</td><td>Dezenas ou centenas de anúncios montados com poucas peças.</td></tr>
+    <tr><td>"um edit com essa música"</td><td>Cortes e impactos no tempo da faixa.</td></tr>
+    <tr><td>"igual a esse vídeo"</td><td>O formato da referência recriado, com o seu conteúdo.</td></tr>
+  </table>
+</div></section>
+
 <section id="fluxo"><div class="faixa">
   <h2>Como funciona</h2>
-  <p class="lide">Você responde uma pergunta por vez, sempre com dois ou três exemplos prontos para escolher. O Claude cuida da ordem e não avança sem o seu ok onde errar custa caro.</p>
+  <p class="lide">O Claude pergunta só o que o pedido não disse, e para onde errar custa caro: no texto, no gasto e na amostra.</p>
   <ol class="fluxo">
-    <li><h3>Do zero ou com referência</h3><p>Comece de uma ideia nova ou mande um vídeo e marque o que aproveitar: produto, nicho, persona, ângulo, formato, hook, body, CTA.</p></li>
-    <li><h3>Briefing</h3><p>Oito decisões pequenas. O formato você escolhe vendo imagens, ou anexa um vídeo para recriar o estilo.</p></li>
-    <li><h3>Roteiro</h3><p>Hook, body e CTA separados, revisados em quatro passes. Você lê e aprova antes de qualquer gasto.</p></li>
-    <li><h3>Áudio</h3><p>Tabela de opções com o custo de cada uma: API, colar o texto na ElevenLabs ou gravar você mesmo.</p></li>
-    <li><h3>Direção</h3><p>Nos vídeos de animação: lista de planos, mapa de deixas, tabela de som e um quadro de prova para você aprovar.</p></li>
-    <li><h3>Vídeo</h3><p>Fotos de conferência, render em 1080x1920, efeitos sonoros e checagem automática do arquivo.</p></li>
-    <li><h3>Finalização</h3><p>Finalizar, ajustar ou criar variações de hook, body, CTA, formato, nicho ou persona.</p></li>
+    <li><h3>Pedido</h3><p>Uma frase basta. Se tiver um vídeo de que gosta, mande junto.</p></li>
+    <li><h3>Cena</h3><p>Antes do formato e do texto, o Claude decide o que acontece na tela e como uma imagem vira a outra.</p></li>
+    <li><h3>Texto</h3><p>Cinco aberturas para escolher e duas versões do resto. Você aprova antes de qualquer gasto.</p></li>
+    <li><h3>Voz</h3><p>Uma tabela com o custo de cada opção: gerar, colar o texto em um site de voz ou gravar você mesmo.</p></li>
+    <li><h3>Amostra</h3><p>De 5 a 7 segundos com o acabamento final. Avançar, ajustar ou ver outro caminho.</p></li>
+    <li><h3>Vídeo</h3><p>O filme inteiro, revisado em movimento e com o arquivo conferido.</p></li>
+    <li><h3>Depois</h3><p>Terminar, ajustar ou criar variações refazendo só o que mudou.</p></li>
   </ol>
 </div></section>
 
 <section id="formatos"><div class="faixa">
   <h2>Formatos</h2>
-  <p class="lide">Seis famílias, todas alimentadas pelo mesmo roteiro, pela mesma voz e pelo tempo de cada palavra.</p>
+  <p class="lide">Você não precisa escolher: o Claude indica o que serve à cena. Se já souber qual quer, é só dizer.</p>
   <table>
     <tr><th>Família</th><th>O que é</th><th>Esforço</th></tr>
     <tr><td>Clipes rápidos</td><td>Oito animações prontas em 2D e 3D (low-poly, blocos, mapa, vista explodida, gráfico…) que entram como cenas do vídeo.</td><td>Minutos por clipe.</td></tr>
-    <tr><td>Animação pronta pelo roteiro</td><td><b>dialogo-3d</b>: conversa em 3D entre a pessoa e a IA, com emoção no rosto, painéis, selos e capítulos. <b>nanquim</b>: história narrada em papel e tinta, com personagem, objetos e letras que entram na palavra dita. Câmera, transições e efeitos sonoros já vêm dirigidos.</td><td>O roteiro e um render de minutos.</td></tr>
+    <tr><td>Animação pronta pelo roteiro</td><td><b>dialogo-3d</b>: conversa em 3D entre a pessoa e a IA, com emoção no rosto, painéis, selos e capítulos. <b>nanquim</b>: história narrada em papel e tinta, com personagem, objetos e letras que entram na palavra dita. Câmera e transições já vêm dirigidas.</td><td>O roteiro e um render de minutos.</td></tr>
     <tr><td>Estúdio de animação</td><td>Filme inteiro com personagens e câmera em three.js, canvas ou Remotion: boneco-palito, cartum 3D, desenho animado 2D e 3D.</td><td>Uma sessão de trabalho.</td></tr>
-    <tr><td>Sob medida</td><td>Você anexa um vídeo e o Claude recria o formato dele em código, compara lado a lado e salva para reutilizar.</td><td>Uma sessão na primeira vez; depois é rápido.</td></tr>
+    <tr><td>Sob medida</td><td>Dois estilos com peças prontas: Mesa de Papel (papel recortado) e Linha Acesa (giz no escuro), em pé, deitado ou quadrado. Ou você anexa um vídeo, e o Claude recria o formato dele em código, compara lado a lado e salva para reutilizar.</td><td>Uma sessão na primeira vez; depois é rápido.</td></tr>
+    <tr><td>Vídeo longo</td><td>16:9, com quem gravou ou só com animação. Cada cena é guardada: mudar uma não refaz as outras.</td><td>Uma sessão de trabalho; menos quando o canal já existe.</td></tr>
     <tr><td>Motores extras</td><td>Mais de 160 estilos de bibliotecas de terceiros, baixadas sob demanda do repositório oficial de cada uma.</td><td>Varia por motor.</td></tr>
     <tr><td>Texto animado</td><td>Seis estilos de tipografia, números, gráficos, cartões e balões sincronizados com a voz.</td><td>Um comando; render em segundos.</td></tr>
   </table>
@@ -121,7 +138,7 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
 
 <section id="instalar"><div class="faixa">
   <h2>Instalar</h2>
-  <p class="lide">Precisa de Python 3.9 ou mais novo e do ffmpeg. Para os formatos de animação, também Node 18 ou mais novo e o Google Chrome.</p>
+  <p class="lide">Precisa de Python 3.9 ou mais novo e do ffmpeg. Para animação e vídeo longo, também Node 18 ou mais novo.</p>
   <div class="abas">
     <div class="cartao">
       <span class="etq">Claude (aplicativo)</span>
@@ -147,8 +164,8 @@ cd ~/nex-video-gen && ./install.sh</code></pre>
       <span class="etq">Primeira vez</span>
       <h3>Confira o ambiente</h3>
 <pre><code>python3 motor/nex.py doutor     <span class="c"># diz o que falta e como instalar</span>
-python3 motor/nex.py preparar   <span class="c"># uma vez: motores de animação</span></code></pre>
-      <p>Sem Node, os formatos de texto funcionam normalmente. Em máquina sem placa de vídeo: <code>preparar --gl swiftshader</code>.</p>
+python3 motor/nex.py preparar   <span class="c"># uma vez: peças de animação</span></code></pre>
+      <p>Sem Node, os formatos de texto funcionam normalmente. O que o <code>preparar</code> baixa fica em <code>~/.nex-video-gen</code> e sobrevive às atualizações. Em máquina sem placa de vídeo: <code>preparar --gl swiftshader</code>.</p>
     </div>
   </div>
 
@@ -166,30 +183,41 @@ ELEVEN_VOICE_ID=id-da-voz</code></pre>
 
 <section><div class="faixa">
   <h2>As skills</h2>
+  <p class="lide">Você só precisa da primeira. As outras são chamadas na hora certa, e também funcionam sozinhas.</p>
   <table>
     <tr><th>Skill</th><th>O que faz</th></tr>
-    <tr><td><code>/novo-video</code></td><td>A porta de entrada. Conduz as etapas e retoma de onde parou.</td></tr>
-    <tr><td>nex-briefing</td><td>As oito perguntas, uma por vez, com exemplos escritos para o seu caso.</td></tr>
-    <tr><td>nex-referencia</td><td>Desmonta um vídeo de referência em oito peças e pergunta quais aproveitar.</td></tr>
-    <tr><td>nex-angulo</td><td>Gera ângulos por dois caminhos, dá nota e entrega os três melhores.</td></tr>
-    <tr><td>nex-hook</td><td>Escreve e audita os dois primeiros segundos, com 12 padrões.</td></tr>
-    <tr><td>nex-recriar</td><td>Recria o formato de um vídeo anexado quando ele não existe no catálogo.</td></tr>
-    <tr><td>nex-roteiro</td><td>Roteiro de texto ou de animação, copy de resposta direta, revisão em quatro passes.</td></tr>
-    <tr><td>nex-audio</td><td>Custo de cada opção de voz, geração ou roteiro para colar, sincronia por palavra.</td></tr>
-    <tr><td>nex-direcao</td><td>Tratamento, lista de planos, mapa de deixas, tabela de som e quadro de prova.</td></tr>
-    <tr><td>nex-video</td><td>Estúdio de animação, clipes, texto animado ou motor extra; fotos, render e checagem.</td></tr>
-    <tr><td>nex-finalizar</td><td>Finalizar, ajustar ou criar variações refazendo só o necessário.</td></tr>
+    <tr><td><code>/novo-video</code></td><td>A porta de entrada. Entende o pedido, escolhe o caminho e conduz as etapas.</td></tr>
+    <tr><td>nex-briefing</td><td>Pergunta só o que o pedido não disse, com exemplos prontos.</td></tr>
+    <tr><td>nex-referencia</td><td>Desmonta um vídeo de referência e pergunta o que aproveitar.</td></tr>
+    <tr><td>nex-angulo</td><td>Encontra o jeito de contar que faz alguém parar para ver.</td></tr>
+    <tr><td>nex-direcao</td><td>Decide a cena, o mapa, o rascunho, a amostra e a revisão.</td></tr>
+    <tr><td>nex-hook</td><td>Escreve os dois primeiros segundos.</td></tr>
+    <tr><td>nex-roteiro</td><td>O texto do vídeo curto, escrito junto com a imagem.</td></tr>
+    <tr><td>nex-audio</td><td>A voz: custo antes, geração ou gravação, e a conferência do que foi dito.</td></tr>
+    <tr><td>nex-video</td><td>Produz o vídeo no formato escolhido.</td></tr>
+    <tr><td>nex-edicao</td><td>Vídeo gravado, referência medida plano a plano, materiais e sons reais.</td></tr>
+    <tr><td>nex-recriar</td><td>Constrói um formato novo a partir de um vídeo de referência.</td></tr>
+    <tr><td>nex-gerar</td><td>Imagem e vídeo por IA, com o preço aprovado antes, ou com um guia para gerar sem chave.</td></tr>
+    <tr><td>nex-campanha</td><td>Muitos anúncios com poucas peças, e a leitura do resultado.</td></tr>
+    <tr><td>nex-musica</td><td>Edita no tempo da música.</td></tr>
+    <tr><td>nex-longo</td><td>Vídeo longo para YouTube, da gravação ou da ideia até a entrega.</td></tr>
+    <tr><td>nex-roteiro-longo</td><td>O texto do vídeo longo.</td></tr>
+    <tr><td>nex-canal</td><td>Guarda a cara de um canal para os próximos vídeos.</td></tr>
+    <tr><td>nex-pessoa</td><td>Corta, limpa a voz, corrige a cor e recorta quem gravou.</td></tr>
+    <tr><td>nex-telas</td><td>Recria telas de aplicativo e anima o passo a passo.</td></tr>
+    <tr><td>nex-finalizar</td><td>Entrega, ajusta ou cria variações refazendo só o que mudou.</td></tr>
   </table>
 </div></section>
 
 <section id="duvidas"><div class="faixa">
   <h2>Dúvidas</h2>
   <details><summary>Preciso saber programar?</summary><p>Não. Você conversa com o Claude; ele roda os comandos. O terminal só aparece na instalação pelo Claude Code.</p></details>
-  <details><summary>Quanto custa?</summary><p>O repositório é gratuito. Você paga o seu plano do Claude e, se quiser voz por API, o serviço de voz: a skill mostra o valor estimado antes de gerar. Colar o roteiro no site da ElevenLabs ou gravar não tem custo de API.</p></details>
+  <details><summary>Quanto custa?</summary><p>O repositório é gratuito. Você paga o seu plano do Claude e, se quiser voz por API, o serviço de voz: o valor aparece antes e nada é cobrado sem o seu sim. Gravar com o celular ou usar uma voz do próprio computador não custa nada.</p></details>
   <details><summary>Dá para copiar um vídeo que eu vi?</summary><p>Dá para modelar a estrutura e recriar o formato: layout, cores, letras, componentes e ritmo. Personagens, marcas, rostos, músicas e textos de outra pessoa não são copiados; entra o equivalente seu.</p></details>
-  <details><summary>Os formatos de animação ficam prontos com um comando?</summary><p>Os de texto e os clipes rápidos, sim. Os de estúdio e os sob medida são uma sessão de trabalho: o Claude escreve as cenas em código e confere por fotos com você.</p></details>
+  <details><summary>Os formatos de animação ficam prontos com um comando?</summary><p>Os de texto e os clipes rápidos, sim. Os de estúdio, os sob medida e o vídeo longo são uma sessão de trabalho: o Claude escreve as cenas em código e mostra uma amostra antes de fazer tudo.</p></details>
+  <details><summary>O Claude ouve o vídeo?</summary><p>Não. Ele olha as imagens, mede o volume e compara a fala com o texto, mas não escuta. Assista uma vez com som antes de publicar.</p></details>
   <details><summary>Posso modificar o repositório?</summary><p>O repositório oficial é somente leitura: alterações são feitas pela equipe mantenedora. A licença permite que você faça um fork e adapte a sua cópia; os componentes de terceiros mantêm as licenças originais.</p></details>
-  <details><summary>Onde ficam os meus vídeos?</summary><p>Na pasta <code>nex-videos/</code> de onde você rodou, uma pasta por vídeo, com roteiro, áudio e o MP4 em <code>saida/</code>. Nada é enviado para fora além da voz, se você escolher gerar por API.</p></details>
+  <details><summary>Onde ficam os meus vídeos?</summary><p>Na pasta <code>nex-videos/</code> de onde você rodou, uma pasta por vídeo, com roteiro, áudio e o MP4 em <code>saida/</code>. Só sai do seu computador o que você mandar gerar em um serviço de fora (voz, imagem ou vídeo) e o nome do que for buscado em bancos públicos de imagem e som.</p></details>
 </div></section>
 
 <footer><div class="faixa">
