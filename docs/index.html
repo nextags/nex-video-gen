@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nex-video-gen: vídeos completos com o Claude</title>
 <meta name="description" content="Skills para o Claude que fazem vídeo do pedido ao MP4: curto, longo para YouTube, muitos anúncios, pessoa gravada e edit com música.">
+<meta property="og:title" content="nex-video-gen: digite /novo-video, saia com o MP4">
+<meta property="og:description" content="Skills gratuitas para o Claude que fazem vídeo do pedido ao MP4.">
+<meta property="og:image" content="https://nextags.github.io/nex-video-gen/img/capa.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root { --tinta:#14110f; --papel:#f6f1e7; --creme:#ebe3d3; --laranja:#e8612c; --verde:#1f7a55; --cinza:#6d665c; --linha:#d6ccb9; --escuro:#191512; }
 * { box-sizing:border-box; margin:0; padding:0; }
@@ -18,18 +23,19 @@ header .faixa { display:flex; align-items:center; justify-content:space-between;
 .marca b { color:var(--laranja); }
 nav a { font-size:14px; text-decoration:none; margin-left:22px; color:var(--cinza); }
 nav a:hover { color:var(--tinta); }
-.heroi { padding:84px 0 64px; display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; }
+.heroi { padding-top:84px; padding-bottom:72px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; align-items:center; }
 .selo { display:inline-block; font:600 12px/1 ui-monospace, Menlo, monospace; letter-spacing:1.4px; text-transform:uppercase; color:var(--laranja); border:1px solid var(--laranja); border-radius:99px; padding:7px 12px; margin-bottom:22px; }
-h1 { font:800 clamp(38px,5.6vw,64px)/1.02 ui-serif, Georgia, "Times New Roman", serif; letter-spacing:-1.6px; }
-h1 em { font-style:italic; color:var(--laranja); }
+h1 { font:800 clamp(36px,4.7vw,56px)/1.04 ui-serif, Georgia, "Times New Roman", serif; letter-spacing:-1.6px; }
+h1 em { font-style:italic; color:var(--laranja); white-space:nowrap; }
 .sub { font-size:19px; color:#3d3731; margin:24px 0 30px; max-width:34em; }
 .botoes { display:flex; gap:12px; flex-wrap:wrap; }
 .botao { display:inline-block; padding:14px 22px; border-radius:10px; font-weight:650; text-decoration:none; border:2px solid var(--tinta); }
 .botao.cheio { background:var(--tinta); color:var(--papel); }
 .botao:hover { transform:translateY(-1px); }
-.telas { display:flex; gap:14px; justify-content:center; }
-.telas video { width:47%; border-radius:18px; border:2px solid var(--tinta); box-shadow:10px 10px 0 var(--laranja); background:#000; }
-.telas video + video { margin-top:42px; box-shadow:10px 10px 0 var(--verde); }
+.telas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding-right:10px; }
+.telas video { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:16px; border:2px solid var(--tinta); box-shadow:10px 10px 0 var(--laranja); background:#000; }
+.telas video + video { margin-top:34px; box-shadow:10px 10px 0 var(--verde); }
+.telas video + video + video { margin-top:0; box-shadow:10px 10px 0 var(--laranja); }
 section { padding:70px 0; border-top:1px solid var(--linha); }
 h2 { font:800 clamp(28px,3.6vw,40px)/1.1 ui-serif, Georgia, serif; letter-spacing:-.8px; margin-bottom:10px; }
 .lide { color:var(--cinza); max-width:44em; margin-bottom:34px; }
@@ -50,6 +56,9 @@ pre code { background:none; padding:0; }
 .etq { font:600 11px/1 ui-monospace, Menlo, monospace; letter-spacing:1px; text-transform:uppercase; color:var(--verde); display:block; margin-bottom:10px; }
 figure { margin:26px 0 0; }
 figure img { width:100%; border-radius:14px; border:1px solid var(--linha); display:block; }
+.feitos { display:grid; gap:34px; }
+.feitos figure { margin:0; }
+.feitos img { border:0; border-radius:0; }
 figcaption { font-size:14px; color:var(--cinza); margin-top:8px; }
 table { width:100%; border-collapse:collapse; font-size:15.5px; margin-top:8px; }
 th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--linha); vertical-align:top; }
@@ -59,13 +68,13 @@ details { border-bottom:1px solid var(--linha); padding:16px 0; }
 summary { cursor:pointer; font-weight:650; }
 details p { margin-top:10px; color:#3f3933; }
 footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cinza); font-size:14.5px; }
-@media (max-width:820px) { .heroi { grid-template-columns:1fr; padding-top:54px; } nav a:nth-child(-n+3) { display:none; } td:first-child { white-space:normal; } }
+@media (max-width:820px) { .heroi { grid-template-columns:minmax(0,1fr); padding-top:54px; } nav a:nth-child(-n+4) { display:none; } td:first-child { white-space:normal; } }
 </style>
 </head>
 <body>
 <header><div class="faixa">
   <a class="marca" href="#">nex<b>-video-</b>gen</a>
-  <nav><a href="#pedidos">O que pedir</a><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
+  <nav><a href="#pedidos">O que pedir</a><a href="#exemplos">Exemplos</a><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
 </div></header>
 
 <div class="faixa heroi">
@@ -79,9 +88,9 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
     </div>
   </div>
   <div class="telas">
-    <video src="img/demo-texto.mp4" autoplay muted loop playsinline></video>
-    <video src="img/demo-dialogo.mp4" autoplay muted loop playsinline></video>
-    <video src="img/demo-nanquim.mp4" autoplay muted loop playsinline></video>
+    <video src="img/demo-pao.mp4" poster="img/demo-pao.jpg" aria-label="Vídeo curto sobre o pão francês" autoplay muted loop playsinline></video>
+    <video src="img/demo-chaveiro.mp4" poster="img/demo-chaveiro.jpg" aria-label="Anúncio em 3D de um chaveiro 24 horas" autoplay muted loop playsinline></video>
+    <video src="img/demo-bicicleta.mp4" poster="img/demo-bicicleta.jpg" aria-label="Vídeo curto sobre andar de bicicleta sem rodinha" autoplay muted loop playsinline></video>
   </div>
 </div>
 
@@ -99,6 +108,16 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
     <tr><td>"um edit com essa música"</td><td>Cortes e impactos no tempo da faixa.</td></tr>
     <tr><td>"igual a esse vídeo"</td><td>O formato da referência recriado, com o seu conteúdo.</td></tr>
   </table>
+</div></section>
+
+<section id="exemplos"><div class="faixa">
+  <h2>Feito com uma frase</h2>
+  <p class="lide">O pedido, do jeito que foi escrito, e o que saiu.</p>
+  <div class="feitos">
+    <figure class="largo"><img src="img/video-longo.jpg" alt="Três quadros da abertura de um vídeo longo sobre consórcio" loading="lazy"><figcaption><b>"Quero um vídeo de 6 minutos pro YouTube explicando como funciona o consórcio."</b> Quadros da abertura: o contrato vira um bairro em miniatura, e o cofre no meio enche com as parcelas.</figcaption></figure>
+    <figure class="largo"><img src="img/edit-musica.jpg" alt="Quatro quadros de um edit feito com fotos de um restaurante" loading="lazy"><figcaption><b>"Pega essa música e faz um edit com essas 8 fotos do meu restaurante."</b> As fotos ganham profundidade, e os cortes caem no tempo da faixa.</figcaption></figure>
+    <figure class="largo"><img src="img/sala-e-tela.jpg" alt="A sala neutra que entra atrás de quem gravou e uma tela de aplicativo recriada" loading="lazy"><figcaption>À esquerda, a sala neutra que entra atrás de quem gravou, com a voz em qualidade de estúdio. À direita, uma tela de aplicativo recriada, com cursor, digitação e zoom.</figcaption></figure>
+  </div>
 </div></section>
 
 <section id="fluxo"><div class="faixa">
@@ -128,6 +147,7 @@ footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cin
     <tr><td>Motores extras</td><td>Mais de 160 estilos de bibliotecas de terceiros, baixadas sob demanda do repositório oficial de cada uma.</td><td>Varia por motor.</td></tr>
     <tr><td>Texto animado</td><td>Seis estilos de tipografia, números, gráficos, cartões e balões sincronizados com a voz.</td><td>Um comando; render em segundos.</td></tr>
   </table>
+  <figure><img src="img/estilos.jpg" alt="Os estilos Mesa de Papel e Linha Acesa" loading="lazy"><figcaption><b>Mesa de Papel</b> (papel recortado) e <b>Linha Acesa</b> (giz no escuro).</figcaption></figure>
   <figure><img src="img/formatos-animacao.jpg" alt="Quadros dos estilos rápidos e dos motores de estúdio" loading="lazy"><figcaption>Clipes rápidos e motores de estúdio. Imagens de divulgação do claude-animation-skills (Artem Novitckii, MIT) e fotos renderizadas pelo nex-video-gen.</figcaption></figure>
   <figure><img src="img/dialogo-3d.jpg" alt="Quadros do formato dialogo-3d" loading="lazy"><figcaption>Formato <code>dialogo-3d</code>: a pessoa pergunta, a IA responde. Personagens próprios do nex-video-gen.</figcaption></figure>
   <figure><img src="img/nanquim.jpg" alt="Quadros do formato nanquim" loading="lazy"><figcaption>Formato <code>nanquim</code>: história em tinta com letras animadas.</figcaption></figure>

@@ -2,11 +2,24 @@
 
 **[Página de instruções](https://nextags.github.io/nex-video-gen/)** · [O fluxo, etapa por etapa](docs/fluxo.md) · [Referências de vídeo](docs/referencias.md) · [Créditos](CREDITOS.md) · [Como este repositório funciona](CONTRIBUTING.md)
 
-Skills para o Claude que fazem vídeo do pedido ao MP4. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto.
+![nex-video-gen: digite /novo-video e saia com o MP4](docs/img/capa.jpg)
+
+Skills para o Claude que fazem vídeo do pedido ao MP4. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto, com voz, música e som.
 
 ```
 /novo-video um vídeo de 30 segundos sobre por que o café esfria tão rápido
 ```
+
+## Feito com uma frase
+
+![Quatro vídeos curtos em movimento: pão francês, chaveiro, bicicleta e restaurante](docs/img/curtos.webp)
+
+Os pedidos, da esquerda para a direita:
+
+1. "Faz um reels de 20 segundos sobre por que o pão francês murcha no dia seguinte."
+2. "Faz um anúncio de 15 segundos pra um chaveiro 24 horas. Quero em 3D, com cara de filme."
+3. "Faz um vídeo de 15 segundos sobre a primeira vez que a gente anda de bicicleta sem rodinha."
+4. "Pega essa música e faz um edit com essas 8 fotos do meu restaurante."
 
 ## O que dá para fazer
 
@@ -21,21 +34,23 @@ Skills para o Claude que fazem vídeo do pedido ao MP4. Você escreve uma frase,
 | "faz um edit com essa música" | os cortes e os impactos no tempo da faixa, com clipes ou só com fotos |
 | "quero igual a esse vídeo" | o formato da referência recriado, com o seu conteúdo |
 
-![Clipes rápidos e estúdios de animação](formatos/galeria-animacao.jpg)
+### Vídeo longo para o YouTube
 
-*Estúdio de animação e clipes rápidos.*
+![Três quadros da abertura de um vídeo longo sobre consórcio](docs/img/video-longo.jpg)
 
-![Formato dialogo-3d: a pessoa pergunta, a IA responde](formatos/sob-medida/dialogo-3d/amostra.jpg)
+*"Quero um vídeo de 6 minutos pro YouTube explicando como funciona o consórcio." Quadros da abertura: o contrato vira um bairro em miniatura, e o cofre no meio enche com as parcelas.*
 
-*`dialogo-3d`: conversa em 3D entre a pessoa e a IA. Sai inteiro do roteiro.*
+### Edit com a sua música e as suas fotos
 
-![Formato nanquim: história em tinta](formatos/sob-medida/nanquim/amostra.jpg)
+![Quatro quadros de um edit feito com fotos de um restaurante](docs/img/edit-musica.jpg)
 
-*`nanquim`: história narrada em papel e tinta. Sai inteiro do roteiro.*
+*As fotos ganham profundidade e movimento, e os cortes caem no tempo da faixa.*
 
-![Os seis formatos de texto animado](formatos/galeria.jpg)
+### Gravação de uma pessoa e telas de aplicativo
 
-*Texto animado: seis estilos.*
+![A sala neutra que entra atrás de quem gravou e uma tela de aplicativo recriada](docs/img/sala-e-tela.jpg)
+
+*À esquerda, a sala que entra atrás de quem gravou: neutra, desfocada, com luz quente e sombra azul-marinho. A voz sai com tratamento de estúdio. À direita, uma tela recriada, com cursor, digitação e zoom, para quando não há gravação.*
 
 ## Como o vídeo nasce
 
@@ -121,6 +136,26 @@ python3 motor/nex.py render nex-videos/exemplo-carrinho --rascunho
 | **Cena 3D** | `cena3d`, no curto e no longo | lugar, luz, lente e física de verdade, com texturas livres; o render final é mais lento |
 | **Vídeo longo, 16:9** | `pessoa` (com quem gravou) e `motion` (sem ninguém em cena) | cenas em código, com cache: mudar uma não refaz as outras |
 | **Motores extras** | `opuscar`, `anidoodle`, `huashu`, `brag`, `vox`, `manim` | bibliotecas de terceiros, baixadas do repositório oficial quando você pede |
+
+![Os estilos Mesa de Papel e Linha Acesa](docs/img/estilos.jpg)
+
+*`mesa-de-papel` (papel recortado) e `linha-acesa` (giz no escuro): peças prontas, em pé, deitado ou quadrado.*
+
+![Clipes rápidos e estúdios de animação](formatos/galeria-animacao.jpg)
+
+*Estúdio de animação e clipes rápidos.*
+
+![Formato dialogo-3d: a pessoa pergunta, a IA responde](formatos/sob-medida/dialogo-3d/amostra.jpg)
+
+*`dialogo-3d`: conversa em 3D entre a pessoa e a IA. Sai inteiro do roteiro.*
+
+![Formato nanquim: história em tinta](formatos/sob-medida/nanquim/amostra.jpg)
+
+*`nanquim`: história narrada em papel e tinta. Sai inteiro do roteiro.*
+
+![Os seis formatos de texto animado](formatos/galeria.jpg)
+
+*Texto animado: seis estilos.*
 
 ## As skills
 

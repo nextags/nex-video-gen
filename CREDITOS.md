@@ -34,3 +34,11 @@ Nos estilos de vídeo longo, sob OFL 1.1, com a licença ao lado: Instrument Ser
 ## Ferramentas
 
 Pillow e ffmpeg (texto animado); three.js, Rapier (física, Apache-2.0), GSAP, HyperFrames (HeyGen), Playwright e Remotion (animação), instalados pelo `preparar` e não incluídos aqui. A exceção é o estilo `palco-pessoa`, que traz three.js 0.169 e opentype.js 1.3.4 (os dois MIT) em `web/vendor/`, com as licenças. As salas de fundo em `motores/longo/pessoa/cenarios/` são renders próprios; as texturas delas são CC0, do Poly Haven. Opcionais: API da ElevenLabs ou da OpenAI para a voz, Kokoro para voz local, faster-whisper para sincronia exata de áudio importado, Depth Anything V2 Small (Apache-2.0) para a profundidade das fotos e OpenCV para o acabamento da pessoa gravada. Nenhuma delas vem neste repositório.
+
+## Imagens do README e da página (`docs/img/`)
+
+`capa.jpg`, `curtos.webp`, `video-longo.jpg`, `edit-musica.jpg`, `estilos.jpg`, `sala-e-tela.jpg` e os vídeos `demo-pao.mp4`, `demo-chaveiro.mp4` e `demo-bicicleta.mp4` são quadros de vídeos feitos com o nex-video-gen. O que veio de fora, tudo CC0:
+
+- **Texturas, luz e a caneta:** Poly Haven (https://polyhaven.com) e ambientCG (https://ambientcg.com).
+- **Carro da miniatura:** ToyCar, de Guido Odendahl e Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets).
+- **Fotos do restaurante**, no Wikimedia Commons, vindas do Unsplash: `Adam Jaime 2016-08-04`, `Restaurant Workers`, `Preparing the dinner (qkcR-gjt3_g)`, `Gourmet Chef`, `Gourmet meal and white wine`, `Smoke over a grill`, `Chefs at Work` e `Vintage wine dinner for two`.
