@@ -65,7 +65,7 @@ def modulos(*nomes):
 
 def gsap():
     no_node = modulos('gsap')
-    lugares = [preparado() / 'vendor' / 'gsap.min.js', KIT / 'vendor' / 'gsap.min.js', *([no_node / 'gsap' / 'dist' / 'gsap.min.js'] if no_node else [])]
+    lugares = [*([Path(os.environ['NEX_GSAP'])] if os.environ.get('NEX_GSAP') else []), preparado() / 'vendor' / 'gsap.min.js', KIT / 'vendor' / 'gsap.min.js', *([no_node / 'gsap' / 'dist' / 'gsap.min.js'] if no_node else [])]
     return next((p for p in lugares if p.exists()), None)
 
 

@@ -12,14 +12,26 @@
   // copiar
   const aviso = $('#aviso'); let some;
   const avisar = t => { aviso.textContent = t; aviso.classList.add('on'); clearTimeout(some); some = setTimeout(() => aviso.classList.remove('on'), 1800); };
+  // o mesmo pedido começa com / no Claude e com $ no Codex
+  let ia = 'claude';
+  function usar(qual) {
+    ia = qual;
+    $$('.qual [data-ia]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ia === qual));
+    $$('[data-cmd]').forEach(c => { c.textContent = (qual === 'codex' ? '$' : '/') + 'novo-video'; });
+  }
+  $$('.qual [data-ia]').forEach(b => b.addEventListener('click', () => {
+    const codex = b.dataset.ia === 'codex', aberta = $('#instalar [role=tab][aria-selected=true]').id === 'i-i-cod';
+    if (codex !== aberta) abrir($(codex ? '#i-i-cod' : '#i-i-app')); else usar(b.dataset.ia);
+  }));
   async function copiar(txt) {
+    if (ia === 'codex') txt = txt.replace(/^\/novo-video/, '$$novo-video');
     try { await navigator.clipboard.writeText(txt); }
     catch (e) {
       const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0';
       document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove();
       if (!ok) return avisar('Não deu para copiar. Selecione o texto.');
     }
-    avisar('Copiado. Agora cole no Claude.');
+    avisar('Copiado.');
   }
   addEventListener('click', e => { const b = e.target.closest('[data-copiar]'); if (b) copiar(b.dataset.copiar); });
 
@@ -30,6 +42,11 @@
       const s = t === aba; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1;
       $('#' + t.getAttribute('aria-controls')).hidden = !s;
     });
+    if (/^[hi]-/.test(aba.id)) {                       // a escolha do topo vale para a instalação e para os pedidos, e o contrário também
+      usar(aba.id.endsWith('-cod') ? 'codex' : 'claude');
+      const par = $('#' + (aba.id[0] === 'h' ? aba.id.replace(/h-/g, 'i-') : aba.id.replace(/i-/g, 'h-')));
+      if (par && par.getAttribute('aria-selected') !== 'true') abrir(par);
+    }
     if (foco) aba.focus();
     if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: aba.offsetLeft - l.clientWidth / 2 + aba.offsetWidth / 2, behavior: calmo ? 'auto' : 'smooth' });
   }

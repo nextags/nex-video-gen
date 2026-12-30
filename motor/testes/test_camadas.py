@@ -14,7 +14,7 @@ from test_sala import TEM_CV2, boneco
 from nexmotor import anim, amostra, midia, pessoa as P
 from nexmotor.util import Erro, gravar, ler, soma
 
-MODULOS = anim.modulos('playwright', 'gsap')
+MODULOS = anim.gsap() and anim.modulos('playwright')
 
 
 class Planos(unittest.TestCase):

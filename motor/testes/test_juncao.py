@@ -83,13 +83,13 @@ MODULOS = os.environ.get('NODE_PATH') or str(anim.preparado() / 'node_modules')
 QUADRO = {'9:16': (1080, 1920), '16:9': (1920, 1080), '1:1': (1080, 1080)}
 
 
-@unittest.skipUnless(shutil.which('node') and (Path(MODULOS) / 'playwright').exists(), 'sem os motores preparados (nex.py preparar)')
+@unittest.skipUnless(os.name != 'nt' and shutil.which('node') and (Path(MODULOS) / 'playwright').exists() and anim.gsap(), 'sem os motores preparados (nex.py preparar)')
 class Proporcao(Base):
     def setUp(self):
         super().setUp()
         casa = self.tmp / 'casa'                                   # os motores ja preparados desta maquina
         (casa / 'vendor').mkdir(parents=True)
-        shutil.copy(Path(MODULOS) / 'gsap' / 'dist' / 'gsap.min.js', casa / 'vendor')
+        shutil.copy(anim.gsap(), casa / 'vendor')
         os.symlink(MODULOS, casa / 'node_modules', target_is_directory=True)
         for nome, falso in (('preparado', lambda: casa), ('exigir', lambda *a: None)):
             m = mock.patch.object(anim, nome, falso)

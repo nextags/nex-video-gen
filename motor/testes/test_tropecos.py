@@ -341,7 +341,7 @@ class CorComum(Base):                                                           
         amostra._juntar(self.tmp / 'm.mp4', None, 0, .3, self.tmp / 'a.mp4')
         self.conferir_cor(self.tmp / 'a.mp4')
 
-    @unittest.skipIf(os.environ.get('NEX_SEM_NAVEGADOR') or not anim.modulos('playwright', 'gsap') or not shutil.which('node'), 'sem os motores preparados')
+    @unittest.skipIf(os.environ.get('NEX_SEM_NAVEGADOR') or not (anim.gsap() and anim.modulos('playwright')) or not shutil.which('node'), 'sem os motores preparados')
     def test_o_video_que_sai_do_navegador_ja_vem_certo(self):
         p = self.projeto(voz_dur=.4)
         with mock.patch.object(anim, 'exigir', lambda: None):

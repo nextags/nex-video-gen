@@ -18,7 +18,7 @@ from test_longo import CENA
 from test_musica import TEM as TEM_MUSICA
 
 MODULOS = Path(os.environ.get('NODE_PATH') or anim.preparado() / 'node_modules')
-SEM_NAVEGADOR = os.environ.get('NEX_SEM_NAVEGADOR') or not shutil.which('node') or not (MODULOS / 'playwright').exists()
+SEM_NAVEGADOR = os.environ.get('NEX_SEM_NAVEGADOR') or not shutil.which('node') or not (MODULOS / 'playwright').exists() or not anim.gsap()
 SEM_3D = SEM_NAVEGADOR or not (MODULOS / anim.RAPIER).exists()
 NOME = 'Ação Livre'
 BREU = "p.filme({ exposicao: 1 }); await p.mundo({ ceu: ['#010101', '#010101', '#010101'], fundo: '#010101', luzCeu: .02 });"
@@ -76,7 +76,7 @@ class Percurso(Base):
         py.chmod(py.stat().st_mode | stat.S_IEXEC)
         self.env = {**{k: v for k, v in os.environ.items() if not k.endswith('_API_KEY')}, 'HOME': str(self.casa), 'PYTHONPATH': str(pacotes),
                     'NEX_KOKORO_PYTHON': str(py), 'NEX_KOKORO_DIR': str(modelo), 'NODE_PATH': str(MODULOS), 'NEX_PAGINAS': '1',
-                    'NEX_GSAP': str(MODULOS / 'gsap/dist/gsap.min.js')}
+                    'NEX_GSAP': str(anim.gsap())}
 
     def nex(self, *a, cod=0):
         r = subprocess.run([sys.executable, '-B', str(RAIZ / 'motor' / 'nex.py'), *map(str, a)], capture_output=True, cwd=self.aqui, env=self.env)

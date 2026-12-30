@@ -4,11 +4,13 @@
 
 ![nex-video-gen: digite /novo-video e saia com o MP4](docs/img/capa.jpg)
 
-Skills para o Claude que fazem vídeo do pedido ao MP4. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto, com voz, música e som.
+Skills para o Claude e o Codex que fazem vídeo do pedido ao MP4. Você escreve uma frase, responde o que faltar, aprova o texto, vê uma amostra de poucos segundos e recebe o vídeo pronto, com voz, música e som.
 
 ```
 /novo-video um vídeo de 30 segundos sobre por que o café esfria tão rápido
 ```
+
+No Codex, o mesmo pedido começa com `$novo-video`.
 
 ## Feito com uma frase
 
@@ -71,6 +73,40 @@ O que cada etapa produz e o que refazer quando algo muda: [docs/fluxo.md](docs/f
 
 Precisa de **Python 3.9 ou mais novo**, **Pillow** e **ffmpeg**. Para animação e vídeo longo, também **Node 18 ou mais novo**.
 
+### Uma pasta só para os vídeos (o melhor jeito)
+
+Serve para o Claude e para o Codex, no aplicativo ou no terminal. A marca, os arquivos e os vídeos ficam no mesmo lugar, e você não explica tudo de novo a cada pedido.
+
+1. Crie uma pasta, como `Meus vídeos`, e abra nela o Claude (aba **Code**, modo **Local**) ou o ChatGPT (em **Codex**).
+2. Cole este pedido. Confira e aprove as instalações que ele pedir:
+
+   ```text
+   Instala o nex-video-gen nesta pasta. Roda git clone --depth 1 https://github.com/nextags/nex-video-gen.git .nex-video-gen e depois python3 .nex-video-gen/motor/nex.py pasta (no Windows, py no lugar de python3). Siga o que o comando disser até o computador ficar pronto e me avisa para abrir uma conversa nova aqui.
+   ```
+
+3. Abra uma conversa nova na mesma pasta e conte como é a sua marca. É uma vez só:
+
+   ```text
+   Cria o arquivo da minha marca na pasta marcas, para usar nos próximos vídeos. Nome: [nome]. Site: [link]. Cores: [cores]. Letra: [letra ou estilo]. Nunca usar: [o que evitar].
+   ```
+
+4. Ponha fotos, logos, músicas e gravações em `material` e peça o vídeo.
+
+```
+Meus vídeos/
+├── marcas/           cores, letras e jeito de falar de cada marca
+├── material/         fotos, logos, músicas e gravações
+├── nex-videos/       um vídeo por pasta, com o texto, a voz e o MP4
+├── AGENTS.md         o que o Claude e o Codex leem antes de começar
+└── .nex-video-gen/   a skill (não mexa: a atualização troca tudo aqui)
+```
+
+Para atualizar, peça "atualiza o nex-video-gen desta pasta", ou rode `python3 .nex-video-gen/motor/nex.py pasta --atualizar`. Quem já instalou pelo plugin não precisa baixar de novo: abra a pasta e peça "prepara esta pasta para os meus vídeos". Para usar a pasta no Claude e no Codex, instale o plugin nos dois.
+
+O Codex costuma trabalhar com travas. Ele pede o seu sim para baixar arquivos e para abrir o navegador que desenha as animações. Confira o comando e o motivo antes de aceitar: os da skill passam pelo `nex.py`.
+
+### Como plugin, para todas as pastas
+
 **No aplicativo do Claude:**
 
 1. No aplicativo para computador, abra **Personalizar → Plugins → Adicionar → Adicionar marketplace → Adicionar de um repositório** e informe `nextags/nex-video-gen`.
@@ -79,6 +115,15 @@ Precisa de **Python 3.9 ou mais novo**, **Pillow** e **ffmpeg**. Para animação
 4. Digite `/` e procure `novo-video`. Se não aparecer, clique no **+** ao lado da mensagem e abra **Plugins**; em último caso, instale pelo terminal, como abaixo.
 
 Para atualizar, clique em **Atualizar** no marketplace, na mesma tela. Quem instalou enviando um arquivo `.plugin` ou ZIP precisa remover essa cópia uma vez e instalar pelo marketplace.
+
+**No Codex, pelo terminal:**
+
+```bash
+codex plugin marketplace add nextags/nex-video-gen
+codex plugin add nex-video-gen@nex-video-gen
+```
+
+Atualizar: `codex plugin marketplace upgrade nex-video-gen`.
 
 **No Claude Code:**
 
@@ -89,12 +134,16 @@ cd ~/nex-video-gen && ./install.sh
 
 Também funciona como plugin: `/plugin marketplace add nextags/nex-video-gen`, `/plugin install nex-video-gen@nex-video-gen` e `/reload-plugins`. Atualizar: `/plugin marketplace update nex-video-gen`, ou `git pull && ./install.sh` no clone.
 
-**Primeira vez.** O `doutor` diz o que falta e como instalar; o `preparar` baixa as peças de animação:
+### Primeira vez
+
+O `doutor` diz o que falta e como instalar; o `preparar` baixa as peças de animação:
 
 ```bash
 python3 motor/nex.py doutor
 python3 motor/nex.py preparar      # em máquina sem placa de vídeo: --gl swiftshader
 ```
+
+Na pasta de vídeos, o caminho é `.nex-video-gen/motor/nex.py`. No Windows, use `py` no lugar de `python3`. Com o plugin, peça ao assistente: "confere se o meu computador está pronto para o nex-video-gen".
 
 O que o `preparar` baixa e os formatos que você salva ficam em `~/.nex-video-gen`, fora da pasta das skills: uma atualização não apaga nada.
 
@@ -120,10 +169,12 @@ Para gerar imagem e vídeo por IA, a chave do provedor (OpenRouter, fal, Higgsfi
 ## Teste sem gastar nada
 
 ```bash
-mkdir -p nex-videos && cp -r exemplos/carrinho nex-videos/exemplo-carrinho
-python3 motor/nex.py sincronizar nex-videos/exemplo-carrinho --estimar
-python3 motor/nex.py render nex-videos/exemplo-carrinho --rascunho
+mkdir -p nex-videos && cp -r .nex-video-gen/exemplos/carrinho nex-videos/exemplo-carrinho
+python3 .nex-video-gen/motor/nex.py sincronizar nex-videos/exemplo-carrinho --estimar
+python3 .nex-video-gen/motor/nex.py render nex-videos/exemplo-carrinho --rascunho
 ```
+
+Isso é numa pasta de vídeos que baixou a skill. Dentro de um clone do repositório, tire o `.nex-video-gen/` dos caminhos. Com o plugin, peça ao assistente: "roda o exemplo do carrinho em rascunho, sem voz".
 
 ![O exemplo, cena por cena](docs/exemplo-folha.jpg)
 

@@ -1,6 +1,6 @@
 {
   "name": "nex-video-gen",
-  "description": "Faz vídeos completos com o Claude: curtos (Reels, TikTok, Shorts, anúncios), longos para YouTube, campanhas com muitas variações, gravações de pessoa e edits com música. /novo-video conduz do pedido ao MP4: cena, roteiro, voz com custo à vista, amostra para aprovar, animação e variações.",
+  "description": "Faz vídeos completos com o Claude ou o Codex: curtos (Reels, TikTok, Shorts, anúncios), longos para YouTube, campanhas com muitas variações, gravações de pessoa e edits com música. /novo-video conduz do pedido ao MP4: cena, roteiro, voz com custo à vista, amostra para aprovar, animação e variações.",
   "author": {
     "name": "NexTags"
   },

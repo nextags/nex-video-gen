@@ -7,6 +7,8 @@
 | "não achei o motor do nex-video-gen" | a skill foi instalada sem a pasta `motor`: instale o plugin inteiro ou defina `NEX_VIDEO_GEN_HOME` |
 | `doutor` acusa Pillow ou ffmpeg | ele mostra o comando do sistema; `python3 -m pip install pillow` |
 | "os motores de animação ainda não foram preparados" | `nex preparar` (Node 18+, internet); o texto e a voz podem seguir enquanto isso |
+| `listen EPERM`, `MachPort`, "Operation not permitted" (no Codex) | são as travas do Codex, não o vídeo: peça liberação para rodar esse comando fora delas |
+| `/novo-video` ou `$novo-video` não aparece depois de `nex pasta` | as skills carregam no começo: abra uma conversa nova, nessa mesma pasta |
 | `preparar` não acha navegador | instale o Google Chrome ou defina `NEX_CHROME=/caminho/do/chrome` |
 | tela 3D preta, erro de WebGL | `nex preparar --gl swiftshader` (sem placa de vídeo; mais lento) |
 | `status` diz "falta o usuario aprovar" depois de aprovado | o texto mudou: mostre a mudança e aprove de novo |

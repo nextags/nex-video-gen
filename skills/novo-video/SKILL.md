@@ -1,6 +1,6 @@
 ---
 name: novo-video
-description: Conduz a criação completa de um vídeo, do pedido ao MP4, uma pergunta por vez. Serve para vídeo curto vertical (Reels, TikTok, Shorts, anúncio), vídeo longo de YouTube, muitos anúncios de uma vez, vídeo de alguém falando para a câmera e edit com música. Use sempre que o usuário rodar /novo-video ou pedir "criar um vídeo", "novo vídeo", "gerar um criativo", "fazer um anúncio em vídeo", "vídeo para o YouTube", "edita essa gravação", "vídeo com essa música", "vídeo a partir dessa referência", "continuar o vídeo" ou "variações do vídeo", mesmo que não cite o nex-video-gen. É a porta de entrada das outras skills nex-*.
+description: Conduz a criação completa de um vídeo, do pedido ao MP4, uma pergunta por vez. Serve para vídeo curto vertical (Reels, TikTok, Shorts, anúncio), vídeo longo de YouTube, muitos anúncios de uma vez, vídeo de alguém falando para a câmera e edit com música. Use sempre que o usuário rodar /novo-video ou pedir "criar um vídeo", "novo vídeo", "gerar um criativo", "fazer um anúncio em vídeo", "vídeo para o YouTube", "edita essa gravação", "vídeo com essa música", "prepara esta pasta para os meus vídeos", "vídeo a partir dessa referência", "continuar o vídeo" ou "variações do vídeo", mesmo que não cite o nex-video-gen. É a porta de entrada das outras skills nex-*.
 ---
 
 # /novo-video
@@ -15,7 +15,7 @@ nex novo "<nome curto>" --modo zero|referencia      # cria ./nex-videos/<data>-<
 nex status <projeto>                                # a etapa sai dos arquivos, não da sua memória
 ```
 
-Comando falhou: procure a mensagem em `references/consertos.md`.
+Comando falhou: procure a mensagem em `references/consertos.md`. No Codex, `listen EPERM`, `MachPort` ou `Operation not permitted` são as travas dele: peça liberação para o comando e siga.
 
 ## Qual caminho
 
@@ -61,6 +61,7 @@ Carregue cada skill na hora dela (fora da lista da sessão: `<pasta base desta s
 
 ## Atalhos
 
+- **"Prepara esta pasta para os meus vídeos":** `nex pasta`. Cria o lugar da marca, do material e dos vídeos, e o `AGENTS.md` que o Claude e o Codex leem. Depois ofereça guardar a marca dele em `./marcas/<nome>.md`, a partir de um site, logo ou print.
 - **"Decide você":** numa pergunta, vale só para ela. Dito no pedido, vale para tudo: preencha, mostre a melhor versão do texto com a cena em três linhas e peça um ok só.
 - **"Já tenho o roteiro":** decida a cena a partir dele e use a **nex-roteiro**, modo auditoria.
 - **"Já tenho o áudio" ou o vídeo gravado:** a fala dele é o roteiro; importe pela **nex-audio** ou pela **nex-edicao**.

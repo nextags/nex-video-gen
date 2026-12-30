@@ -16,7 +16,7 @@ Por IA:     gerar                          (imagem e video, com o preco antes; o
 Com musica: musica  montar  foto          (o video no tempo de uma faixa; foto que vira plano)
 Longo 16:9: longo  canal  pessoa  telas    (cada um com os seus subcomandos: nex.py longo -h)
 Extras:     motor listar|instalar|onde   importar-video
-Ambiente:   doutor
+Ambiente:   doutor  pasta                  (pasta: deixa esta pasta pronta para o Claude e o Codex)
 """
 import argparse
 import os
@@ -30,15 +30,18 @@ if sys.version_info < (3, 9):
 try:
     import PIL  # noqa: F401
 except ImportError:
+    if sys.argv[1:2] == ['pasta']:                       # o primeiro comando num computador novo: so precisa do Python
+        from nexmotor import pasta
+        sys.exit(pasta.sozinho(sys.argv[2:]))
     sys.exit('ERRO: falta a biblioteca Pillow. Rode:  python3 -m pip install pillow   '
              '(se reclamar de "externally-managed", acrescente  --break-system-packages  ou use um venv)')
 
 from nexmotor import VERSAO, amostra, anim, campanha, canal, decupagem, extras, foto, gerar, longo, material, midia  # noqa: E402
-from nexmotor import montagem, musica, pessoa, producao, projeto, ref, render, som, telas, temas, voz, vozestudio  # noqa: E402
+from nexmotor import montagem, musica, pasta, pessoa, producao, projeto, ref, render, som, telas, temas, voz, vozestudio  # noqa: E402
 from nexmotor.util import FONTES, RAIZ, Erro, diga, falhar, sair_com_erro  # noqa: E402
 
 # Modulo novo entra aqui: `registrar(sub)` cria os comandos dele, `executar(args)` faz (e devolve None se o comando nao for dele).
-MODULOS = (campanha, longo, producao, canal, pessoa, telas, musica, montagem, foto, vozestudio)
+MODULOS = (pasta, campanha, longo, producao, canal, pessoa, telas, musica, montagem, foto, vozestudio)
 
 
 def doutor(_a):

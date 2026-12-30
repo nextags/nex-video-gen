@@ -209,7 +209,7 @@ class RedeDoRender(Base):                                                       
 
     @unittest.skipUnless(TEM_NUMPY, 'sem numpy')
     def test_6_e_8_longo(self):
-        with mock.patch.dict(os.environ, {'NODE_PATH': str(MODULOS), 'NEX_GSAP': str(MODULOS / 'gsap/dist/gsap.min.js')}), servidor() as (porta, pedidos):
+        with mock.patch.dict(os.environ, {'NODE_PATH': str(MODULOS), 'NEX_GSAP': str(anim.gsap())}), servidor() as (porta, pedidos):
             d = criar(self.tmp, [{'id': 'a', 'de': 0, 'ate': 6, 'dados': {'titulo': 'Um'}}])
             (d / 'cenas' / 'a.js').write_text(CENA % ('a', f"new Image().src = 'http://localhost:{porta}/logo.png';"))
             with self.assertRaisesRegex(Erro, rf'barrei http://localhost:{porta}/logo.png'):
