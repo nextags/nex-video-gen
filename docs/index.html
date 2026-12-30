@@ -1,247 +1,146 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nex-video-gen: vídeos completos com o Claude</title>
-<meta name="description" content="Skills para o Claude que fazem vídeo do pedido ao MP4: curto, longo para YouTube, muitos anúncios, pessoa gravada e edit com música.">
-<meta property="og:title" content="nex-video-gen: digite /novo-video, saia com o MP4">
-<meta property="og:description" content="Skills gratuitas para o Claude que fazem vídeo do pedido ao MP4.">
+<title>nex-video-gen: o Claude faz o seu vídeo</title>
+<meta name="description" content="Escreva uma frase e receba o vídeo pronto. Skill gratuita da NexTags para fazer Reels, anúncios, vídeos de YouTube e edições no Claude.">
+<meta property="og:title" content="nex-video-gen: o Claude faz o seu vídeo">
+<meta property="og:description" content="Escreva uma frase e receba o vídeo pronto, com roteiro, voz, animação e som.">
 <meta property="og:image" content="https://nextags.github.io/nex-video-gen/img/capa.jpg">
-<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-:root { --tinta:#14110f; --papel:#f6f1e7; --creme:#ebe3d3; --laranja:#e8612c; --verde:#1f7a55; --cinza:#6d665c; --linha:#d6ccb9; --escuro:#191512; }
-* { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; }
-body { background:var(--papel); color:var(--tinta); font:17px/1.6 ui-sans-serif, "Segoe UI", system-ui, -apple-system, sans-serif; }
-a { color:inherit; }
-.faixa { max-width:1080px; margin:0 auto; padding:0 24px; }
-header { border-bottom:1px solid var(--linha); position:sticky; top:0; background:rgba(246,241,231,.94); backdrop-filter:blur(6px); z-index:9; }
-header .faixa { display:flex; align-items:center; justify-content:space-between; height:58px; }
-.marca { font:700 17px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing:-.3px; text-decoration:none; }
-.marca b { color:var(--laranja); }
-nav a { font-size:14px; text-decoration:none; margin-left:22px; color:var(--cinza); }
-nav a:hover { color:var(--tinta); }
-.heroi { padding-top:84px; padding-bottom:72px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; align-items:center; }
-.selo { display:inline-block; font:600 12px/1 ui-monospace, Menlo, monospace; letter-spacing:1.4px; text-transform:uppercase; color:var(--laranja); border:1px solid var(--laranja); border-radius:99px; padding:7px 12px; margin-bottom:22px; }
-h1 { font:800 clamp(36px,4.7vw,56px)/1.04 ui-serif, Georgia, "Times New Roman", serif; letter-spacing:-1.6px; }
-h1 em { font-style:italic; color:var(--laranja); white-space:nowrap; }
-.sub { font-size:19px; color:#3d3731; margin:24px 0 30px; max-width:34em; }
-.botoes { display:flex; gap:12px; flex-wrap:wrap; }
-.botao { display:inline-block; padding:14px 22px; border-radius:10px; font-weight:650; text-decoration:none; border:2px solid var(--tinta); }
-.botao.cheio { background:var(--tinta); color:var(--papel); }
-.botao:hover { transform:translateY(-1px); }
-.telas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding-right:10px; }
-.telas video { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:16px; border:2px solid var(--tinta); box-shadow:10px 10px 0 var(--laranja); background:#000; }
-.telas video + video { margin-top:34px; box-shadow:10px 10px 0 var(--verde); }
-.telas video + video + video { margin-top:0; box-shadow:10px 10px 0 var(--laranja); }
-section { padding:70px 0; border-top:1px solid var(--linha); }
-h2 { font:800 clamp(28px,3.6vw,40px)/1.1 ui-serif, Georgia, serif; letter-spacing:-.8px; margin-bottom:10px; }
-.lide { color:var(--cinza); max-width:44em; margin-bottom:34px; }
-.fluxo { counter-reset:p; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
-.fluxo li { list-style:none; counter-increment:p; background:#fffdf8; border:1px solid var(--linha); border-radius:14px; padding:20px 20px 22px; position:relative; }
-.fluxo li::before { content:counter(p); font:700 13px/26px ui-monospace, Menlo, monospace; width:26px; height:26px; text-align:center; border-radius:50%; background:var(--tinta); color:var(--papel); display:block; margin-bottom:12px; }
-.fluxo h3 { font-size:17px; margin-bottom:6px; }
-.fluxo p { font-size:15px; color:#4a443d; }
-pre { background:var(--escuro); color:#f3ede2; border-radius:12px; padding:18px 20px; overflow-x:auto; font:14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin:12px 0 6px; }
-pre .c { color:#9b9285; }
-code { font:.92em ui-monospace, Menlo, Consolas, monospace; background:var(--creme); padding:2px 6px; border-radius:5px; }
-pre code { background:none; padding:0; }
-.abas { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
-.cartao { background:#fffdf8; border:1px solid var(--linha); border-radius:14px; padding:24px; }
-.cartao h3 { font-size:18px; margin-bottom:8px; }
-.cartao p, .cartao li { font-size:15.5px; color:#3f3933; }
-.cartao ol, .cartao ul { padding-left:20px; margin-top:8px; }
-.etq { font:600 11px/1 ui-monospace, Menlo, monospace; letter-spacing:1px; text-transform:uppercase; color:var(--verde); display:block; margin-bottom:10px; }
-figure { margin:26px 0 0; }
-figure img { width:100%; border-radius:14px; border:1px solid var(--linha); display:block; }
-.feitos { display:grid; gap:34px; }
-.feitos figure { margin:0; }
-.feitos img { border:0; border-radius:0; }
-figcaption { font-size:14px; color:var(--cinza); margin-top:8px; }
-table { width:100%; border-collapse:collapse; font-size:15.5px; margin-top:8px; }
-th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--linha); vertical-align:top; }
-th { font:600 12px/1.2 ui-monospace, Menlo, monospace; letter-spacing:1px; text-transform:uppercase; color:var(--cinza); }
-td:first-child { font-weight:650; white-space:nowrap; }
-details { border-bottom:1px solid var(--linha); padding:16px 0; }
-summary { cursor:pointer; font-weight:650; }
-details p { margin-top:10px; color:#3f3933; }
-footer { padding:44px 0 70px; border-top:1px solid var(--linha); color:var(--cinza); font-size:14.5px; }
-@media (max-width:820px) { .heroi { grid-template-columns:minmax(0,1fr); padding-top:54px; } nav a:nth-child(-n+4) { display:none; } td:first-child { white-space:normal; } }
-</style>
+<link rel="canonical" href="https://help.nextags.com.br/skills/nex-video-gen/">
+<link rel="icon" href="pagina/marca/favicon.svg" type="image/svg+xml"><link rel="icon" href="pagina/marca/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="pagina/marca/apple-touch-icon.png">
+<link rel="preload" href="pagina/fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pagina/estilo.css">
+<script>try{var t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro');document.documentElement.classList.add('js')</script>
+<noscript><style>[role=tabpanel][hidden]{display:grid!important}</style></noscript>
 </head>
 <body>
-<header><div class="faixa">
-  <a class="marca" href="#">nex<b>-video-</b>gen</a>
-  <nav><a href="#pedidos">O que pedir</a><a href="#exemplos">Exemplos</a><a href="#fluxo">Como funciona</a><a href="#formatos">Formatos</a><a href="#instalar">Instalar</a><a href="#duvidas">Dúvidas</a><a href="https://github.com/nextags/nex-video-gen">GitHub</a></nav>
+<a class="pular" href="#resultados">Ir para o conteúdo</a>
+<header class="topo"><div class="w">
+  <a class="logo" href="#inicio" aria-label="nex-video-gen, da NexTags"><img class="so-claro" src="pagina/marca/nextags-azul.png" alt="NexTags"><img class="so-escuro" src="pagina/marca/nextags-branco.png" alt="NexTags"><span>nex-video-gen</span></a>
+  <nav aria-label="Seções"><a href="#resultados">Resultados</a><a href="#instalar">Instalar</a><a href="#usar">Como usar</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="acoes"><button type="button" class="tema" id="tema" aria-label="Trocar entre claro e escuro"><i class="ic so-escuro" style="--i:var(--i-sol)" aria-hidden="true"></i><i class="ic so-claro" style="--i:var(--i-lua)" aria-hidden="true"></i></button><a class="bt bt-sec gh" href="https://github.com/nextags/nex-video-gen">GitHub<i class="ic " style="--i:var(--i-arrow-up-right)" aria-hidden="true"></i></a></div>
 </div></header>
-
-<div class="faixa heroi">
-  <div>
-    <span class="selo">Skills para o Claude · gratuito</span>
-    <h1>Digite <em>/novo-video</em>.<br>Saia com o MP4.</h1>
-    <p class="sub">Escreva o vídeo que você quer em uma frase. O Claude pensa a cena, escreve o texto, cuida da voz, mostra uma amostra de poucos segundos e, com o seu ok, faz o vídeo inteiro.</p>
-    <div class="botoes">
-      <a class="botao cheio" href="#instalar">Instalar</a>
-      <a class="botao" href="https://github.com/nextags/nex-video-gen">Ver no GitHub</a>
-    </div>
+<main id="inicio">
+<section class="heroi"><div class="w">
+  <h1 aria-label="O Claude agora faz o seu vídeo">O Claude agora faz<br>o seu <span class="digita" aria-hidden="true"><span id="digita">Reels</span><i></i></span></h1>
+  <p class="sub">Você escreve uma frase. Ele cuida do roteiro, da voz, da animação e do som, e entrega o vídeo pronto.</p>
+  <div class="cartao-heroi">
+    <div class="abas" role="tablist" aria-label="Onde instalar"><button role="tab" type="button" id="h-h-app" aria-controls="h-app" aria-selected="true"><i class="ic cor" style="--i:var(--i-claude)" aria-hidden="true"></i><span>Aplicativo<span class="so-g"> do Claude</span></span></button><button role="tab" type="button" id="h-h-code" aria-controls="h-code" aria-selected="false" tabindex=-1><i class="ic " style="--i:var(--i-square-terminal)" aria-hidden="true"></i>Claude Code</button></div>
+    <div role="tabpanel" id="h-app" aria-labelledby="h-h-app"><ol class="mini"><li><em>1</em>Copie o endereço</li><li><em>2</em>Adicione em Plugins</li><li><em>3</em>Digite /novo-video</li></ol><div class="linha"><div class="campo"><code>nextags/nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="nextags/nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div><a class="bt bt-pri" href="#instalar" data-abre="i-i-app">Ver o passo a passo</a></div></div>
+    <div role="tabpanel" id="h-code" aria-labelledby="h-h-code" hidden><ol class="mini"><li><em>1</em>Cole o comando</li><li><em>2</em>Instale o plugin</li><li><em>3</em>Digite /novo-video</li></ol><div class="linha"><div class="campo"><code>/plugin marketplace add nextags/nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="/plugin marketplace add nextags/nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div><a class="bt bt-pri" href="#instalar" data-abre="i-i-code">Ver o passo a passo</a></div></div>
   </div>
-  <div class="telas">
-    <video src="img/demo-pao.mp4" poster="img/demo-pao.jpg" aria-label="Vídeo curto sobre o pão francês" autoplay muted loop playsinline></video>
-    <video src="img/demo-chaveiro.mp4" poster="img/demo-chaveiro.jpg" aria-label="Anúncio em 3D de um chaveiro 24 horas" autoplay muted loop playsinline></video>
-    <video src="img/demo-bicicleta.mp4" poster="img/demo-bicicleta.jpg" aria-label="Vídeo curto sobre andar de bicicleta sem rodinha" autoplay muted loop playsinline></video>
+  <p class="nota">Gratuita. Você precisa de um computador e de um plano do Claude com acesso ao Claude Code.</p>
+</div></section>
+<section class="resultados" id="resultados">
+  <h2 class="oculto">Resultados</h2>
+  <ul class="faixa " style="--n:9"><li style="--i:0"><video muted loop playsinline preload="none" poster="clipes/pao.jpg" src="clipes/pao.mp4" aria-label="Animação sob medida"></video></li><li style="--i:1"><video muted loop playsinline preload="none" poster="clipes/chaveiro.jpg" src="clipes/chaveiro.mp4" aria-label="Anúncio em 3D"></video></li><li style="--i:2"><video muted loop playsinline preload="none" poster="clipes/campanha.jpg" src="clipes/campanha.mp4" aria-label="Muitos anúncios de uma vez"></video></li><li style="--i:3"><video muted loop playsinline preload="none" poster="clipes/bicicleta.jpg" src="clipes/bicicleta.mp4" aria-label="História curta"></video></li><li style="--i:4"><video muted loop playsinline preload="none" poster="clipes/restaurante.jpg" src="clipes/restaurante.mp4" aria-label="Edit com música"></video></li><li style="--i:5"><video muted loop playsinline preload="none" poster="clipes/linha.jpg" src="clipes/linha.mp4" aria-label="Linha Acesa"></video></li><li style="--i:6"><video muted loop playsinline preload="none" poster="clipes/chuva.jpg" src="clipes/chuva.mp4" aria-label="Curiosidade"></video></li><li style="--i:7"><video muted loop playsinline preload="none" poster="clipes/nanquim.jpg" src="clipes/nanquim.mp4" aria-label="Nanquim"></video></li><li style="--i:8"><video muted loop playsinline preload="none" poster="clipes/texto.jpg" src="clipes/texto.mp4" aria-label="Texto animado"></video></li></ul>
+  <ul class="faixa deitada" style="--n:4"><li style="--i:0"><video muted loop playsinline preload="none" poster="clipes/consorcio.jpg" src="clipes/consorcio.mp4" aria-label="Vídeo longo para o YouTube"></video></li><li style="--i:1"><video muted loop playsinline preload="none" poster="clipes/pessoa.jpg" src="clipes/pessoa.mp4" aria-label="Gravação de uma pessoa"></video></li><li style="--i:2"><video muted loop playsinline preload="none" poster="clipes/telas.jpg" src="clipes/telas.mp4" aria-label="Tela de aplicativo"></video></li><li style="--i:3"><video muted loop playsinline preload="none" poster="clipes/papel.jpg" src="clipes/papel.mp4" aria-label="Mesa de Papel"></video></li></ul>
+</section>
+<section class="sec alt" id="antes-depois"><div class="w">
+  <h2 class="oculto">Antes e depois</h2>
+  <div class="comparar" id="comparar" style="--p:50%">
+    <canvas width="1120" height="630" role="img" aria-label="A mesma gravação, antes e depois da edição"></canvas>
+    <img class="cmp-capa" src="clipes/comparar-depois.jpg" alt="" width="1120" height="630"><img class="cmp-capa cmp-antes" src="clipes/comparar-antes.jpg" alt="" width="1120" height="630">
+    <video muted loop playsinline preload="none" src="clipes/comparar.mp4" aria-hidden="true" tabindex="-1"></video>
+    <span class="risco" aria-hidden="true"><b><i class="ic " style="--i:var(--i-setas)" aria-hidden="true"></i></b></span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois">
+    <button type="button" class="etq e1" data-vai="100">Antes</button><button type="button" class="etq e2" data-vai="0">Depois</button>
+    <button type="button" class="cmp-som" aria-pressed="false" aria-label="Som" data-antes="clipes/comparar-antes.mp3" data-depois="clipes/comparar-depois.mp3"><i class="ic mudo" style="--i:var(--i-mudo)" aria-hidden="true"></i><i class="ic ligado" style="--i:var(--i-som)" aria-hidden="true"></i></button>
   </div>
+</div></section>
+<section class="sec" id="instalar"><div class="w">
+  <div class="cab"><h2>Como instalar</h2><p>Uma vez só. Depois, é só pedir.</p></div>
+  <div class="abas centro" role="tablist" aria-label="Jeito de instalar"><button role="tab" type="button" id="i-i-app" aria-controls="i-app" aria-selected="true"><i class="ic cor" style="--i:var(--i-claude)" aria-hidden="true"></i><span>Aplicativo<span class="so-g"> do Claude</span></span></button><button role="tab" type="button" id="i-i-code" aria-controls="i-code" aria-selected="false" tabindex=-1><i class="ic " style="--i:var(--i-square-terminal)" aria-hidden="true"></i><span>Claude Code<span class="so-g"> no terminal</span></span></button></div>
+  <div class="painel" role="tabpanel" id="i-app" aria-labelledby="i-i-app">
+    <div><ol class="passos"><li><em>1</em><div>No aplicativo para computador, abra <b>Personalizar</b> e depois <b>Plugins</b>.</div></li><li><em>2</em><div>Clique em <b>Adicionar</b>, <b>Adicionar marketplace</b> e <b>Adicionar de um repositório</b>. Cole o endereço abaixo.</div></li><li><em>3</em><div>Abra o <b>nex-video-gen</b> que apareceu na lista e clique em <b>Adicionar</b>.</div></li><li><em>4</em><div>Vá para a aba <b>Code</b>, escolha <b>Local</b> e a pasta onde os vídeos vão ficar.</div></li><li><em>5</em><div>Na caixa de mensagem, digite <code>/</code> e procure <b>novo-video</b>. Se apareceu, está pronto.</div></li></ol><div class="campo"><code>nextags/nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="nextags/nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div></div>
+    <aside><h3>Por que na aba Code?</h3><p>O vídeo é montado no seu computador. No modo Local, o Claude usa os programas e as pastas da sua máquina.</p><h3>O plugin não apareceu na aba Code?</h3><p>Clique no <b>+</b> ao lado da mensagem, abra <b>Plugins</b> e procure nex-video-gen. Se não estiver lá, instale pelo terminal: o aplicativo usa a mesma instalação.</p></aside>
+  </div>
+  <div class="painel" role="tabpanel" id="i-code" aria-labelledby="i-i-code" hidden>
+    <div><ol class="passos"><li><em>1</em><div>Abra o terminal na pasta onde os vídeos vão ficar, digite <code>claude</code> e aperte Enter.</div></li><li><em>2</em><div>Cole o primeiro comando abaixo na conversa que abriu.</div></li><li><em>3</em><div>Cole o segundo, que instala o plugin.</div></li><li><em>4</em><div>Digite <code>/reload-plugins</code>, ou feche e abra o Claude Code.</div></li></ol><div class="campo terminal"><code>/plugin marketplace add nextags/nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="/plugin marketplace add nextags/nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div><div class="campo terminal"><code>/plugin install nex-video-gen@nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="/plugin install nex-video-gen@nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div></div>
+    <aside><h3>Atualizar</h3><p>Use este comando e, depois, <code>/reload-plugins</code>.</p><div class="campo terminal"><code>/plugin marketplace update nex-video-gen</code><button type="button" class="bt-copiar" data-copiar="/plugin marketplace update nex-video-gen"><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div><h3>Prefere clonar?</h3><p>As instruções estão no <a href="https://github.com/nextags/nex-video-gen#instalação">GitHub</a>.</p></aside>
+  </div>
+  <div class="primeira"><div><h3>Na primeira vez, peça uma checagem</h3><p>A skill usa alguns programas gratuitos. O Claude vê o que falta e ajuda a instalar.</p></div><div class="colado"><p>Confere se o meu computador está pronto para o nex-video-gen: Python, Pillow, ffmpeg e Node. Prepara as animações e me ajuda a instalar o que faltar.</p><button type="button" class="bt-copiar" data-copiar="Confere se o meu computador está pronto para o nex-video-gen: Python, Pillow, ffmpeg e Node. Prepara as animações e me ajuda a instalar o que faltar."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar</span></button></div></div>
+</div></section>
+<section class="sec alt" id="usar"><div class="w">
+  <div class="cab"><h2>O que você quer fazer?</h2><p>Escolha, copie o pedido e troque o que está entre colchetes. Fotos, músicas e gravações vão na pasta que você abriu no Claude.</p></div>
+  <div class="abas finalidades" role="tablist" aria-label="Finalidade"><button role="tab" type="button" id="aba-reels" aria-controls="tut-reels" aria-selected="true">Reels e Shorts</button><button role="tab" type="button" id="aba-anuncio" aria-controls="tut-anuncio" aria-selected="false" tabindex=-1>Anúncio</button><button role="tab" type="button" id="aba-longo" aria-controls="tut-longo" aria-selected="false" tabindex=-1>Vídeo para o YouTube</button><button role="tab" type="button" id="aba-gravacao" aria-controls="tut-gravacao" aria-selected="false" tabindex=-1>Editar a sua gravação</button><button role="tab" type="button" id="aba-musica" aria-controls="tut-musica" aria-selected="false" tabindex=-1>Edit com música</button><button role="tab" type="button" id="aba-telas" aria-controls="tut-telas" aria-selected="false" tabindex=-1>Ensinar um aplicativo</button><button role="tab" type="button" id="aba-campanha" aria-controls="tut-campanha" aria-selected="false" tabindex=-1>Muitos anúncios para testar</button><button role="tab" type="button" id="aba-referencia" aria-controls="tut-referencia" aria-selected="false" tabindex=-1>No estilo de um vídeo que você viu</button><button role="tab" type="button" id="aba-canal" aria-controls="tut-canal" aria-selected="false" tabindex=-1>Um estilo para o canal inteiro</button></div>
+  <div class="tut" role="tabpanel" id="tut-reels" aria-labelledby="aba-reels" tabindex="0">
+  <div class="tut-txt"><h3>Reels e Shorts</h3><p class="lide">Para explicar uma ideia, contar uma história ou mostrar uma curiosidade.</p>
+   <div class="colado"><p>Faz um reels de 20 segundos sobre <mark>[assunto]</mark>, pra <mark>[quem vai assistir]</mark>. Quero nas cores <mark>[suas cores]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Faz um reels de 20 segundos sobre [assunto], pra [quem vai assistir]. Quero nas cores [suas cores]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O assunto, em uma frase.</li><li>A duração, se já souber.</li><li>As cores, as letras ou um vídeo de que você gosta.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>Qual destas cinco aberturas?</li><li>Qual das duas versões do texto?</li><li>A amostra está boa para seguir?</li></ul></div><div><h4>Você recebe</h4><ul><li>MP4 vertical em 1080 x 1920</li><li>Voz, música e sons. Legenda na tela, se você pedir</li><li>Uma sugestão de legenda para o post</li></ul></div></div></div>
+  <div class="tut-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/pao.jpg" src="clipes/pao.mp4" aria-label="Animação sob medida"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-anuncio" aria-labelledby="aba-anuncio" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Anúncio</h3><p class="lide">Para vender um produto ou serviço em 15 a 45 segundos.</p>
+   <div class="colado"><p>Faz um anúncio de 15 segundos pra <mark>[produto ou serviço]</mark>. Quem compra é <mark>[público]</mark>. No fim, a pessoa deve <mark>[próximo passo]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Faz um anúncio de 15 segundos pra [produto ou serviço]. Quem compra é [público]. No fim, a pessoa deve [próximo passo]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O que você vende e para quem.</li><li>A oferta ou o próximo passo, como ligar, comprar ou marcar.</li><li>Fotos do produto e a sua marca, se tiver.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>Qual abertura para o seu cliente?</li><li>Preço, prazo ou garantia entram? Só com o dado real.</li><li>O texto está aprovado?</li></ul></div><div><h4>Você recebe</h4><ul><li>Anúncio vertical pronto para subir</li><li>Outras aberturas para o mesmo anúncio, se pedir</li><li>A lista de tudo o que veio de fora, com a licença</li></ul></div></div></div>
+  <div class="tut-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/chaveiro.jpg" src="clipes/chaveiro.mp4" aria-label="Anúncio em 3D"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-longo" aria-labelledby="aba-longo" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Vídeo para o YouTube</h3><p class="lide">Para aulas, explicações e histórias de vários minutos, em 16:9.</p>
+   <div class="colado"><p>Quero um vídeo de <mark>[6]</mark> minutos pro YouTube explicando <mark>[tema]</mark>, pra quem <mark>[público]</mark>. O estilo é parecido com o deste canal: <mark>[link]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Quero um vídeo de [6] minutos pro YouTube explicando [tema], pra quem [público]. O estilo é parecido com o deste canal: [link]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O tema, a duração e o que a pessoa deve levar no fim.</li><li>Uma gravação sua, se você for aparecer.</li><li>O link de um canal com o estilo que você quer.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>O que quem assiste leva no fim?</li><li>Tem um canal ou vídeo de referência?</li><li>As cores são da sua marca ou da referência?</li><li>Para onde a pessoa vai depois?</li></ul></div><div><h4>Você recebe</h4><ul><li>Vídeo em 16:9 com legenda</li><li>Capítulos, título, descrição e miniaturas</li><li>Cortes verticais do mesmo vídeo</li></ul></div></div></div>
+  <div class="tut-video deitado"><video data-clipe controls muted loop playsinline preload="none" width="1280" height="720" poster="clipes/consorcio.jpg" src="clipes/consorcio.mp4" aria-label="Vídeo longo para o YouTube"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-gravacao" aria-labelledby="aba-gravacao" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Editar a sua gravação</h3><p class="lide">Para quem gravou falando, mesmo com luz ruim, eco ou fundo bagunçado.</p>
+   <div class="colado"><p>Edita essa gravação: tira as pausas e os erros, melhora a voz e a cor, e troca o fundo por uma sala neutra. Quero <mark>[1]</mark> minuto.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Edita essa gravação: tira as pausas e os erros, melhora a voz e a cor, e troca o fundo por uma sala neutra. Quero [1] minuto."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O arquivo do vídeo. Pode ser do celular.</li><li>O que tirar ou manter, se tiver preferência.</li><li>A cor de destaque e a letra da legenda.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>O antes e depois de 7 segundos está bom?</li><li>Quer de volta algum trecho que tirei?</li><li>A pessoa autorizou o uso de IA na voz ou no rosto? Só se isso for usado.</li></ul></div><div><h4>Você recebe</h4><ul><li>Pausas, repetições e erros cortados</li><li>Voz com menos ruído e eco</li><li>Cor corrigida e uma sala desfocada no fundo. Para manter o cenário original, avise</li></ul></div></div></div>
+  <div class="tut-video deitado"><video data-clipe controls muted loop playsinline preload="none" width="1280" height="720" poster="clipes/pessoa.jpg" src="clipes/pessoa.mp4" aria-label="Gravação de uma pessoa"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-musica" aria-labelledby="aba-musica" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Edit com música</h3><p class="lide">Para mostrar um lugar, um produto ou uma viagem no tempo de uma faixa.</p>
+   <div class="colado"><p>Pega essa música e faz um edit de 15 segundos com essas fotos de <mark>[assunto]</mark>. A virada tem que cair em <mark>[momento ou imagem]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Pega essa música e faz um edit de 15 segundos com essas fotos de [assunto]. A virada tem que cair em [momento ou imagem]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>A música, em arquivo.</li><li>Fotos ou clipes. Oito fotos já rendem um edit.</li><li>O momento da música de que você mais gosta.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>As batidas marcadas neste áudio estão certas?</li><li>Este é o melhor trecho da faixa?</li><li>A amostra está boa?</li></ul></div><div><h4>Você recebe</h4><ul><li>Uma versão com a música</li><li>Uma versão sem música, para usar o áudio do aplicativo</li><li>A faixa já cortada na duração certa</li></ul></div></div></div>
+  <div class="tut-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/restaurante.jpg" src="clipes/restaurante.mp4" aria-label="Edit com música"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-telas" aria-labelledby="aba-telas" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Ensinar um aplicativo</h3><p class="lide">Para tutoriais e demonstrações quando você não gravou a tela.</p>
+   <div class="colado"><p>Mostra em <mark>[20]</mark> segundos como <mark>[tarefa]</mark> no <mark>[sistema]</mark>. Não gravei a tela. A ajuda está aqui: <mark>[link]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Mostra em [20] segundos como [tarefa] no [sistema]. Não gravei a tela. A ajuda está aqui: [link]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O passo a passo ou o link da página de ajuda.</li><li>Prints das telas que pedem senha.</li><li>O nome do menu ou do botão que não pode faltar.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>Não vi esta tela. Você manda um print?</li><li>A ordem dos passos é esta?</li><li>A amostra está boa?</li></ul></div><div><h4>Você recebe</h4><ul><li>A tela recriada, com os menus e botões conferidos</li><li>Cursor, digitação e zoom no tempo da fala</li><li>A lista das páginas consultadas</li></ul></div></div></div>
+  <div class="tut-video deitado"><video data-clipe controls muted loop playsinline preload="none" width="1280" height="720" poster="clipes/telas.jpg" src="clipes/telas.mp4" aria-label="Tela de aplicativo"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-campanha" aria-labelledby="aba-campanha" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Muitos anúncios para testar</h3><p class="lide">Para descobrir qual abertura segura mais gente sem gravar tudo de novo.</p>
+   <div class="colado"><p>Quero 10 aberturas, 3 meios e 1 final pra <mark>[produto]</mark>, pra testar até 30 versões. Quem compra é <mark>[público]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Quero 10 aberturas, 3 meios e 1 final pra [produto], pra testar até 30 versões. Quem compra é [público]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O produto, a oferta e quem compra.</li><li>Quantas versões você quer testar.</li><li>Os números da última campanha, se tiver.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>Quais aberturas entram? Você escolhe por grupo.</li><li>O gasto com voz ou imagem está aprovado?</li><li>A amostra da montagem está boa?</li></ul></div><div><h4>Você recebe</h4><ul><li>Um MP4 para cada combinação que faz sentido</li><li>Uma planilha com o que cada anúncio tem</li><li>A leitura dos resultados que você mandar e o que testar depois</li></ul></div></div></div>
+  <div class="tut-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/campanha.jpg" src="clipes/campanha.mp4" aria-label="Muitos anúncios de uma vez"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-referencia" aria-labelledby="aba-referencia" tabindex="0" hidden>
+  <div class="tut-txt"><h3>No estilo de um vídeo que você viu</h3><p class="lide">Para usar o formato e o ritmo de um vídeo que já funcionou.</p>
+   <div class="colado"><p>Quero um vídeo com o formato e o ritmo deste aqui, só que sobre <mark>[seu assunto]</mark>. O texto e as imagens são meus.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Quero um vídeo com o formato e o ritmo deste aqui, só que sobre [seu assunto]. O texto e as imagens são meus."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O arquivo do vídeo. Link de rede social quase nunca baixa.</li><li>O que você quer aproveitar dele.</li><li>O seu assunto ou produto.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>O que usar: formato, abertura, ordem das ideias, final?</li><li>As cores são da referência ou suas?</li><li>O texto está aprovado?</li></ul></div><div><h4>Você recebe</h4><ul><li>O formato recriado, com o seu conteúdo</li><li>O estilo guardado para os próximos vídeos</li><li>Nada copiado de rosto, marca, música ou texto alheio</li></ul></div></div></div>
+  <div class="tut-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/linha.jpg" src="clipes/linha.mp4" aria-label="Linha Acesa"></video></div>
+</div><div class="tut" role="tabpanel" id="tut-canal" aria-labelledby="aba-canal" tabindex="0" hidden>
+  <div class="tut-txt"><h3>Um estilo para o canal inteiro</h3><p class="lide">Para todo vídeo novo sair com a mesma cara sem ficar repetido.</p>
+   <div class="colado"><p>Modela o estilo deste canal: <mark>[link]</mark>. Quero que todo vídeo meu saia com essa cara, nas cores da minha marca: <mark>[cores]</mark>.</p><button type="button" class="bt-copiar" data-copiar="/novo-video Modela o estilo deste canal: [link]. Quero que todo vídeo meu saia com essa cara, nas cores da minha marca: [cores]."><i class="ic " style="--i:var(--i-copy)" aria-hidden="true"></i><span>Copiar pedido</span></button></div>
+   <div class="tres"><div><h4>Você manda</h4><ul><li>O link do canal ou de 3 a 5 vídeos.</li><li>As cores e as letras da sua marca.</li><li>O que você gosta e o que não quer ver.</li></ul></div><div><h4>O Claude pergunta</h4><ul><li>Estes vídeos representam bem o canal?</li><li>As cores são da referência ou da sua marca?</li><li>A folha de estilo está aprovada?</li></ul></div><div><h4>Você recebe</h4><ul><li>Uma folha com cores, letras e tipos de cena</li><li>Regras que os próximos vídeos seguem</li><li>O histórico, para não repetir a mesma ideia</li></ul></div></div></div>
+  <div class="tut-video deitado"><video data-clipe controls muted loop playsinline preload="none" width="1280" height="720" poster="clipes/papel.jpg" src="clipes/papel.mp4" aria-label="Mesa de Papel"></video></div>
 </div>
-
-<section id="pedidos"><div class="faixa">
-  <h2>O que dá para pedir</h2>
-  <p class="lide">Fale do seu jeito. O caminho certo é escolhido pelo pedido.</p>
-  <table>
-    <tr><th>Você diz</th><th>Sai</th></tr>
-    <tr><td>"faz um vídeo sobre..."</td><td>Vídeo vertical curto, animado ou com texto, para Reels, TikTok e Shorts.</td></tr>
-    <tr><td>"edita essa gravação"</td><td>A pessoa falando, com cortes, voz e cor corrigidas e, se for o caso, um fundo novo.</td></tr>
-    <tr><td>"um vídeo de 10 minutos"</td><td>Vídeo longo para YouTube, com legenda, capítulos, título, descrição e cortes.</td></tr>
-    <tr><td>"no estilo desse canal"</td><td>Cores, letras e ritmo guardados, para todo vídeo novo sair com a mesma cara.</td></tr>
-    <tr><td>"não gravei a tela"</td><td>A tela do aplicativo recriada, com cursor, digitação e zoom.</td></tr>
-    <tr><td>"50 aberturas para testar"</td><td>Dezenas ou centenas de anúncios montados com poucas peças.</td></tr>
-    <tr><td>"um edit com essa música"</td><td>Cortes e impactos no tempo da faixa.</td></tr>
-    <tr><td>"igual a esse vídeo"</td><td>O formato da referência recriado, com o seu conteúdo.</td></tr>
-  </table>
 </div></section>
-
-<section id="exemplos"><div class="faixa">
-  <h2>Feito com uma frase</h2>
-  <p class="lide">O pedido, do jeito que foi escrito, e o que saiu.</p>
-  <div class="feitos">
-    <figure class="largo"><img src="img/video-longo.jpg" alt="Três quadros da abertura de um vídeo longo sobre consórcio" loading="lazy"><figcaption><b>"Quero um vídeo de 6 minutos pro YouTube explicando como funciona o consórcio."</b> Quadros da abertura: o contrato vira um bairro em miniatura, e o cofre no meio enche com as parcelas.</figcaption></figure>
-    <figure class="largo"><img src="img/edit-musica.jpg" alt="Quatro quadros de um edit feito com fotos de um restaurante" loading="lazy"><figcaption><b>"Pega essa música e faz um edit com essas 8 fotos do meu restaurante."</b> As fotos ganham profundidade, e os cortes caem no tempo da faixa.</figcaption></figure>
-    <figure class="largo"><img src="img/sala-e-tela.jpg" alt="A sala neutra que entra atrás de quem gravou e uma tela de aplicativo recriada" loading="lazy"><figcaption>À esquerda, a sala neutra que entra atrás de quem gravou, com a voz em qualidade de estúdio. À direita, uma tela de aplicativo recriada, com cursor, digitação e zoom.</figcaption></figure>
-  </div>
+<section class="sec" id="como-funciona"><div class="w dupla">
+  <div class="como"><h2>Como nasce um vídeo curto</h2>
+   <p>O Claude pergunta pouco e só segue quando você aprova o que importa.</p>
+   <ol class="etapas"><li><b>Pedido.</b> Uma frase basta. Cores, letras e estilo vêm de você, da sua marca ou de uma referência.</li><li><b>Texto.</b> Cinco aberturas e, com a escolhida, duas versões. Avance, ajuste ou peça outras.</li><li><b>Amostra.</b> De 5 a 7 segundos, já com o acabamento final.</li><li><b>Vídeo.</b> Produzido inteiro, revisado e entregue em MP4.</li></ol></div>
+  <div class="chat" aria-label="Exemplo de conversa"><div class="chat-topo"><i class="ic cor" style="--i:var(--i-claude)" aria-hidden="true"></i><b>Claude</b></div>
+   <div class="falas">
+    <div class="eu"><code>/novo-video</code> Faz um reels de 20 segundos sobre por que o pão francês murcha no dia seguinte.</div>
+    <div class="ele"><p>Pensei em cinco aberturas. Qual delas?</p><ol><li class=sim>Pão francês não murcha porque seca. Murcha porque a casca molha.</li><li>Você compra o pão estalando e, de manhã, ele dobra na mão. E não foi porque secou.</li><li>Se o pão francês passou a noite parado no saco, de onde veio a água que deixou a casca mole?</li><li>A casca do pão francês é um biscoito que passa a noite encostado num miolo molhado.</li><li>A casca do pão francês amanhece com mais que o dobro da água de ontem.</li></ol></div>
+    <div class="eu">A 1.</div>
+    <div class="ele"><p>Duas versões com ela:</p><p><b>A. Explica o porquê.</b> Ela sai do forno seca, feito biscoito, mas o miolo vem cheio de água. De noite essa água passa pra casca, e de manhã ela não quebra mais, só dobra.</p><p><b>B. Demonstra.</b> Aperta o de hoje e ele estala. Aperta o de ontem e o dedo afunda, porque a água do miolo passou a noite indo pra casca.</p><p>Avanço com uma, ajusto ou escrevo outras?</p></div>
+    <div class="eu">Avança com a A.</div>
+    <div class="ele"><p>A amostra está pronta. Sigo com o vídeo inteiro?</p><div class="mini-video"><video data-clipe controls muted loop playsinline preload="none" width="720" height="1280" poster="clipes/pao.jpg" src="clipes/pao.mp4" aria-label="Animação sob medida"></video></div></div>
+    <div class="eu">Pode seguir.</div>
+   </div>
+   <p class="chat-pe">Conversa ilustrativa. As aberturas e as versões são as que o Claude escreveu para esse vídeo.</p></div>
 </div></section>
-
-<section id="fluxo"><div class="faixa">
-  <h2>Como funciona</h2>
-  <p class="lide">O Claude pergunta só o que o pedido não disse, e para onde errar custa caro: no texto, no gasto e na amostra.</p>
-  <ol class="fluxo">
-    <li><h3>Pedido</h3><p>Uma frase basta. Se tiver um vídeo de que gosta, mande junto.</p></li>
-    <li><h3>Cena</h3><p>Antes do formato e do texto, o Claude decide o que acontece na tela e como uma imagem vira a outra.</p></li>
-    <li><h3>Texto</h3><p>Cinco aberturas para escolher e duas versões do resto. Você aprova antes de qualquer gasto.</p></li>
-    <li><h3>Voz</h3><p>Uma tabela com o custo de cada opção: gerar, colar o texto em um site de voz ou gravar você mesmo.</p></li>
-    <li><h3>Amostra</h3><p>De 5 a 7 segundos com o acabamento final. Avançar, ajustar ou ver outro caminho.</p></li>
-    <li><h3>Vídeo</h3><p>O filme inteiro, revisado em movimento e com o arquivo conferido.</p></li>
-    <li><h3>Depois</h3><p>Terminar, ajustar ou criar variações refazendo só o que mudou.</p></li>
-  </ol>
+<section class="sec alt" id="controle"><div class="w">
+  <div class="cab"><h2>Você no controle</h2></div>
+  <ul class="quatro"><li><i class="ic " style="--i:var(--i-list-checks)" aria-hidden="true"></i><h3>O texto é seu</h3><p>Nenhuma voz é gerada antes de você aprovar o roteiro.</p></li><li><i class="ic " style="--i:var(--i-shield-check)" aria-hidden="true"></i><h3>Gasto só com o seu sim</h3><p>Se algo for pago, a estimativa aparece antes.</p></li><li><i class="ic " style="--i:var(--i-video)" aria-hidden="true"></i><h3>Amostra primeiro</h3><p>Você vê um trecho pronto antes de o Claude produzir o vídeo inteiro.</p></li><li><i class="ic " style="--i:var(--i-user-check)" aria-hidden="true"></i><h3>Nada inventado</h3><p>Preço, número e depoimento só entram com o dado real.</p></li></ul>
 </div></section>
-
-<section id="formatos"><div class="faixa">
-  <h2>Formatos</h2>
-  <p class="lide">Você não precisa escolher: o Claude indica o que serve à cena. Se já souber qual quer, é só dizer.</p>
-  <table>
-    <tr><th>Família</th><th>O que é</th><th>Esforço</th></tr>
-    <tr><td>Clipes rápidos</td><td>Oito animações prontas em 2D e 3D (low-poly, blocos, mapa, vista explodida, gráfico…) que entram como cenas do vídeo.</td><td>Minutos por clipe.</td></tr>
-    <tr><td>Animação pronta pelo roteiro</td><td><b>dialogo-3d</b>: conversa em 3D entre a pessoa e a IA, com emoção no rosto, painéis, selos e capítulos. <b>nanquim</b>: história narrada em papel e tinta, com personagem, objetos e letras que entram na palavra dita. Câmera e transições já vêm dirigidas.</td><td>O roteiro e um render de minutos.</td></tr>
-    <tr><td>Estúdio de animação</td><td>Filme inteiro com personagens e câmera em three.js, canvas ou Remotion: boneco-palito, cartum 3D, desenho animado 2D e 3D.</td><td>Uma sessão de trabalho.</td></tr>
-    <tr><td>Sob medida</td><td>Dois estilos com peças prontas: Mesa de Papel (papel recortado) e Linha Acesa (giz no escuro), em pé, deitado ou quadrado. Ou você anexa um vídeo, e o Claude recria o formato dele em código, compara lado a lado e salva para reutilizar.</td><td>Uma sessão na primeira vez; depois é rápido.</td></tr>
-    <tr><td>Vídeo longo</td><td>16:9, com quem gravou ou só com animação. Cada cena é guardada: mudar uma não refaz as outras.</td><td>Uma sessão de trabalho; menos quando o canal já existe.</td></tr>
-    <tr><td>Motores extras</td><td>Mais de 160 estilos de bibliotecas de terceiros, baixadas sob demanda do repositório oficial de cada uma.</td><td>Varia por motor.</td></tr>
-    <tr><td>Texto animado</td><td>Seis estilos de tipografia, números, gráficos, cartões e balões sincronizados com a voz.</td><td>Um comando; render em segundos.</td></tr>
-  </table>
-  <figure><img src="img/estilos.jpg" alt="Os estilos Mesa de Papel e Linha Acesa" loading="lazy"><figcaption><b>Mesa de Papel</b> (papel recortado) e <b>Linha Acesa</b> (giz no escuro).</figcaption></figure>
-  <figure><img src="img/formatos-animacao.jpg" alt="Quadros dos estilos rápidos e dos motores de estúdio" loading="lazy"><figcaption>Clipes rápidos e motores de estúdio. Imagens de divulgação do claude-animation-skills (Artem Novitckii, MIT) e fotos renderizadas pelo nex-video-gen.</figcaption></figure>
-  <figure><img src="img/dialogo-3d.jpg" alt="Quadros do formato dialogo-3d" loading="lazy"><figcaption>Formato <code>dialogo-3d</code>: a pessoa pergunta, a IA responde. Personagens próprios do nex-video-gen.</figcaption></figure>
-  <figure><img src="img/nanquim.jpg" alt="Quadros do formato nanquim" loading="lazy"><figcaption>Formato <code>nanquim</code>: história em tinta com letras animadas.</figcaption></figure>
-  <figure><img src="img/formatos-texto.jpg" alt="Os seis formatos de texto animado" loading="lazy"><figcaption>Os seis formatos de texto animado.</figcaption></figure>
-  <figure><img src="img/sob-medida-amostra.jpg" alt="Quadros de um formato recriado sob medida" loading="lazy"><figcaption>Um formato sob medida, recriado a partir de um vídeo de referência e salvo como <code>painel-escuro</code>.</figcaption></figure>
-  <p style="margin-top:22px">Para ver cada motor em movimento: <a href="https://github.com/nextags/nex-video-gen/blob/main/docs/referencias.md">referências de vídeo</a>.</p>
+<section class="sec" id="perguntas"><div class="w estreita">
+  <div class="cab"><h2>Perguntas frequentes</h2></div>
+  <details><summary>Preciso saber editar ou programar?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Não. Você conversa em português, e o Claude roda os programas. O terminal só aparece em um dos dois jeitos de instalar.</p></details><details><summary>Quanto custa?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>A skill é gratuita e de código aberto. Você usa o seu plano do Claude. Voz, imagem ou vídeo por IA em serviço pago são opcionais: a estimativa aparece antes, e nada é gerado sem o seu sim. Gravar a voz no celular não custa nada.</p></details><details><summary>Funciona na versão web do Claude?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>O vídeo é montado no seu computador, com programas instalados nele. Por isso, use a aba Code do aplicativo em modo Local, ou o Claude Code no terminal.</p></details><details><summary>Quem faz a voz?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Você escolhe: gravar no celular, usar a sua conta da ElevenLabs ou instalar uma voz gratuita no computador, boa para testes. Depois, a voz passa por um tratamento de ruído, eco e volume. O resultado depende da gravação e do computador.</p></details><details><summary>Dá para copiar um vídeo que eu vi?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Dá para usar a estrutura, o ritmo e o formato. Rosto, marca, música e texto de outra pessoa não são copiados: entra o seu conteúdo no lugar.</p></details><details><summary>Quanto tempo leva?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Depende do vídeo e do seu computador. Texto animado é o mais rápido. Animação sob medida, 3D e vídeo longo levam mais tempo e pedem algumas aprovações suas. Você pode parar e continuar depois.</p></details><details><summary>E se eu não gostar do resultado?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Diga o que mudar: “troca a abertura”, “no segundo 8 a letra está pequena”, “outra cor”. Só a parte que mudou é refeita.</p></details><details><summary>Onde ficam os meus vídeos?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Na pasta nex-videos, dentro da pasta em que você abriu o Claude. Cada vídeo tem a sua, com o texto, a voz e o MP4. A conversa passa pelo Claude. Se você usar um serviço de voz, imagem ou vídeo por IA, ele recebe o texto do pedido, às vezes já para calcular o preço. O Claude avisa antes.</p></details><details><summary>O Claude ouve o resultado?<i class="ic " style="--i:var(--i-plus)" aria-hidden="true"></i></summary><p>Não. Ele olha as imagens e mede o volume. Com o transcritor instalado, também compara a fala com o texto. Assista uma vez com som antes de publicar.</p></details>
 </div></section>
-
-<section id="instalar"><div class="faixa">
-  <h2>Instalar</h2>
-  <p class="lide">Precisa de Python 3.9 ou mais novo e do ffmpeg. Para animação e vídeo longo, também Node 18 ou mais novo.</p>
-  <div class="abas">
-    <div class="cartao">
-      <span class="etq">Claude (aplicativo)</span>
-      <h3>Como plugin</h3>
-      <ol>
-        <li>Abra <b>Personalizar</b> → <b>Plugins</b> → <b>Adicionar</b> → <b>Adicionar marketplace</b> e informe <code>nextags/nex-video-gen</code>.</li>
-        <li>Instale o plugin <b>nex-video-gen</b>.</li>
-        <li>Digite <code>/novo-video</code>.</li>
-      </ol>
-      <p><b>Atualizar:</b> na mesma tela, clique em <b>Atualizar</b> no marketplace. Nada para baixar.</p>
-    </div>
-    <div class="cartao">
-      <span class="etq">Claude Code</span>
-      <h3>Pelo terminal</h3>
-<pre><code>git clone https://github.com/nextags/nex-video-gen.git ~/nex-video-gen
-cd ~/nex-video-gen && ./install.sh</code></pre>
-      <p>Ou, dentro do Claude Code:</p>
-<pre><code>/plugin marketplace add nextags/nex-video-gen
-/plugin install nex-video-gen@nex-video-gen</code></pre>
-      <p>Atualizar: <code>/plugin marketplace update nex-video-gen</code>, ou <code>git pull &amp;&amp; ./install.sh</code> no clone.</p>
-    </div>
-    <div class="cartao">
-      <span class="etq">Primeira vez</span>
-      <h3>Confira o ambiente</h3>
-<pre><code>python3 motor/nex.py doutor     <span class="c"># diz o que falta e como instalar</span>
-python3 motor/nex.py preparar   <span class="c"># uma vez: peças de animação</span></code></pre>
-      <p>Sem Node, os formatos de texto funcionam normalmente. O que o <code>preparar</code> baixa fica em <code>~/.nex-video-gen</code> e sobrevive às atualizações. Em máquina sem placa de vídeo: <code>preparar --gl swiftshader</code>.</p>
-    </div>
-  </div>
-
-  <h2 style="margin-top:56px;font-size:28px">Teste sem gastar nada</h2>
-<pre><code>mkdir -p nex-videos && cp -r exemplos/carrinho nex-videos/exemplo
-python3 motor/nex.py sincronizar nex-videos/exemplo --estimar   <span class="c"># tempos de leitura, sem voz</span>
-python3 motor/nex.py render nex-videos/exemplo                  <span class="c"># saida/video.mp4</span></code></pre>
-
-  <h2 style="margin-top:56px;font-size:28px">Voz por API (opcional)</h2>
-  <p>Crie um arquivo <code>.env</code> na pasta do vídeo, ou <code>~/.nex-video-gen.env</code>:</p>
-<pre><code>ELEVENLABS_API_KEY=sua-chave
-ELEVEN_VOICE_ID=id-da-voz</code></pre>
-  <p>Sem chave, o fluxo é o mesmo: a skill entrega o roteiro com entonação para colar no site da ElevenLabs, ou você grava no celular.</p>
-</div></section>
-
-<section><div class="faixa">
-  <h2>As skills</h2>
-  <p class="lide">Você só precisa da primeira. As outras são chamadas na hora certa, e também funcionam sozinhas.</p>
-  <table>
-    <tr><th>Skill</th><th>O que faz</th></tr>
-    <tr><td><code>/novo-video</code></td><td>A porta de entrada. Entende o pedido, escolhe o caminho e conduz as etapas.</td></tr>
-    <tr><td>nex-briefing</td><td>Pergunta só o que o pedido não disse, com exemplos prontos.</td></tr>
-    <tr><td>nex-referencia</td><td>Desmonta um vídeo de referência e pergunta o que aproveitar.</td></tr>
-    <tr><td>nex-angulo</td><td>Encontra o jeito de contar que faz alguém parar para ver.</td></tr>
-    <tr><td>nex-direcao</td><td>Decide a cena, o mapa, o rascunho, a amostra e a revisão.</td></tr>
-    <tr><td>nex-hook</td><td>Escreve os dois primeiros segundos.</td></tr>
-    <tr><td>nex-roteiro</td><td>O texto do vídeo curto, escrito junto com a imagem.</td></tr>
-    <tr><td>nex-audio</td><td>A voz: custo antes, geração ou gravação, e a conferência do que foi dito.</td></tr>
-    <tr><td>nex-video</td><td>Produz o vídeo no formato escolhido.</td></tr>
-    <tr><td>nex-edicao</td><td>Vídeo gravado, referência medida plano a plano, materiais e sons reais.</td></tr>
-    <tr><td>nex-recriar</td><td>Constrói um formato novo a partir de um vídeo de referência.</td></tr>
-    <tr><td>nex-gerar</td><td>Imagem e vídeo por IA, com o preço aprovado antes, ou com um guia para gerar sem chave.</td></tr>
-    <tr><td>nex-campanha</td><td>Muitos anúncios com poucas peças, e a leitura do resultado.</td></tr>
-    <tr><td>nex-musica</td><td>Edita no tempo da música.</td></tr>
-    <tr><td>nex-longo</td><td>Vídeo longo para YouTube, da gravação ou da ideia até a entrega.</td></tr>
-    <tr><td>nex-roteiro-longo</td><td>O texto do vídeo longo.</td></tr>
-    <tr><td>nex-canal</td><td>Guarda a cara de um canal para os próximos vídeos.</td></tr>
-    <tr><td>nex-pessoa</td><td>Corta, limpa a voz, corrige a cor e recorta quem gravou.</td></tr>
-    <tr><td>nex-telas</td><td>Recria telas de aplicativo e anima o passo a passo.</td></tr>
-    <tr><td>nex-finalizar</td><td>Entrega, ajusta ou cria variações refazendo só o que mudou.</td></tr>
-  </table>
-</div></section>
-
-<section id="duvidas"><div class="faixa">
-  <h2>Dúvidas</h2>
-  <details><summary>Preciso saber programar?</summary><p>Não. Você conversa com o Claude; ele roda os comandos. O terminal só aparece na instalação pelo Claude Code.</p></details>
-  <details><summary>Quanto custa?</summary><p>O repositório é gratuito. Você paga o seu plano do Claude e, se quiser voz por API, o serviço de voz: o valor aparece antes e nada é cobrado sem o seu sim. Gravar com o celular ou usar uma voz do próprio computador não custa nada.</p></details>
-  <details><summary>Dá para copiar um vídeo que eu vi?</summary><p>Dá para modelar a estrutura e recriar o formato: layout, cores, letras, componentes e ritmo. Personagens, marcas, rostos, músicas e textos de outra pessoa não são copiados; entra o equivalente seu.</p></details>
-  <details><summary>Os formatos de animação ficam prontos com um comando?</summary><p>Os de texto e os clipes rápidos, sim. Os de estúdio, os sob medida e o vídeo longo são uma sessão de trabalho: o Claude escreve as cenas em código e mostra uma amostra antes de fazer tudo.</p></details>
-  <details><summary>O Claude ouve o vídeo?</summary><p>Não. Ele olha as imagens, mede o volume e compara a fala com o texto, mas não escuta. Assista uma vez com som antes de publicar.</p></details>
-  <details><summary>Posso modificar o repositório?</summary><p>O repositório oficial é somente leitura: alterações são feitas pela equipe mantenedora. A licença permite que você faça um fork e adapte a sua cópia; os componentes de terceiros mantêm as licenças originais.</p></details>
-  <details><summary>Onde ficam os meus vídeos?</summary><p>Na pasta <code>nex-videos/</code> de onde você rodou, uma pasta por vídeo, com roteiro, áudio e o MP4 em <code>saida/</code>. Só sai do seu computador o que você mandar gerar em um serviço de fora (voz, imagem ou vídeo) e o nome do que for buscado em bancos públicos de imagem e som.</p></details>
-</div></section>
-
-<footer><div class="faixa">
-  <p>nex-video-gen · licença MIT · <a href="https://github.com/nextags/nex-video-gen/blob/main/CREDITOS.md">créditos e licenças dos componentes de terceiros</a> · <a href="https://github.com/nextags/nex-video-gen/blob/main/CONTRIBUTING.md">como este repositório funciona</a></p>
-</div></footer>
-</body>
-</html>
+<section class="sec final"><div class="w"><div class="cta"><h2>Qual vai ser o seu primeiro vídeo?</h2><p>Instale, digite <code>/novo-video</code> e escreva uma frase.</p><div class="linha"><a class="bt bt-pri" href="#instalar">Instalar agora</a><a class="bt bt-sec" href="https://github.com/nextags/nex-video-gen">Ver no GitHub<i class="ic " style="--i:var(--i-arrow-up-right)" aria-hidden="true"></i></a></div></div></div></section>
+</main>
+<footer><div class="w"><p>nex-video-gen é um projeto da <a href="https://nextags.com.br">NexTags</a>, com licença MIT. <a href="https://github.com/nextags/nex-video-gen/blob/main/docs/fluxo.md">O fluxo por dentro</a>. <a href="https://github.com/nextags/nex-video-gen/blob/main/CREDITOS.md">Créditos</a>.</p><p>Claude é marca da Anthropic. Este projeto não tem vínculo com a Anthropic. Os aplicativos e negócios que aparecem nos exemplos são fictícios.</p></div></footer>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script src="pagina/pagina.js" defer></script>
+</body></html>

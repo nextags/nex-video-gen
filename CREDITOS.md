@@ -35,10 +35,90 @@ Nos estilos de vídeo longo, sob OFL 1.1, com a licença ao lado: Instrument Ser
 
 Pillow e ffmpeg (texto animado); three.js, Rapier (física, Apache-2.0), GSAP, HyperFrames (HeyGen), Playwright e Remotion (animação), instalados pelo `preparar` e não incluídos aqui. A exceção é o estilo `palco-pessoa`, que traz three.js 0.169 e opentype.js 1.3.4 (os dois MIT) em `web/vendor/`, com as licenças. As salas de fundo em `motores/longo/pessoa/cenarios/` são renders próprios; as texturas delas são CC0, do Poly Haven. Opcionais: API da ElevenLabs ou da OpenAI para a voz, Kokoro para voz local, faster-whisper para sincronia exata de áudio importado, Depth Anything V2 Small (Apache-2.0) para a profundidade das fotos e OpenCV para o acabamento da pessoa gravada. Nenhuma delas vem neste repositório.
 
-## Imagens do README e da página (`docs/img/`)
+## Imagens do README (`docs/img/`)
 
-`capa.jpg`, `curtos.webp`, `video-longo.jpg`, `edit-musica.jpg`, `estilos.jpg`, `sala-e-tela.jpg` e os vídeos `demo-pao.mp4`, `demo-chaveiro.mp4` e `demo-bicicleta.mp4` são quadros de vídeos feitos com o nex-video-gen. O que veio de fora, tudo CC0:
+`capa.jpg`, `curtos.webp`, `video-longo.jpg`, `edit-musica.jpg`, `estilos.jpg` e `sala-e-tela.jpg` são quadros de vídeos feitos com o nex-video-gen. O que veio de fora, tudo CC0:
 
 - **Texturas, luz e a caneta:** Poly Haven (https://polyhaven.com) e ambientCG (https://ambientcg.com).
 - **Carro da miniatura:** ToyCar, de Guido Odendahl e Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets).
 - **Fotos do restaurante**, no Wikimedia Commons, vindas do Unsplash: `Adam Jaime 2016-08-04`, `Restaurant Workers`, `Preparing the dinner (qkcR-gjt3_g)`, `Gourmet Chef`, `Gourmet meal and white wine`, `Smoke over a grill`, `Chefs at Work` e `Vintage wine dinner for two`.
+
+## Clipes da página (`docs/clipes/`)
+
+Feitos com o nex-video-gen. Em cada um, o que veio de fora. O material continua com a licença do autor: quem quiser usar uma imagem, um modelo ou uma letra deve pegar no endereço de origem. Os clipes da página não levam som; o som está só na comparação de antes e depois.
+
+**Pão francês** (`pao.mp4`)
+
+- textura de papel Paper005 · ambientCG · CC0 · https://ambientcg.com/a/Paper005
+- textura de madeira wood_table_worn · Dimitrios Savva, Rico Cilliers (Poly Haven) · CC0 · https://polyhaven.com/a/wood_table_worn
+- fonte Alfa Slab One · JM Sole · SIL OFL 1.1 · https://github.com/google/fonts/tree/main/ofl/alfaslabone
+- fonte Oleo Script · soytutype · SIL OFL 1.1 · https://github.com/google/fonts/tree/main/ofl/oleoscript
+
+**Chaveiro** (`chaveiro.mp4`)
+
+- texturas de madeira, metal e parede · Poly Haven e ambientCG · CC0 · https://polyhaven.com e https://ambientcg.com
+- fontes Poppins e Anton · Indian Type Foundry; Vernon Adams · SIL OFL 1.1 · https://fonts.google.com
+
+**Muitos anúncios** (`campanha.mp4`)
+
+- luz de estúdio studio_small_08 · Poly Haven · CC0 · https://polyhaven.com/a/studio_small_08
+- fontes Anton e Poppins · Vernon Adams; Indian Type Foundry · SIL OFL 1.1 · https://fonts.google.com
+- three.js r169 · mrdoob e colaboradores · MIT · https://github.com/mrdoob/three.js
+
+**Bicicleta** (`bicicleta.mp4`)
+
+- fonte Poppins · Indian Type Foundry · SIL OFL 1.1 · https://fonts.google.com/specimen/Poppins
+
+**Restaurante** (`restaurante.mp4`)
+
+- fotos de cozinha, grelha, pratos e mesas · Adam Jaime e outros autores do Unsplash, no Wikimedia Commons · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Adam_Jaime_2016-08-04_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Smoke_over_a_grill_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Restaurant_Workers_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Gourmet_Chef_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Preparing_the_dinner_(Unsplash_qkcR-gjt3_g).jpg, https://commons.wikimedia.org/wiki/File:Vintage_wine_dinner_for_two_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Gourmet_meal_and_white_wine_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Chefs_at_Work_(Unsplash).jpg
+
+**Linha Acesa** (`linha.mp4`)
+
+- Newsreader (fonte) · Production Type · OFL 1.1 · https://fonts.google.com/specimen/Newsreader
+
+**Cheiro de chuva** (`chuva.mp4`)
+
+- texturas de terra e céu · Poly Haven · CC0 · https://polyhaven.com/a/mud_cracked_dry_03, https://polyhaven.com/a/brown_mud_dry, https://polyhaven.com/a/kloppenheim_07_puresky
+- fontes Lora e Poppins · Cyreal; Indian Type Foundry · SIL OFL 1.1 · https://fonts.google.com
+
+**Nanquim** (`nanquim.mp4`)
+
+- Anton (fonte) · Vernon Adams · OFL 1.1 · https://fonts.google.com/specimen/Anton
+- Lora (fonte) · Cyreal · OFL 1.1 · https://fonts.google.com/specimen/Lora
+
+**Texto animado** (`texto.mp4`)
+
+- textura de papel Paper001 · ambientCG · CC0 1.0 · https://ambientcg.com/a/Paper001
+- fontes Anton, Poppins, Lora, Archivo Black e Comic Relief (as mesmas do motor) · Vernon Adams; Indian Type Foundry; Cyreal; Omnibus-Type; Jeff Davis · SIL OFL 1.1 · https://fonts.google.com
+
+**Consórcio** (`consorcio.mp4`)
+
+- carro ToyCar (modelo 3D) · Guido Odendahl e Eric Chadwick · CC0 1.0 · https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar
+- caneta, luz de estúdio e madeira da mesa · Poly Haven · CC0 1.0 · https://polyhaven.com/a/stationery_supplies, https://polyhaven.com/a/brown_photostudio_02, https://polyhaven.com/a/wood_table_worn
+- relevo do papel Paper001 · ambientCG · CC0 1.0 · https://ambientcg.com/a/Paper001
+- fontes Caveat, Lora e Poppins · Impallari Type; Cyreal; Indian Type Foundry · SIL OFL 1.1 · https://fonts.google.com
+- three.js r169 · mrdoob e colaboradores · MIT · https://github.com/mrdoob/three.js
+
+**Gravação de uma pessoa** (`pessoa.mp4`)
+
+- objetos em 3D (vintage_video_camera, television_02, potted_plant_04, wicker_basket_01, croissant) e texturas · Poly Haven · CC0 · https://polyhaven.com
+- fotos na tela do celular e no mural: Artisan Loaves of Bread (Unsplash).jpg; Athena Lam 2016 (Unsplash).jpg; David Grier playing a session at Stargel Studios, April 2 2024.jpg; A close-up view of an Elna sewing machine needle.jpg; Biarritz, France (Unsplash 8qYThFAxsCs).jpg; Chet ellik kulol master klass o'tmoqda, (I Kulolchilik forumi Rishton-2023).jpg; Dan carlson 2016 (Unsplash).jpg; 'Giant Exhibition Magma' coleus IMG 0887.jpg; Anete Lūsiņa 2016-10-07 (Unsplash).jpg; Ball of orange yarn (Unsplash).jpg; Baguette-246424.jpg; Handmade surfboard (Unsplash).jpg; Close-up of a guitar.jpg; 2010 Bowl Skateboarding Corner Indy (8420189509).jpg; Bûche de Noël, étape 2-4, cut it and reassemble it so that it looks like a log with branches.jpg; Birdseye 05.jpg; Close-up of Hand Holding Coffee Machine - Credit to http homedust.com (42368420594).jpg; Adrenaline (Unsplash).jpg · vários autores, no Wikimedia Commons · CC0 · https://commons.wikimedia.org (procure pelo nome do arquivo)
+- letra Instrument Serif · Instrument · SIL OFL 1.1 · https://fonts.google.com/specimen/Instrument+Serif
+
+**Tela de aplicativo** (`telas.mp4`)
+
+- Inter (fonte) · Rasmus Andersson · OFL 1.1 · https://rsms.me/inter/
+
+**Mesa de Papel** (`papel.mp4`)
+
+- Paper005 (textura do papel) · ambientCG · CC0 · https://ambientcg.com/view?id=Paper005
+- Young Serif e Hanken Grotesk (fontes) · seus autores, via Google Fonts · OFL 1.1 · https://fonts.google.com
+
+**Som da comparação** (`comparar-antes.mp3` e `comparar-depois.mp3`)
+
+- voz da própria gravação
+- música lo-fi (item 135) · Mixkit · Mixkit Stock Music Free License · https://mixkit.co/free-stock-music/
+- televisão e celular · efeitos gerados no ElevenLabs, usados dentro da obra · https://elevenlabs.io
+
+A página usa a letra Inter (SIL OFL 1.1, licença em `docs/pagina/fontes/`) e ícones do Lucide (ISC). O símbolo do Claude é marca da Anthropic e aparece só para indicar o aplicativo.

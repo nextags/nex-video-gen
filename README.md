@@ -1,6 +1,6 @@
 # nex-video-gen
 
-**[Página de instruções](https://nextags.github.io/nex-video-gen/)** · [O fluxo, etapa por etapa](docs/fluxo.md) · [Referências de vídeo](docs/referencias.md) · [Créditos](CREDITOS.md) · [Como este repositório funciona](CONTRIBUTING.md)
+**[Resultados, instalação e tutoriais](https://help.nextags.com.br/skills/nex-video-gen/)** · [O fluxo, etapa por etapa](docs/fluxo.md) · [Referências de vídeo](docs/referencias.md) · [Créditos](CREDITOS.md) · [Como este repositório funciona](CONTRIBUTING.md)
 
 ![nex-video-gen: digite /novo-video e saia com o MP4](docs/img/capa.jpg)
 
@@ -11,6 +11,8 @@ Skills para o Claude que fazem vídeo do pedido ao MP4. Você escreve uma frase,
 ```
 
 ## Feito com uma frase
+
+**[Veja 13 formatos em clipes de 10 segundos](https://help.nextags.com.br/skills/nex-video-gen/#resultados)**
 
 ![Quatro vídeos curtos em movimento: pão francês, chaveiro, bicicleta e restaurante](docs/img/curtos.webp)
 
@@ -71,9 +73,10 @@ Precisa de **Python 3.9 ou mais novo**, **Pillow** e **ffmpeg**. Para animação
 
 **No aplicativo do Claude:**
 
-1. Abra **Personalizar → Plugins → Adicionar → Adicionar marketplace** e informe `nextags/nex-video-gen`.
-2. Instale o plugin **nex-video-gen** que aparece na lista.
-3. Digite `/novo-video`.
+1. No aplicativo para computador, abra **Personalizar → Plugins → Adicionar → Adicionar marketplace → Adicionar de um repositório** e informe `nextags/nex-video-gen`.
+2. Abra o **nex-video-gen** que apareceu na lista e clique em **Adicionar**.
+3. Vá para a aba **Code**, escolha **Local** e a pasta onde os vídeos vão ficar. O vídeo é montado no seu computador, por isso a versão web não serve.
+4. Digite `/` e procure `novo-video`. Se não aparecer, clique no **+** ao lado da mensagem e abra **Plugins**; em último caso, instale pelo terminal, como abaixo.
 
 Para atualizar, clique em **Atualizar** no marketplace, na mesma tela. Quem instalou enviando um arquivo `.plugin` ou ZIP precisa remover essa cópia uma vez e instalar pelo marketplace.
 
@@ -84,7 +87,7 @@ git clone https://github.com/nextags/nex-video-gen.git ~/nex-video-gen
 cd ~/nex-video-gen && ./install.sh
 ```
 
-Também funciona como plugin: `/plugin marketplace add nextags/nex-video-gen` e `/plugin install nex-video-gen@nex-video-gen`. Atualizar: `/plugin marketplace update nex-video-gen`, ou `git pull && ./install.sh` no clone.
+Também funciona como plugin: `/plugin marketplace add nextags/nex-video-gen`, `/plugin install nex-video-gen@nex-video-gen` e `/reload-plugins`. Atualizar: `/plugin marketplace update nex-video-gen`, ou `git pull && ./install.sh` no clone.
 
 **Primeira vez.** O `doutor` diz o que falta e como instalar; o `preparar` baixa as peças de animação:
 
